@@ -76,6 +76,14 @@
   .reveal[data-part="head"] h2 { font-size: 30px; margin: 4px 0 6px; }
   .reveal .foot { margin-top: 12px; font: italic 400 15px var(--display); color: var(--ash); }
 
+  /* --- each faction's works, under its text --- */
+  .works { text-shadow: 0 0 10px var(--night), 0 0 3px var(--night); list-style: none; margin: 16px auto 0; padding: 14px 0 0; border-top: 1px solid rgba(201, 180, 126, .3); width: min(300px, 100%); }
+  .works li + li { margin-top: 7px; }
+  .works a { display: block; text-decoration: none; color: var(--bone); font: 500 19px/1.2 var(--display); transition: color .25s; }
+  .works a small { display: block; margin-top: 2px; font: 500 10px/1.3 var(--caps); letter-spacing: .26em; text-transform: uppercase; color: var(--gold); }
+  .works a:hover, .works a:focus-visible { color: var(--gold); outline: none; }
+  .reveal.on .works { pointer-events: auto; }
+
   .loading { position: fixed; inset: 0; display: grid; place-items: center; z-index: 7; transition: opacity 1.2s ease; }
   .loading.done { opacity: 0; pointer-events: none; }
 
@@ -151,6 +159,13 @@
     <h2>Faculty of the Back</h2>
     <p>You never see it, yet it carries the weight and holds its posture to the very end.</p>
     <p class="foot">Ten brothers · Winter semester 2026/27</p>
+    <ul class="works">
+      <li><a href="/ded-lada/">Дедъ Лада<small>17 · XI · 2026</small></a></li>
+      <li><a href="/wu-shi/walk/">The Walk Down<small>12 · XI · 2026</small></a></li>
+      <li><a href="/10rules/">Zehn Sätze biologischer Moral<small>9 · XI · 2026</small></a></li>
+      <li><a href="/wu-shi/">The Monkey Who Stayed<small>4 · XI · 2026</small></a></li>
+      <li><a href="/unc/">UNC<small>25 · X · 2026</small></a></li>
+    </ul>
   </article>
 
   <article class="reveal" data-part="legs">
@@ -158,6 +173,10 @@
     <h2>Faculty of the Legs</h2>
     <p>You never feel them, yet they carry us out into the world, always one step ahead.</p>
     <p class="foot">Ten sisters · Winter semester 2026/27</p>
+    <ul class="works">
+      <li><a href="/who-the-fuck-are-you/">WHO THE FUCK ARE YOU?<small>18 · X · 2026</small></a></li>
+      <li><a href="/zwischen-zwei-himmeln/">Zwischen zwei Himmeln<small>11 · X · 2026</small></a></li>
+    </ul>
   </article>
 
   <section class="stage" aria-live="polite">
