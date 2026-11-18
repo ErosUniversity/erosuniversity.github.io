@@ -10,9 +10,10 @@ const params = new URLSearchParams(location.search);
 
 // --- language --------------------------------------------------------------------------
 const nav = (navigator.language || "en").slice(0, 2);
-let lang = params.get("lang") || (["de", "ru"].includes(nav) ? nav : "en");
+let lang = params.get("lang") || (["de", "ru", "hu"].includes(nav) ? nav : "en");
 try { lang = localStorage.getItem("dedlada.lang") || lang; } catch {}
 if (params.get("lang")) lang = params.get("lang");
+if (!UI[lang]) lang = "en";
 
 // --- renderer, scene, camera -------------------------------------------------------------
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
