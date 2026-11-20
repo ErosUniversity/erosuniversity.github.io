@@ -1,0 +1,62 @@
+[
+ {"title": "Context",
+  "rule": "No behaviour is good or bad in itself. It is good or bad for the group in which it happens.",
+  "context": [
+   "Biology knows hardly any trait that is good everywhere. The sickle-cell gene is a well-known example. Carry one copy and you are better protected against malaria. Carry two and you fall seriously ill. So the gene spread in malaria regions, and everywhere else it is only a burden.",
+   "The trait is the same, only its meaning depends on the place. The same holds for behaviour. Whoever writes morals without context is not describing life, only an idea of it."],
+  "source": "A. C. Allison, “Protection Afforded by Sickle-Cell Trait Against Subtertian Malarial Infection”, British Medical Journal (1954)."},
+ {"title": "An end in itself",
+  "rule": "Life has no purpose but itself. Behaviour that weakens the community it lives on ends up weakening itself.",
+  "context": [
+   "Maturana and Varela describe living beings as systems that constantly make themselves. They call it autopoiesis. There is no goal outside of it. But no living being makes itself alone. All of them depend on surroundings that others help to build.",
+   "Evolutionary biology knows the problem as the tragedy of the commons. When individuals exploit the shared good, the whole group can collapse, and the exploiters with it. Self-interest that destroys its own ground is, in the long run, no self-interest."],
+  "source": "Humberto Maturana and Francisco Varela, The Tree of Knowledge (1987). Daniel Rankin, Katja Bargum and Hanna Kokko, “The tragedy of the commons in evolutionary biology”, Trends in Ecology & Evolution (2007)."},
+ {"title": "No room without morals",
+  "rule": "Every group has a morality, even if it never says it out loud. What a group tolerates, it shares the responsibility for.",
+  "context": [
+   "Watzlawick showed that one cannot not communicate: silence is a message too. Anthropology finds the same for morals. No known society lacks norms, sanctions, or the difference between right and wrong behaviour.",
+   "A room that believes itself free of rules still has some. They show in who stays, who leaves, and what nobody mentions."],
+  "source": "Paul Watzlawick, Janet Beavin and Don Jackson, Pragmatics of Human Communication (1967). Donald E. Brown, Human Universals (1991)."},
+ {"title": "Visible rules",
+  "rule": "The rules of a room bind everyone who enters it, but only if they could be seen beforehand. Entering is no consent to rules nobody knows.",
+  "context": [
+   "Research ethics has settled what consent means. According to the Belmont Report it needs three things: information, understanding and free will. Whoever does not know what they are agreeing to has not agreed.",
+   "A club that allows photography may do so if it is clear before you come in. “If you’re inside, you agreed” only works if you could have known to what."],
+  "source": "National Commission for the Protection of Human Subjects, The Belmont Report (1979). In Germany, the right to one’s own image (§ 22 KUG) and the GDPR apply."},
+ {"title": "Symbiosis",
+  "rule": "What a living being gives off because it no longer needs it may be used. This relationship is a symbiosis from the start.",
+  "context": [
+   "Gut bacteria ferment fibre we cannot digest ourselves. One of the things this produces is butyrate, a waste product of the bacteria. For the cells of our gut wall it is the most important source of energy. Nobody loses anything, and both gain.",
+   "Biology calls this by-product mutualism, a partnership through leftovers. It needs neither trust nor anything in return, only that someone uses what is left over anyway."],
+  "source": "W. E. W. Roediger, “Role of anaerobic bacteria in the metabolic welfare of the colonic mucosa in man”, Gut (1980). Richard C. Connor, “The benefits of mutualism: a conceptual framework”, Biological Reviews (1995)."},
+ {"title": "Parasitism",
+  "rule": "Whoever uses what another living being makes and needs itself lives as a parasite. This holds even when the product is given off to the outside.",
+  "context": [
+   "Some bacteria release molecules that capture iron. They are called siderophores, and the bacteria need them to get iron. Other bacteria of the same species make none, but take up the captured iron. They save the cost and grow faster.",
+   "In the experiment they pushed out the producers until the whole group was weakened. So something lying out in the open does not mean it belongs to no one."],
+  "source": "Ashleigh Griffin, Stuart West and Angus Buckling, “Cooperation and competition in pathogenic bacteria”, Nature (2004)."},
+ {"title": "Parasitism as a beginning",
+  "rule": "Many symbioses began as parasites. A relationship that starts this way can grow into a symbiosis if both sides adapt to each other.",
+  "context": [
+   "In the 1960s Kwang Jeon watched amoebae that had been infected with bacteria. At first many of the amoebae died of it. A few years later the surviving amoebae could no longer live without the bacteria. The parasite had become a partner.",
+   "Our mitochondria probably have a similar story: they were once free bacteria that entered another cell. A parasitic beginning is a state that something else can grow out of, not a verdict."],
+  "source": "Kwang W. Jeon, “Development of cellular dependence on infective organisms: micrurgical studies in amoebas”, Science (1972). Lynn Margulis, Symbiotic Planet (1998)."},
+ {"title": "Same rules for every species",
+  "rule": "Sentences 5 to 7 hold within a species just as between species. The border of one’s own kind changes nothing about the rule.",
+  "context": [
+   "Almost no living being is a pure individual. A human is made of human cells and at least as many bacterial cells. Biology calls such alliances holobionts. The mechanisms of sentences 5 to 7 do not care about species borders: bacteria use the siderophores of other species too.",
+   "Peter Singer calls it speciesism when morals end at the border of one’s own species. Biology gives no reason for that border."],
+  "source": "Scott Gilbert, Jan Sapp and Alfred Tauber, “A Symbiotic View of Life: We Have Never Been Individuals”, The Quarterly Review of Biology (2012). Peter Singer, Animal Liberation (1975)."},
+ {"title": "The radical",
+  "rule": "An individual without bonds behaves like a radical: it reacts to the extreme and can turn toxic. When a member is left without bonds, that is a task for the group, not only their problem.",
+  "context": [
+   "In chemistry a radical is a particle with an unpaired electron. It is unstable and reacts violently until it finds a bond. Research describes something similar in people. Lonely people perceive social threat more strongly and react with more suspicion, which isolates them further.",
+   "A meta-analysis of more than 300,000 people found that strong social bonds raise the chance of survival by about 50 percent. Isolation is a biological risk too, for the individual and for the group around them."],
+  "source": "John Cacioppo and William Patrick, Loneliness (2008). Julianne Holt-Lunstad, Timothy Smith and J. Bradley Layton, “Social Relationships and Mortality Risk: A Meta-analytic Review”, PLoS Medicine (2010)."},
+ {"title": "Different limits",
+  "rule": "When people with different experiences share a room, for instance of unwanted touch or of photos taken without asking, the narrower limit holds until it has been spoken about and cleared.",
+  "context": [
+   "Hurtful experiences stay stored in the body. Van der Kolk describes how a harmless touch can set off the same reaction in people with trauma as the original injury. The same act is nothing to one person and an assault to another.",
+   "If you don’t know where the other person’s limit is, better follow the precautionary principle from environmental law: where harm is possible, you don’t wait for proof. The narrower limit holds until you have talked about it."],
+  "source": "Bessel van der Kolk, The Body Keeps the Score (2014). Rio Declaration on Environment and Development, Principle 15 (1992)."}
+]

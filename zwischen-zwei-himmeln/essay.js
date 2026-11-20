@@ -1,5 +1,8 @@
 import * as THREE from "three";
 import { drawKid } from "./kid.js";
+import { setup, t, lang, onLang } from "../game/lang.js";
+
+setup({ langs: ["de", "en"], original: "de", titles: { de: "Warum ein Buch lesen, wenn du im Buch aufwachsen kannst", en: "Why read a book when you can grow up in Buch" } });
 
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = (id) => document.getElementById(id);
@@ -175,12 +178,20 @@ ending.addEventListener("contextmenu", (e) => e.preventDefault());
 // II. read between the lines: the gaps open and what isn't said shows up in them
 // =====================================================================================
 const between = $("between");
-const FRAGMENTS = ["keine Eltern", "keine Aufsicht", "keine Erwachsenen", "keine ordnende Instanz", "sich selbst überlassen", "sich selbst sein dürfen", "keine Eltern im Bild"];
+const FRAGS = {
+  de: ["keine Eltern", "keine Aufsicht", "keine Erwachsenen", "keine ordnende Instanz", "sich selbst überlassen", "sich selbst sein dürfen", "keine Eltern im Bild"],
+  en: ["no parents", "no supervision", "no adults", "no authority", "left to themselves", "allowed to be themselves", "no parents in the picture"],
+};
+const BETWEEN = {
+  de: between.textContent.trim(),
+  en: "Intimacy runs through everything the children say. The conversations that happen here have an openness and honesty that is only possible when the camera has come close enough to stop being seen as a danger. And what is profound about these conversations lies not in what is said, but in what is not said.",
+};
 (() => {
   // wrap words so we can find where the lines break
-  const words = between.textContent.trim().split(/\s+/);
-  between.innerHTML = words.map((w) => `<span class="w">${w}</span>`).join(" ");
   let frags = [];
+  const fill = () => { frags.forEach((f) => f.remove()); frags = []; between.innerHTML = t(BETWEEN).split(/\s+/).map((w) => `<span class="w">${w}</span>`).join(" "); };
+  fill();
+  onLang(() => { fill(); if (between.classList.contains("open")) place(); });
   function place() {
     frags.forEach((f) => f.remove()); frags = [];
     const tops = [];
@@ -190,7 +201,7 @@ const FRAGMENTS = ["keine Eltern", "keine Aufsicht", "keine Erwachsenen", "keine
     }
     for (let i = 0; i < tops.length - 1; i++) {
       const f = document.createElement("span");
-      f.className = "frag"; f.textContent = FRAGMENTS[i % FRAGMENTS.length];
+      const FR = t(FRAGS); f.className = "frag"; f.textContent = FR[i % FR.length];
       const gapMid = (tops[i].top + tops[i].h + tops[i + 1].top) / 2;
       f.style.top = `${gapMid - 7}px`;
       f.style.left = `${8 + ((i * 37) % 55)}%`;
@@ -239,13 +250,13 @@ layout();
 async function playTwins() {
   if (shuffling) return; shuffling = true;
   twins.classList.remove("answered", "ask", "hide-labels");
-  kids.forEach((k) => { k.querySelector("span").textContent = k.dataset.label; });
+  kids.forEach((k) => { k.querySelector("span").textContent = lang() === "de" ? k.dataset.label : k.dataset.labelEn; });
   prompt.textContent = "";
   await sleep(2200);
   twins.classList.add("hide-labels");
   await sleep(700);
   for (let n = 0; n < (reducedMotion ? 1 : 7); n++) { slots.reverse(); layout(); await sleep(reducedMotion ? 0 : 470); }
-  prompt.textContent = "Welches ist welches?";
+  prompt.textContent = t({ de: "Welches ist welches?", en: "Which is which?" });
   twins.classList.add("ask");
   shuffling = false;
 }
@@ -253,8 +264,8 @@ kids.forEach((k) => k.addEventListener("click", () => {
   if (!twins.classList.contains("ask")) return;
   twins.classList.remove("ask", "hide-labels");
   twins.classList.add("answered");
-  kids.forEach((kk) => { kk.querySelector("span").textContent = "Kind"; });
-  prompt.textContent = "Beide sehen gleich aus.";
+  kids.forEach((kk) => { kk.querySelector("span").textContent = t({ de: "Kind", en: "Child" }); });
+  prompt.textContent = t({ de: "Beide sehen gleich aus.", en: "Both look the same." });
 }));
 $("twins-again").addEventListener("click", playTwins);
 new IntersectionObserver(([e], obs) => { if (e.isIntersecting) { obs.disconnect(); playTwins(); } }, { threshold: 0.6 }).observe(twins);
@@ -304,19 +315,28 @@ $("heads-first").innerHTML = Array.from({ length: 10 }, (_, i) => headSvg(i < FI
 const vote = $("heads-vote"), tally = $("tally");
 const voted = Number(store.get("eros.zzh.vote")) || 0;
 vote.innerHTML = Array.from({ length: 10 }, (_, i) =>
-  `<button type="button" role="radio" aria-checked="false" aria-label="${i + 1} von 10">${headSvg(false)}</button>`).join("");
+  `<button type="button" role="radio" aria-checked="false" aria-label="${i + 1} ${t({ de: "von", en: "out of" })} 10">${headSvg(false)}</button>`).join("");
 const buttons = [...vote.querySelectorAll("button")];
 const paint = (n) => buttons.forEach((b, i) => { b.firstElementChild.classList.toggle("off", i >= n); b.setAttribute("aria-checked", String(i + 1 === n)); });
 paint(voted);
 if (voted) vote.classList.add("voted");
 
-const fmt = (x) => x.toFixed(1).replace(".", ",");
+const fmt = (x) => (lang() === "de" ? x.toFixed(1).replace(".", ",") : x.toFixed(1));
+let lastTally = null;
+onLang(() => { if (lastTally) showTally(...lastTally); });
+function showTally(sum, n) {
+  lastTally = [sum, n];
+  tally.textContent = lang() === "de"
+    ? `Ø ${fmt(sum / n)} von 10 · ${n.toLocaleString("de-DE")} ${n === 1 ? "Bewertung" : "Bewertungen"}`
+    : `Ø ${fmt(sum / n)} out of 10 · ${n.toLocaleString("en-GB")} ${n === 1 ? "rating" : "ratings"}`;
+}
+showTally(FIRST, 1);
 async function refreshTally() {
   const counts = await Promise.all(Array.from({ length: 10 }, (_, i) => call("get", `zwei-himmeln-rate-${i + 1}`)));
   if (counts.some((c) => c === null)) return;
   let n = 1, sum = FIRST;                          // the first rating counts too
   counts.forEach((c, i) => { n += c; sum += c * (i + 1); });
-  tally.textContent = `Ø ${fmt(sum / n)} von 10 · ${n.toLocaleString("de-DE")} ${n === 1 ? "Bewertung" : "Bewertungen"}`;
+  showTally(sum, n);
 }
 refreshTally();
 

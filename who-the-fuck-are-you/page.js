@@ -2,6 +2,9 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { setup, t, onLang } from "../game/lang.js";
+
+setup({ langs: ["de", "en"], original: "de" });
 
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = (id) => document.getElementById(id);
@@ -35,11 +38,13 @@ const hero = $("hero");
 let strobeOn = !reducedMotion, white = false, nextSwitch = 0.4;
 const strobeBtn = $("strobe");
 strobeBtn.addEventListener("click", () => {
-  strobeOn = !strobeOn; strobeBtn.textContent = strobeOn ? "Blitze aus" : "Blitze an";
+  strobeOn = !strobeOn; strobeLabel();
   strobeBtn.setAttribute("aria-pressed", String(!strobeOn));
   if (!strobeOn) { white = false; hero.classList.remove("white"); }
 });
-if (reducedMotion) { strobeBtn.textContent = "Blitze an"; strobeBtn.setAttribute("aria-pressed", "true"); }
+function strobeLabel() { strobeBtn.textContent = strobeOn ? t({ de: "Blitze aus", en: "Flashes off" }) : t({ de: "Blitze an", en: "Flashes on" }); }
+if (reducedMotion) strobeBtn.setAttribute("aria-pressed", "true");
+strobeLabel(); onLang(strobeLabel);
 whileVisible(hero, (dt) => {
   if (!strobeOn) return;
   nextSwitch -= dt;
@@ -155,7 +160,7 @@ gc.addEventListener("pointerdown", (e) => {
     const b = duckBox(d, w, h);
     if (Math.abs(aim.x - b.x) < b.s * 0.7 && Math.abs(aim.y - (b.y - b.s * 0.1)) < b.s * 0.55) { d.hit = 1; hits++; break; }
   }
-  score.textContent = hits ? `Abgeschossen: ${hits}` + (hits === 1 ? " · Das war keine Ente." : "") : `Schüsse: ${shots}`;
+  score.textContent = hits ? t({ de: `Abgeschossen: ${hits}`, en: `Shot down: ${hits}` }) + (hits === 1 ? t({ de: " · Das war keine Ente.", en: " · That was no duck." }) : "") : t({ de: `Schüsse: ${shots}`, en: `Shots: ${shots}` });
 });
 whileVisible(gc, (dt, t) => {
   const [w, h] = fit(gc);
@@ -199,7 +204,7 @@ new IntersectionObserver(([e], obs) => {
   const v = $("reel"), b = $("reel-sound");
   b.addEventListener("click", () => {
     v.muted = !v.muted; if (!v.muted) v.play();
-    b.textContent = v.muted ? "Ton an" : "Ton aus"; b.setAttribute("aria-pressed", String(!v.muted));
+    b.textContent = v.muted ? t({ de: "Ton an", en: "Sound on" }) : t({ de: "Ton aus", en: "Sound off" }); b.setAttribute("aria-pressed", String(!v.muted));
   });
   new IntersectionObserver(([e]) => { if (e.isIntersecting) v.play().catch(() => {}); else v.pause(); }, { threshold: 0.2 }).observe(v);
 }
@@ -278,11 +283,11 @@ for (const q of $("questions").children) new IntersectionObserver(([e]) => q.cla
 // VI. may I take a picture of you? "No" is the end of it.
 // =====================================================================================
 $("no").addEventListener("click", () => {
-  $("reply").textContent = "Okay. Danke, dass du Nein sagst. Dann kein Foto.";
+  $("reply").textContent = t({ de: "Okay. Danke, dass du Nein sagst. Dann kein Foto.", en: "Okay. Thank you for saying no. Then no photo." });
   $("booth").classList.remove("on");
 });
 $("yes").addEventListener("click", () => {
-  $("reply").textContent = "Danke. Dann setz dich hin.";
+  $("reply").textContent = t({ de: "Danke. Dann setz dich hin.", en: "Thank you. Then take a seat." });
   const booth = $("booth");
   if (!booth.querySelector("iframe")) {
     const f = document.createElement("iframe");
@@ -305,7 +310,7 @@ const stripUrl = (path) => `${SB_URL}/storage/v1/object/public/strips/${path}`;
 function pinFigure(src, sig, i) {
   const fig = document.createElement("figure"); fig.className = "pin";
   fig.style.transform = `rotate(${((i * 37) % 9) - 4}deg)`;
-  const img = document.createElement("img"); img.src = src; img.loading = "lazy"; img.alt = "Fotoautomat-Streifen" + (sig ? " von " + sig : "");
+  const img = document.createElement("img"); img.src = src; img.loading = "lazy"; img.alt = t({ de: "Fotoautomat-Streifen", en: "Photo booth strip" }) + (sig ? t({ de: " von ", en: " by " }) + sig : "");
   fig.append(img);
   if (sig) { const cap = document.createElement("figcaption"); const sg = document.createElement("span"); sg.className = "sig"; sg.textContent = sig; cap.append(sg); fig.append(cap); }
   return fig;
@@ -329,7 +334,7 @@ window.erosPin = async (entry) => {
   if (ins.error) throw ins.error;
   await loadWall();
   $("board").scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth" });
-  return "Hängt jetzt an der Pinnwand, für alle.";
+  return t({ de: "Hängt jetzt an der Pinnwand, für alle.", en: "Now pinned to the board, for everyone." });
 };
 loadWall();
 

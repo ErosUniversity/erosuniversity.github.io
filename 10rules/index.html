@@ -51,9 +51,12 @@
          opacity: 0; visibility: hidden; transform: translateY(10px); transition: opacity .6s, transform .6s, visibility 0s .6s; }
   .bar.on { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
   .hint { font: italic 400 16px var(--display); color: var(--ash); }
+  .say { max-width: 560px; margin: 0 0 4px; padding: 0 24px; text-align: center; font: italic 500 clamp(17px, 2vw, 20px)/1.4 var(--display); color: #e3dbcc; text-shadow: 0 0 18px #000, 0 0 6px #000; }
+  .say:empty { display: none; }
+  [data-l][hidden] { display: none !important; }
   .hold { position: relative; overflow: hidden; }
   .hold .fill { position: absolute; inset: 0; background: var(--bone); transform-origin: left; transform: scaleX(0); }
-  .hold span { position: relative; mix-blend-mode: difference; color: #fff; }
+  .hold > span { position: relative; mix-blend-mode: difference; color: #fff; }
 
   /* context rising out of the rubble */
   .context { position: fixed; left: 0; right: 0; top: 0; z-index: 3; padding: 74px 24px 0; display: flex; justify-content: center; pointer-events: none; }
@@ -105,49 +108,59 @@
   <a class="mark" href="../">Eros University</a>
   <canvas id="scene"></canvas>
   <div class="marks" id="marks" aria-hidden="true"></div>
-  <div class="loading" id="loading">Der Steinmetz arbeitet …</div>
+  <div class="loading" id="loading"><span data-l="de">Der Steinmetz arbeitet …</span><span data-l="en" hidden>The stonemason is at work …</span></div>
 
   <section class="screen intro on" id="intro">
+    <div data-l="de">
     <h1>Zehn Sätze<br>biologischer Moral</h1>
     <p>Jede Gruppe hat eine Moral, auch wenn sie sie nicht ausspricht. Hier sind zehn Sätze, abgeleitet aus der Biologie und gemeißelt in Stein.</p>
     <p>Wenn eine Regel für dich Sinn ergibt, behalte sie. Wenn nicht, brich den Stein und lies, was darunter liegt.</p>
     <p>Was du danach mit den Trümmern machst, entscheidest du.</p>
     <p class="small">Platzhaltertext</p>
-    <div class="btns" style="margin-top:22px"><button class="btn solid" id="begin" type="button">Beginnen</button></div>
+    </div>
+    <div data-l="en" hidden>
+    <h1>Ten Sentences<br>of Biological Morality</h1>
+    <p>Every group has a morality, even if it never says it out loud. Here are ten sentences, drawn from biology and carved in stone.</p>
+    <p>The stones speak German. Your language is written underneath.</p>
+    <p>If a rule makes sense to you, keep it. If not, break the stone and read what lies beneath.</p>
+    <p>What you do with the rubble afterwards is up to you.</p>
+    </div>
+    <div class="btns" style="margin-top:22px"><button class="btn solid" id="begin" type="button"><span data-l="de">Beginnen</span><span data-l="en" hidden>Begin</span></button></div>
   </section>
 
   <div class="bar" id="bar-stone">
+    <p class="say" id="say"></p>
     <div class="btns">
-      <button class="btn" id="keep" type="button">Behalten</button>
-      <button class="btn hold" id="break" type="button"><i class="fill" id="hold-fill"></i><span>Brechen</span></button>
+      <button class="btn" id="keep" type="button"><span data-l="de">Behalten</span><span data-l="en" hidden>Keep</span></button>
+      <button class="btn hold" id="break" type="button"><i class="fill" id="hold-fill"></i><span><span data-l="de">Brechen</span><span data-l="en" hidden>Break</span></span></button>
     </div>
-    <div class="hint">gedrückt halten zum Brechen</div>
+    <div class="hint"><span data-l="de">gedrückt halten zum Brechen</span><span data-l="en" hidden>hold to break</span></div>
   </div>
 
   <div class="context" id="context"><div class="inner" id="context-inner"></div></div>
   <div class="bar" id="bar-rubble">
     <div class="btns">
-      <button class="btn" id="leave" type="button">Liegen lassen</button>
-      <button class="btn gold" id="restore" type="button">Wiederherstellen</button>
+      <button class="btn" id="leave" type="button"><span data-l="de">Liegen lassen</span><span data-l="en" hidden>Leave it</span></button>
+      <button class="btn gold" id="restore" type="button"><span data-l="de">Wiederherstellen</span><span data-l="en" hidden>Restore</span></button>
     </div>
   </div>
-  <div class="note" id="note">Das hat dich Gold gekostet.</div>
-  <div class="bar" id="bar-next"><div class="btns"><button class="btn" id="next" type="button">Weiter</button></div></div>
+  <div class="note" id="note"><span data-l="de">Das hat dich Gold gekostet.</span><span data-l="en" hidden>That cost you gold.</span></div>
+  <div class="bar" id="bar-next"><div class="btns"><button class="btn" id="next" type="button"><span data-l="de">Weiter</span><span data-l="en" hidden>Next</span></button></div></div>
 
   <section class="screen end" id="end">
-    <h2>Dein Urteil</h2>
+    <h2><span data-l="de">Dein Urteil</span><span data-l="en" hidden>Your verdict</span></h2>
     <div class="tally">
-      <div class="col intact"><div class="stack" id="s-intact"></div><div class="n" id="n-intact">0</div><div class="l">Intakt</div></div>
-      <div class="col broken"><div class="stack" id="s-broken"></div><div class="n" id="n-broken">0</div><div class="l">Gebrochen</div></div>
+      <div class="col intact"><div class="stack" id="s-intact"></div><div class="n" id="n-intact">0</div><div class="l"><span data-l="de">Intakt</span><span data-l="en" hidden>Intact</span></div></div>
+      <div class="col broken"><div class="stack" id="s-broken"></div><div class="n" id="n-broken">0</div><div class="l"><span data-l="de">Gebrochen</span><span data-l="en" hidden>Broken</span></div></div>
       <div class="col gold"><div class="stack" id="s-gold"></div><div class="n" id="n-gold">0</div><div class="l">Gold</div></div>
     </div>
     <p class="spent" id="spent"></p>
-    <div class="btns"><button class="btn" id="again" type="button">Nochmal</button></div>
+    <div class="btns"><button class="btn" id="again" type="button"><span data-l="de">Nochmal</span><span data-l="en" hidden>Again</span></button></div>
   </section>
 
   <script>
     // if anything breaks while loading, say so instead of waiting forever
-    const fail = (msg) => { const l = document.getElementById("loading"); if (l && !l.classList.contains("done")) l.textContent = "Fehler: " + msg; };
+    const fail = (msg) => { const l = document.getElementById("loading"); if (l && !l.classList.contains("done")) l.textContent = (document.documentElement.lang === "de" ? "Fehler: " : "Error: ") + msg; };
     addEventListener("error", (e) => fail(e.message || "Datei fehlt"), true);
     addEventListener("unhandledrejection", (e) => fail(String(e.reason && e.reason.message || e.reason)));
     if (location.protocol === "file:") fail("Bitte über einen Server öffnen, nicht als Datei.");

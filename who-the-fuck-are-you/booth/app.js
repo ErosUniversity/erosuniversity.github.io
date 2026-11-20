@@ -1,6 +1,9 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { FaceLandmarker, FilesetResolver } from 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs';
+import { setup, t as tr, lang, onLang } from '../../game/lang.js';
+
+setup({ langs: ['de', 'en'], original: 'de', switch: false });   // the page around the booth has the switch
 
 // ---------------------------------------------------------------------------
 // Things you might want to change
@@ -10,26 +13,22 @@ import { FaceLandmarker, FilesetResolver } from 'https://cdn.jsdelivr.net/npm/@m
 const MODEL_GOOD = 'models/good.glb';
 const MODEL_BAD = 'models/bad.glb';
 
-const PHRASES_GOOD = [
-  'Du siehst heute gut aus.',
-  'Ruf mal deine Mutter an.',
-  'Trink ein Glas Wasser.',
-  'Du bist genug.',
-  'Sag einfach danke.',
-  'Geh heute früh schlafen.',
-  'Sie mögen dich wirklich.',
-  'Das war mutig von dir.',
-];
-const PHRASES_BAD = [
-  'Noch ein Glas geht.',
-  'Schreib zurück. Jetzt.',
-  'Die Hausarbeit kann warten.',
-  'Niemand muss es wissen.',
-  'Lass die anderen zahlen.',
-  'Schwänz die Vorlesung.',
-  'Du hattest recht. Wie immer.',
-  'Nur noch eine Folge.',
-];
+const PHRASES = {
+  de: {
+    good: ['Du siehst heute gut aus.', 'Ruf mal deine Mutter an.', 'Trink ein Glas Wasser.', 'Du bist genug.',
+      'Sag einfach danke.', 'Geh heute früh schlafen.', 'Sie mögen dich wirklich.', 'Das war mutig von dir.'],
+    bad: ['Noch ein Glas geht.', 'Schreib zurück. Jetzt.', 'Die Hausarbeit kann warten.', 'Niemand muss es wissen.',
+      'Lass die anderen zahlen.', 'Schwänz die Vorlesung.', 'Du hattest recht. Wie immer.', 'Nur noch eine Folge.'],
+  },
+  en: {
+    good: ['You look good today.', 'Call your mother.', 'Drink a glass of water.', 'You are enough.',
+      'Just say thank you.', 'Go to bed early tonight.', 'They really like you.', 'That was brave of you.'],
+    bad: ['One more glass is fine.', 'Text back. Now.', 'The essay can wait.', 'Nobody has to know.',
+      'Let the others pay.', 'Skip the lecture.', 'You were right. As always.', 'Just one more episode.'],
+  },
+};
+const PHRASES_GOOD = new Proxy([], { get: (_, k) => (PHRASES[lang()] || PHRASES.de).good[k] });
+const PHRASES_BAD = new Proxy([], { get: (_, k) => (PHRASES[lang()] || PHRASES.de).bad[k] });
 
 // Placement in MediaPipe's canonical head space (roughly centimetres, +y up, +z towards camera).
 // For reference: the face edge at ear height is x = ±7.7, z = -2.4; the eyes are at y = 2.7.
@@ -184,14 +183,15 @@ function schedule(now) {
 }
 
 let deVoice = null;
-const pickVoice = () => { deVoice = speechSynthesis.getVoices().find(v => v.lang?.startsWith('de')) || null; };
+const pickVoice = () => { deVoice = speechSynthesis.getVoices().find(v => v.lang?.startsWith(lang())) || null; };
+onLang(() => { if ('speechSynthesis' in window) pickVoice(); });
 if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
 
 function speak(f) {
   if (!$('voice').checked || !('speechSynthesis' in window)) return;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(f.phrase);
-  u.lang = 'de-DE'; if (deVoice) u.voice = deVoice;
+  u.lang = lang() === 'de' ? 'de-DE' : 'en-GB'; if (deVoice) u.voice = deVoice;
   u.rate = 0.9; u.volume = 0.7;
   u.pitch = f === good ? 1.5 : 0.4;
   speechSynthesis.speak(u);
@@ -353,7 +353,7 @@ $('start').addEventListener('click', async () => {
   const msg = $('veil-msg');
   waiting(true);
   try {
-    msg.textContent = 'Darf ich deine Kamera benutzen?';
+    msg.textContent = tr({ de: 'Darf ich deine Kamera benutzen?', en: 'May I use your camera?' });
     const stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: 'user' }, audio: false });
     video.srcObject = stream;
     await video.play();
@@ -363,7 +363,7 @@ $('start').addEventListener('click', async () => {
     overlay.width = W; overlay.height = H;
     camera.aspect = W / H; camera.updateProjectionMatrix();
 
-    msg.textContent = 'Der Automat wärmt sich auf …';
+    msg.textContent = tr({ de: 'Der Automat wärmt sich auf …', en: 'The booth is warming up …' });
     const [vision, kindGood, kindBad] = await Promise.all([
       FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm'),
       FIGURES ? loadFigure(good, MODEL_GOOD, false) : 'off',
@@ -385,13 +385,14 @@ $('start').addEventListener('click', async () => {
     console.error(err);
     waiting(false);
     msg.textContent = err.name === 'NotAllowedError'
-      ? 'Okay, keine Kamera. Wenn du es dir anders überlegst, klick nochmal.'
-      : 'Kamera nicht verfügbar: ' + (err.message || err.name);
+      ? tr({ de: 'Okay, keine Kamera. Wenn du es dir anders überlegst, klick nochmal.', en: 'Okay, no camera. If you change your mind, click again.' })
+      : tr({ de: 'Kamera nicht verfügbar: ', en: 'Camera not available: ' }) + (err.message || err.name);
     $('start').disabled = false;
   }
 });
 // everything above has loaded: the button works now
-$('start').disabled = false; $('start').textContent = 'Kamera starten';
+$('start').disabled = false; $('start').textContent = tr({ de: 'Kamera starten', en: 'Start camera' });
+onLang(() => { if (!running) $('start').textContent = tr({ de: 'Kamera starten', en: 'Start camera' }); if (frames.length) drawStrip(); });
 
 // --- tuning panel ----------------------------------------------------------
 
@@ -540,7 +541,7 @@ async function drawStrip() {
   frames.forEach((f, i) => g.drawImage(silverFrame(f, FW, FH), M, M + i * (FH + GAP)));
   const sig = ($('p-sig').value || '').trim();
   if (sig) await campus(g, sig, SW / 2, SH - FOOT + 64, 52, '#16151a', 'center', SW - M * 2);
-  await campus(g, 'EROS UNIVERSITY · ' + new Date().toLocaleDateString('de-DE'), SW / 2, SH - 22, 20, '#6b6870', 'center', SW - M * 2);
+  await campus(g, 'EROS UNIVERSITY · ' + new Date().toLocaleDateString(lang() === 'de' ? 'de-DE' : 'en-GB'), SW / 2, SH - 22, 20, '#6b6870', 'center', SW - M * 2);
   stripOnly = st;
 
   // the 9:16 page: black, the strip a little crooked, the question and its answer
@@ -550,7 +551,7 @@ async function drawStrip() {
   s9.shadowColor = 'rgba(0,0,0,.7)'; s9.shadowBlur = 40; s9.shadowOffsetY = 18;
   s9.drawImage(st, -SW * scale / 2, -SH * scale / 2, SW * scale, SH * scale);
   s9.restore();
-  await campus(s9, 'Darf ich ein Foto von dir machen?  Ja.', 540, 1846, 46, '#ececea', 'center', 920);
+  await campus(s9, tr({ de: 'Darf ich ein Foto von dir machen?  Ja.', en: 'May I take a photo of you?  Yes.' }), 540, 1846, 46, '#ececea', 'center', 920);
 }
 
 $('p-sig').addEventListener('input', () => { if (frames.length) drawStrip(); });
@@ -571,7 +572,7 @@ $('pin').addEventListener('click', async () => {
   const t = document.createElement('canvas'); const w = 320; t.width = w; t.height = Math.round(stripOnly.height * w / stripOnly.width);
   t.getContext('2d').drawImage(stripOnly, 0, 0, t.width, t.height);
   const entry = { img: t.toDataURL('image/jpeg', 0.82), sig: ($('p-sig').value || '').trim(), at: Date.now() };
-  $('pin').disabled = true; $('pin-status').textContent = 'Wird aufgehängt …';
+  $('pin').disabled = true; $('pin-status').textContent = tr({ de: 'Wird aufgehängt …', en: 'Pinning it up …' });
   try { $('pin-status').textContent = await window.parent.erosPin(entry); }
-  catch (e) { console.warn(e); $('pin-status').textContent = 'Hat nicht geklappt. Versuch es gleich nochmal.'; $('pin').disabled = false; }
+  catch (e) { console.warn(e); $('pin-status').textContent = tr({ de: 'Hat nicht geklappt. Versuch es gleich nochmal.', en: 'That didn’t work. Try again in a moment.' }); $('pin').disabled = false; }
 });

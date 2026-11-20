@@ -5,6 +5,11 @@ import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { InkRenderer, inkMat } from "./ink.js";
 import { theStone, sun, cloud, deskSet, eroHead } from "./scenes.js";
 import { sfx } from "./audio.js";
+import { setup, t, lang, onLang } from "/game/lang.js";
+import { game } from "/game/uncounted.js";
+
+setup({ langs: ["en", "de", "zh"], original: "en", titles: { en: "The Walk Down · Eros University", de: "Der Weg hinab · Eros University", zh: "走下去 · Eros University" } });
+if (lang() === "zh") document.head.append(Object.assign(document.createElement("link"), { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600&display=swap" }));
 
 /* ---------- tuning (first number: top of the stairs, second: the bottom) ---------- */
 const RUN = .5, RISE = .3, LANE = .85, W = LANE * 3;
@@ -21,7 +26,7 @@ const Y = p => -p * RISE, Z = p => -p * RUN, mix = (a, t) => a[0] + (a[1] - a[0]
 const smooth = t => t * t * (3 - 2 * t), seg = (t, a, b) => clamp((t - a) / (b - a), 0, 1), A = (x, y, z) => new THREE.Vector3(x, y, z);
 
 /* the story, told on the way down */
-const STORY = [
+const STORY_EN = [
   "Sun Wu Shi walked behind his brother down the stairs.",
   "While his brother was flying down the stairs, he had to take the steps.",
   "There were two monkeys in the stone.",
@@ -45,8 +50,62 @@ const STORY = [
   "Nobody is immortal on the stairs. That is what the stairs are for.",
   "At the bottom there is a desk, and a clerk, and a pen.",
 ];
+const STORY_DE = [
+  "Sun Wu Shi ging hinter seinem Bruder die Treppe hinab.",
+  "Während sein Bruder die Treppe hinunterflog, musste er die Stufen nehmen.",
+  "Im Stein waren zwei Affen.",
+  "Der erste brach heraus, und Licht schoss aus seinen Augen bis in den Himmel.",
+  "Der zweite kam etwas später heraus. Jemand musste nachsehen, ob mit dem Stein alles in Ordnung war.",
+  "War es nicht. Es war ein kaputter Stein. Er saß eine Weile darauf.",
+  "Sein Bruder lernte 72 Verwandlungen.",
+  "Er lernte den Stein auswendig. Es dauerte nicht lange.",
+  "Sein Bruder lernte, auf den Wolken zu reiten.",
+  "Er sah der Wolke nach. Sie wartete nicht.",
+  "Hier unten fand sein Bruder das Buch von Leben und Tod.",
+  "Er strich seinen eigenen Namen durch und die Namen aller Affen.",
+  "Der Name des zweiten Affen stand auch auf dieser Seite.",
+  "Es dauerte Jahre, weil er nur gehen konnte.",
+  "Die Treppe ist drei Köpfe breit. Niemand hatte ihm von den Köpfen erzählt.",
+  "Sie sind nicht wütend. Sie gehen nur in die andere Richtung.",
+  "Jedes Mal, wenn einer ihn hinaufträgt, verliert er einen Morgen.",
+  "Sein Bruder hat nie die Treppe genommen. Er weiß nicht, dass es sie gibt.",
+  "Auf halbem Weg vergaß er, wie Fliegen aussah.",
+  "Den Namen vergaß er nicht. Es war das Einzige, was man ihm je gegeben hatte.",
+  "Auf der Treppe ist niemand unsterblich. Dafür ist die Treppe da.",
+  "Unten steht ein Pult, und ein Schreiber, und ein Stift.",
+];
+const STORY_ZH = [
+  "孙悟实跟在兄弟后面走下台阶。",
+  "兄弟是飞下去的，他只能一级一级地走。",
+  "石头里有两只猴子。",
+  "第一只破石而出，眼中射出金光，直冲天庭。",
+  "第二只出来得晚一点。总得有人看看那块石头还好不好。",
+  "不好。那是一块碎了的石头。他在上面坐了一会儿。",
+  "他的兄弟学会了七十二变。",
+  "他把那块石头背得滚瓜烂熟。没花多少工夫。",
+  "他的兄弟学会了腾云驾雾。",
+  "他看着那朵云飞走。它没有等他。",
+  "就在这下面，他的兄弟找到了生死簿。",
+  "他划掉了自己的名字，还有所有猴子的名字。",
+  "第二只猴子的名字也在那一页上。",
+  "这花了好些年，因为他只会走路。",
+  "台阶有三个头那么宽。没人跟他提过那些头。",
+  "它们并不生气。它们只是在往反方向走。",
+  "每被其中一个扛上去一次，他就丢掉一个早晨。",
+  "他的兄弟从没走过台阶。他不知道这里有台阶。",
+  "走到一半，他忘了飞是什么样子。",
+  "那个名字他没有忘。那是他这辈子得到过的唯一的东西。",
+  "在台阶上，没有人是长生不老的。台阶就是为这个而设的。",
+  "最底下有一张桌子，一个判官，一支笔。",
+];
+const STORY = new Proxy(STORY_EN, { get: (_, k) => ({ en: STORY_EN, de: STORY_DE, zh: STORY_ZH }[lang()] || STORY_EN)[k] });
 const lineAt = i => 8 + i * Math.floor((TOTAL - 90) / STORY.length);
-const WAITS = ["He scratched his head for a while.", "It was a broken stone. He checked again.", "A cloud went by. It did not stop.", "Nothing happened. It was nice.", "His brother was probably there by now."];
+const WAITS_ALL = {
+  en: ["He scratched his head for a while.", "It was a broken stone. He checked again.", "A cloud went by. It did not stop.", "Nothing happened. It was nice.", "His brother was probably there by now."],
+  de: ["Er kratzte sich eine Weile am Kopf.", "Es war ein kaputter Stein. Er sah noch einmal nach.", "Eine Wolke zog vorbei. Sie hielt nicht an.", "Nichts geschah. Es war schön.", "Sein Bruder war jetzt wahrscheinlich schon da."],
+  zh: ["他挠了一会儿头。", "那是一块碎了的石头。他又检查了一遍。", "一朵云飘过。它没有停。", "什么也没发生。挺好的。", "他的兄弟这会儿大概已经到了。"],
+};
+const WAITS = new Proxy(WAITS_ALL.en, { get: (_, k) => (WAITS_ALL[lang()] || WAITS_ALL.en)[k] });
 
 /* ---------- page ---------- */
 const $ = id => document.getElementById(id), Q = new URLSearchParams(location.search);
@@ -109,15 +168,15 @@ function intro(t) {
       head:[mv ? -.2 : 0, come >= 1 ? Math.sin((t - 6.6) * 3.6) * .8 * (1 - seg(t, 7.6, 8.1)) : 0] }); }
   stone.camera.position.set(-.6, 1.1, 7.8); stone.camera.lookAt(lookAtDoor);
   once(t, .8, "boom", sfx.boom); once(t, 1.9, "cloud", () => { sfx.whoosh(1); sfx.shimmer(); }); once(t, 2.9, "hop", () => sfx.whoosh(.4)); once(t, 3.5, "fly", () => { sfx.whoosh(1.2); sfx.shimmer(); });
-  if (t > 1.0 && t < 1.1) note("The first one burst out.", false, 2);
-  if (t > 3.5 && t < 3.6) note("He rode a cloud down into the underworld.", false, 2.4);
-  if (t > 6.2 && t < 6.3) note("The second came out a little later.", false, 2);
+  if (t > 1.0 && t < 1.1) note(t({ en: "The first one burst out.", de: "Der erste brach heraus.", zh: "第一只破石而出。" }), false, 2);
+  if (t > 3.5 && t < 3.6) note(t({ en: "He rode a cloud down into the underworld.", de: "Er ritt auf einer Wolke hinab in die Unterwelt.", zh: "他驾着云下到了地府。" }), false, 2.4);
+  if (t > 6.2 && t < 6.3) note(t({ en: "The second came out a little later.", de: "Der zweite kam etwas später heraus.", zh: "第二只出来得晚一点。" }), false, 2);
   if (t > 8.2) choose();
 }
 function choose() {
   state = "choose"; wukong.visible = ride.visible = false; me.visible = true; me.position.copy(SPOT); me.rotation.set(0, .9, 0);
-  ask(waits ? "" : "<p>He could only walk.</p>", [{ label:"Wait", go:() => { show("end", false); state = "wait"; tW = 0; note(WAITS[waits++ % WAITS.length], false, 3.2); } },
-    { label:"Walk downstairs", go:() => { show("end", false); state = "walkin"; tW = 0; } }]);
+  ask(waits ? "" : `<p>${t({ en: "He could only walk.", de: "Er konnte nur gehen.", zh: "他只会走路。" })}</p>`, [{ label:t({ en: "Wait", de: "Warten", zh: "等着" }), go:() => { show("end", false); state = "wait"; tW = 0; note(WAITS[waits++ % WAITS.length], false, 3.2); } },
+    { label:t({ en: "Walk downstairs", de: "Die Treppe hinab", zh: "走下台阶" }), go:() => { show("end", false); state = "walkin"; tW = 0; } }]);
 }
 function idle(dt) {            // waiting by the stone, or walking to the door
   tW += dt;
@@ -171,7 +230,7 @@ for (let i = 0; i < 6; i++) { const o = sun(sunSrc, .95, { white:true }); o.visi
 function startChase() {
   if (state !== "climb") return; Object.assign(chase, { on:true, gap:16, lunges:0, next:2.4, cur:null });
   for (const m of pack) { m.mode = "run"; m.o.visible = true; m.x = m.x0; } sfx.chatter(6);
-  if (!chase.seen) { chase.seen = true; setTimeout(() => note("The white ones want him back.", false, 2.8), 500); }
+  if (!chase.seen) { chase.seen = true; setTimeout(() => note(t({ en: "The white ones want him back.", de: "Die Weißen wollen ihn zurück.", zh: "那些白色的想把他弄回去。" }), false, 2.8), 500); }
 }
 function endChase() { chase.on = false; }          // they fall behind
 function hidePack() { chase.on = false; chase.gap = 20; chase.cur = null; for (const m of pack) if (m !== carrier) { m.o.visible = false; m.mode = "run"; } }
@@ -196,7 +255,7 @@ function packTick(dt) {
       if (state === "climb" && !pushed && !boost && !safe && Math.abs(m.ls) < .8 && Math.abs(m.x - x) < .5) {      // got him
         for (const k of pack) if (k !== m) { k.o.visible = false; k.mode = "run"; }
         carrier = m; m.mode = "carry"; m.release = () => { m.mode = "run"; m.o.visible = false; chase.gap = 20; }; pushed = PUSH; hits++; chase.cur = null; chase.on = false;
-        note(`■ ${PUSH} steps back up`, true, 1.9); sfx.grab(); }
+        note(t({ en: `■ ${PUSH} steps back up`, de: `■ ${PUSH} Stufen zurück nach oben`, zh: `■ 被抬回 ${PUSH} 级` }), true, 1.9); sfx.grab(); }
       else if (m.ls > 9) { m.mode = "run"; o.visible = false; if (chase.cur === m) chase.cur = null; } }
     else if (m.mode === "carry") { o.position.set(x, Y(p) + .1, Z(p) + .2); o.rotation.set(0, 0, 0); o.pose({ t:tClimb, tail:2, ph:tClimb * 20, stride:1.1, lean:.3, crouch:.2, up:.5 }); }
   }
@@ -222,8 +281,8 @@ function climbTick(dt) {
     h.spin += h.v * dt * RUN / (LANE * .5);
     h.o.position.set(h.lane * LANE, Y(h.s) + .46 + Math.abs(Math.sin(h.s * Math.PI)) * .09, Z(h.s)); h.o.rotation.set(h.spin, 0, Math.sin(h.spin * .37) * .25);
     if (!arriving && !pushed && !h.spent && Math.abs(h.s - p) < .75 && Math.abs(h.lane * LANE - x) < .5) {
-      if (h.kind === "red") { if (!boost) { h.on = false; h.o.visible = false; boost = BOOST; reds++; rollT = 1; note(`■ ${BOOST} steps ahead`, true, 1.6); sfx.boost(); endChase(); } }
-      else if (!safe) { hidePack(); carrier = h; h.release = () => { h.spent = true; startChase(); }; pushed = PUSH; hits++; lane = h.lane; note(`■ ${PUSH} steps back up`, true, 1.9); sfx.hit(); }
+      if (h.kind === "red") { if (!boost) { h.on = false; h.o.visible = false; boost = BOOST; reds++; rollT = 1; note(t({ en: `■ ${BOOST} steps ahead`, de: `■ ${BOOST} Stufen voraus`, zh: `■ 前进 ${BOOST} 级` }), true, 1.6); sfx.boost(); endChase(); } }
+      else if (!safe) { hidePack(); carrier = h; h.release = () => { h.spent = true; startChase(); }; pushed = PUSH; hits++; lane = h.lane; note(t({ en: `■ ${PUSH} steps back up`, de: `■ ${PUSH} Stufen zurück nach oben`, zh: `■ 被抬回 ${PUSH} 级` }), true, 1.9); sfx.hit(); }
     }
     if (h.s < p - UP + 1) { h.on = false; h.o.visible = false; }
   }
@@ -265,11 +324,14 @@ const climbLook = () => ({ fog:.034 + .014 * depth() - .02 * (az / DESK_AT), fog
 /* ---------- the last desk ---------- */
 let t0 = performance.now();
 const tally = () => { const mins = Math.max(1, Math.round((performance.now() - t0) / 60000));
-  return `<small style="margin-top:10px">${TOTAL.toLocaleString("en")} steps · carried back up ${hits} ${hits === 1 ? "time" : "times"} · ${mins} min</small>`; };
-const leave = [{ label:"Read the scroll", href:"../" }, { label:"Walk down again", href:"?skip" }];
+  return `<small style="margin-top:10px">${t({ en: `${TOTAL.toLocaleString("en")} steps · carried back up ${hits} ${hits === 1 ? "time" : "times"} · ${mins} min`, de: `${TOTAL.toLocaleString("de")} Stufen · ${hits}-mal zurückgetragen · ${mins} Min.`, zh: `${TOTAL} 级台阶 · 被抬回去 ${hits} 次 · ${mins} 分钟` })}</small>`; };
+const leave = [{ get label() { return t({ en: "Climb back to the gate", de: "Zurück hinauf zum Tor", zh: "爬回大门" }); }, href:"/" }, { get label() { return t({ en: "Read the scroll", de: "Die Schriftrolle lesen", zh: "读卷轴" }); }, href:"../" }, { get label() { return t({ en: "Walk down again", de: "Noch einmal hinab", zh: "再走一遍" }); }, href:"?skip" }];
+const CLERK = () => t({ en: "Clerk of the dead", de: "Schreiber der Toten", zh: "阴间判官" });
+const BACK_IN = () => t({ en: "Write my name back in", de: "Meinen Namen wieder eintragen", zh: "把我的名字写回去" });
+const KEPT = () => t({ en: "He kept the pen.", de: "Er behielt den Stift.", zh: "那支笔他留下了。" });
 function atTheDesk() {
   show("step", false);
-  ask(`<small>Clerk of the dead</small><p>“Your brother crossed you out.”</p>`, [{ label:"Write my name back in", go:writeName }, { label:"When is lunch?", go:lunch }]);
+  ask(`<small>${CLERK()}</small><p>${t({ en: "“Your brother crossed you out.”", de: "„Dein Bruder hat dich durchgestrichen.“", zh: "“你兄弟把你划掉了。”" })}</p>`, [{ label:BACK_IN(), go:writeName }, { label:t({ en: "When is lunch?", de: "Wann gibt es Mittagessen?", zh: "什么时候吃午饭？" }), go:lunch }]);
 }
 // the Book is kept in Supabase: a name written here appears on the scroll page
 const SB_URL = "https://csvxfyzgvhfvrmkejaqk.supabase.co", SB_KEY = "sb_publishable_8uAUu5iuA6EPY9-nWNxJig_sI5tAivl";     // publishable: meant to sit in page code
@@ -281,26 +343,26 @@ async function signBook(name) {
   if (error) throw error; try { localStorage.setItem("walk-name-id", id); } catch {}
 }
 function writeName() {
-  ask(`<small>Clerk of the dead</small><p>“Why would you do that?”</p>`, [{ label:"I want to know how it ends.", go:takePen }]);
+  ask(`<small>${CLERK()}</small><p>${t({ en: "“Why would you do that?”", de: "„Warum tust du das?“", zh: "“你这是何苦？”" })}</p>`, [{ label:t({ en: "I want to know how it ends.", de: "Ich will wissen, wie es ausgeht.", zh: "我想知道结局。" }), go:takePen }]);
 }
 function takePen(hint) {
-  ask(`<p>${hint || "He took the pen."}</p><input id="nm" maxlength="40" placeholder="your name" autocomplete="off" autocapitalize="words" spellcheck="false" aria-label="Your name">`,
-    [{ label:"Write it in the Book", go:sign }, { label:"Leave the line empty", go:() => { sfx.name(); ask(`<p>He wrote his name back in.</p><p>He kept the pen.</p>${tally()}`, leave); } }]);
+  ask(`<p>${hint || t({ en: "He took the pen.", de: "Er nahm den Stift.", zh: "他接过了笔。" })}</p><input id="nm" maxlength="40" placeholder="${t({ en: "your name", de: "dein Name", zh: "你的名字" })}" autocomplete="off" autocapitalize="words" spellcheck="false" aria-label="${t({ en: "Your name", de: "Dein Name", zh: "你的名字" })}">`,
+    [{ label:t({ en: "Write it in the Book", de: "Ins Buch schreiben", zh: "写进生死簿" }), go:sign }, { label:t({ en: "Leave the line empty", de: "Die Zeile leer lassen", zh: "这一行空着" }), go:() => { sfx.name(); ask(`<p>${t({ en: "He wrote his name back in.", de: "Er schrieb seinen Namen wieder hinein.", zh: "他把自己的名字写了回去。" })}</p><p>${KEPT()}</p>${tally()}`, leave); } }]);
   const nm = $("nm"); nm.onkeydown = e => { e.stopPropagation(); if (e.key === "Enter") sign(); }; if (!matchMedia("(pointer:coarse)").matches) nm.focus();
 }
 let signing = false;
 async function sign() {
-  const name = ($("nm")?.value || "").replace(/\s+/g, " ").trim().slice(0, 40); if (signing) return; if (!name) return takePen("The line is still empty.");
+  const name = ($("nm")?.value || "").replace(/\s+/g, " ").trim().slice(0, 40); if (signing) return; if (!name) return takePen(t({ en: "The line is still empty.", de: "Die Zeile ist noch leer.", zh: "这一行还空着。" }));
   signing = true; $("end").querySelectorAll("button").forEach(b => b.disabled = true);
   let ok = true; try { await signBook(name); } catch (e) { ok = false; }
   signing = false; sfx.name();
-  ask(ok ? `<p>${esc(name)} is back in the Book.</p><p>He kept the pen.</p>${tally()}` : `<p>The Book would not open just now, so the name was not saved.</p><p>He kept the pen anyway.</p>${tally()}`,
-    ok ? [{ label:"See your name on the scroll", href:"../#book" }, leave[1]] : [{ label:"Try again", go:() => takePen() }, ...leave]);
+  ask(ok ? `<p>${t({ en: `${esc(name)} is back in the Book.`, de: `${esc(name)} steht wieder im Buch.`, zh: `${esc(name)} 又回到了生死簿上。` })}</p><p>${KEPT()}</p>${tally()}` : `<p>${t({ en: "The Book would not open just now, so the name was not saved.", de: "Das Buch wollte sich gerade nicht öffnen, also wurde der Name nicht gespeichert.", zh: "生死簿此刻打不开，名字没有存下。" })}</p><p>${t({ en: "He kept the pen anyway.", de: "Den Stift behielt er trotzdem.", zh: "笔他还是留下了。" })}</p>${tally()}`,
+    ok ? [{ label:t({ en: "See your name on the scroll", de: "Deinen Namen auf der Rolle sehen", zh: "在卷轴上看你的名字" }), href:"../#book" }, leave[0]] : [{ label:t({ en: "Try again", de: "Nochmal versuchen", zh: "再试一次" }), go:() => takePen() }, ...leave]);
 }
 function lunch() {
   sfx.rice(); ate = true;
-  ask(`<p>The clerk looked up. In all his years, nobody had asked.</p><p>“There is rice,” he said.</p>`, [{ label:"Eat", go:() =>
-    ask(`<p>They ate. The name could wait.</p>${tally()}`, [{ label:"Write my name back in", go:writeName }, ...leave]) }]);
+  ask(`<p>${t({ en: "The clerk looked up. In all his years, nobody had asked.", de: "Der Schreiber sah auf. In all seinen Jahren hatte noch niemand gefragt.", zh: "判官抬起头。这么多年，从没有人问过。" })}</p><p>${t({ en: "“There is rice,” he said.", de: "„Es gibt Reis“, sagte er.", zh: "“有米饭。”他说。" })}</p>`, [{ label:t({ en: "Eat", de: "Essen", zh: "吃" }), go:() =>
+    ask(`<p>${t({ en: "They ate. The name could wait.", de: "Sie aßen. Der Name konnte warten.", zh: "他们吃了饭。名字可以等。" })}</p>${tally()}`, [{ label:BACK_IN(), go:writeName }, ...leave]) }]);
 }
 
 /* ---------- running it ---------- */
@@ -309,16 +371,16 @@ function startClimb() {
   if (state === "climb") return;
   climb.add(me); me.visible = true; state = "climb"; p = maxP = +Q.get("at") || 0; told = 0; while (told < STORY.length && lineAt(told) < p) told++;
   show("black", false); show("step"); show("note", false); show("end", false); t0 = performance.now();
-  setTimeout(() => { if (!hits && state === "climb") note(matchMedia("(pointer:coarse)").matches ? "Swipe or tap a side to step aside" : "← → to step aside", false, 4.5); }, 2600);
+  setTimeout(() => { if (!hits && state === "climb") note(matchMedia("(pointer:coarse)").matches ? t({ en: "Swipe or tap a side to step aside", de: "Wisch oder tipp auf eine Seite, um auszuweichen", zh: "滑动或点一侧来躲开" }) : t({ en: "← → to step aside", de: "← → zum Ausweichen", zh: "← → 躲开" }), false, 4.5); }, 2600);
 }
 function open() {
   if (state !== "closed") return;
   document.body.classList.add("open"); state = "opening"; sfx.start(); sfx.whoosh(1.6);
   setTimeout(() => { if (state === "opening") { state = "intro"; tI = 0; } }, 1500);
 }
-$("load").style.opacity = 0; $("closedHint").textContent = matchMedia("(pointer:coarse)").matches ? "Tap to open" : "Click to open";
+$("load").style.opacity = 0; $("closedHint").textContent = matchMedia("(pointer:coarse)").matches ? t({ en: "Tap to open", de: "Zum Öffnen tippen", zh: "点击展开" }) : t({ en: "Click to open", de: "Zum Öffnen klicken", zh: "点击展开" });
 
-const muteBtn = $("mute"), muteText = () => muteBtn.textContent = sfx.muted ? "Sound off" : "Sound on"; muteText();
+const muteBtn = $("mute"), muteText = () => muteBtn.textContent = sfx.muted ? t({ en: "Sound off", de: "Ton aus", zh: "静音" }) : t({ en: "Sound on", de: "Ton an", zh: "有声" }); muteText(); onLang(muteText);
 muteBtn.onclick = () => { sfx.start(); sfx.mute(!sfx.muted); muteText(); muteBtn.blur(); };
 addEventListener("keydown", e => {
   sfx.start();
@@ -332,6 +394,7 @@ addEventListener("pointerdown", e => { sfx.start(); if (e.target.closest("a,butt
 addEventListener("pointerup", e => { if (downX === null) return; const dx = e.clientX - downX; downX = null;
   if (Math.abs(dx) > 22) step(Math.sign(dx)); else { const r = view.getBoundingClientRect(); step(e.clientX < r.left + r.width / 2 ? -1 : 1); } });
 
+if (Q.get("from") === "gate") game.start();          // came down from the gate: the adventure has begun
 if (Q.has("open")) open();
 if (Q.has("skip") || Q.has("at") || Q.has("end")) { document.body.classList.add("open"); state = "opening"; setTimeout(() => { startClimb(); if (Q.has("end")) p = TOTAL - 8; if (Q.has("chase")) setTimeout(startChase, 900); }, 350); }
 if (Q.has("ti")) { document.body.classList.add("open"); state = "freeze"; intro(+Q.get("ti")); }   // look at one moment of the opening

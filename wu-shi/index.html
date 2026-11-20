@@ -43,6 +43,10 @@
   .open { font: italic 500 clamp(30px, 5vw, 40px)/1.2 var(--display); margin-bottom: 1em; }
   .seal { display: block; width: 14px; height: 14px; margin: 2.4em auto; background: var(--seal); border-radius: 2px; }
   .hand { font: 600 1.3em/1.2 var(--hand); }
+  [data-l][hidden] { display: none !important; }
+  html[lang="zh"] { --body: "Noto Serif SC", "Songti SC", serif; --display: "Noto Serif SC", "Songti SC", serif; --hand: "Noto Serif SC", "Songti SC", serif; }
+  html[lang="zh"] .open, html[lang="zh"] .last, html[lang="zh"] em { font-style: normal; }
+  html[lang="zh"] main p { line-height: 1.85; }
   .last { margin-top: 2.6em; font: italic 500 clamp(30px, 5vw, 40px)/1.2 var(--display); }
   footer { padding: 30px 22px 60px; text-align: center; font: 500 11px/1.6 var(--caps); letter-spacing: .3em; text-transform: uppercase; color: var(--soft); }
 
@@ -103,17 +107,18 @@
 <body>
 <div class="room"></div>
 <a class="mark" href="/">Eros University</a>
-<div class="closed" aria-hidden="true"><em>The Monkey Who Stayed</em><b>Scroll to open</b></div>
+<div class="closed" aria-hidden="true"><em><span data-l="en">The Monkey Who Stayed</span><span data-l="de" hidden>Der Affe, der blieb</span><span data-l="zh" hidden>留下来的猴子</span></em><b><span data-l="en">Scroll to open</span><span data-l="de" hidden>Zum Öffnen scrollen</span><span data-l="zh" hidden>向下滚动展开</span></b></div>
 <div class="roller top" aria-hidden="true"><span class="rod"></span><span class="knob l"></span><span class="knob r"></span><span class="tube"></span></div>
 <div class="roller bottom" aria-hidden="true"><span class="rod"></span><span class="knob l"></span><span class="knob r"></span><span class="tube"><span class="band"></span><span class="wax"></span></span></div>
 <div class="sheet">
 <div class="content">
 <header>
-  <img class="scroll" src="monkey.webp" width="1024" height="1024" alt="Ink painting of a horned monkey sitting with a long curled tail, covering his mouth with one hand.">
-  <p class="kicker">The story of Sun Wu Shi</p>
-  <h1>The Monkey Who Stayed</h1>
+  <img class="scroll" src="monkey.webp" width="1024" height="1024" alt="Ink painting of a horned monkey sitting with a long curled tail, covering his mouth with one hand." data-lt='{"alt":{"en":"Ink painting of a horned monkey sitting with a long curled tail, covering his mouth with one hand.","de":"Tuschemalerei eines gehörnten Affen mit langem, eingerolltem Schwanz, der sich eine Hand vor den Mund hält.","zh":"水墨画：一只长角的猴子坐着，长尾卷曲，一只手捂着嘴。"}}'>
+  <p class="kicker"><span data-l="en">The story of Sun Wu Shi</span><span data-l="de" hidden>Die Geschichte von Sun Wu Shi</span><span data-l="zh" hidden>孙悟实的故事</span></p>
+  <h1><span data-l="en">The Monkey Who Stayed</span><span data-l="de" hidden>Der Affe, der blieb</span><span data-l="zh" hidden>留下来的猴子</span></h1>
 </header>
 <main>
+  <div data-l="en">
   <p class="open">Sun Wu Shi is born from the thought that no one talks about and no one wants to ask about.</p>
 
   <p>There were two monkeys in the stone.</p>
@@ -154,51 +159,114 @@
   <p>He has no temple and no heaven. But when someone laughs on the worst day of their life, at the hospital, at the funeral, at the bank, Sun Wu Shi is there for exactly as long as the laugh lasts. Then he’s gone again.</p>
   <p class="last">Don’t pray to him, he won’t answer. He’s eating.</p>
   </div>
+  </div>
+  <div data-l="de" hidden>
+  <p class="open">Sun Wu Shi ist aus dem Gedanken geboren, über den niemand spricht und nach dem niemand fragen will.</p>
+  <p>Im Stein waren zwei Affen.</p>
+  <p>Der erste brach heraus, und Licht schoss aus seinen Augen bis in den Himmel. Du kennst seine Geschichte. Sun Wukong, Großer Weiser, dem Himmel gleich.</p>
+  <p>Der zweite kam etwas später heraus, weil jemand nachsehen musste, ob mit dem Stein alles in Ordnung war. War es nicht. Es war ein kaputter Stein. Er saß eine Weile darauf.</p>
+  <span class="seal"></span>
+  <p>Sein Bruder lernte 72 Verwandlungen. Er lernte, auf den Wolken zu reiten. Dann stieg er hinab in die Unterwelt, fand das Buch von Leben und Tod und strich seinen eigenen Namen durch, zusammen mit den Namen aller Affen.</p>
+  <p>Der Name des zweiten Affen stand auch auf dieser Seite. Also ging er ihm hinterher, was Jahre dauerte, weil er nur gehen konnte. Er bat um den Stift und schrieb seinen Namen wieder hinein.</p>
+  <p>„Warum tust du das?“, fragte der Schreiber der Toten.</p>
+  <p>„Ich will wissen, wie es ausgeht“, sagte er.</p>
+  <p>Den Stift behielt er. Nur deshalb nennt ihn überhaupt jemand Sun Wu Shi, den, der gesehen hat, dass es echt war.</p>
+  <span class="seal"></span>
+  <p>Sein Bruder zog gegen den Himmel in den Krieg und wettete mit Buddha, dass er aus dessen Hand springen könne. Er flog bis ans Ende der Welt, wo fünf große Säulen standen. Auf eine schrieb er <span class="hand">Der Große Weise war hier</span>, pisste an ihren Fuß und flog triumphierend nach Hause. Buddha öffnete die Hand. Es stand auf seinem Finger. Sie legten einen Berg auf Wukong, für 500 Jahre.</p>
+  <p>Wu Shi ging zu Fuß. Es kostete ihn sein ganzes Leben. Er war alt, als er die fünf Säulen erreichte. Er las das Graffiti seines Bruders, und der Fleck war immer noch da. Er nahm den Stift hinter dem Ohr hervor und schrieb darunter: <span class="hand">ich auch.</span></p>
+  <p>Dann setzte er sich, an den Finger gelehnt, und fing an zu lachen, und er konnte nicht mehr aufhören.</p>
+  <span class="seal"></span>
+  <p>Die Hand zitterte. Buddha sah hinunter.</p>
+  <p>„Weißt du, wo du bist?“</p>
+  <p>„Ja.“</p>
+  <p>„Dann weißt du, dass es keinen Ausweg gibt.“</p>
+  <p>„Ja.“</p>
+  <p>„Ich könnte dich unsterblich machen. Ich könnte dir die Leere geben, die dein Bruder finden wird. Was willst du?“</p>
+  <p>Wu Shi dachte lange darüber nach.</p>
+  <p>„Gibt es Mittagessen?“</p>
+  <p>Buddha lachte. Das hatte noch nie jemand gehört, und darum bebt die Erde bis heute ab und zu. Als die Hand wieder still war, war der Affe tot, weil Affen sterben. Es stand im Buch.</p>
+  <span class="seal"></span>
+  <div class="final">
+  <p>Er hat keinen Tempel und keinen Himmel. Aber wenn jemand am schlimmsten Tag seines Lebens lacht, im Krankenhaus, auf der Beerdigung, bei der Bank, ist Sun Wu Shi da, genau so lange, wie das Lachen dauert. Dann ist er wieder weg.</p>
+  <p class="last">Bete nicht zu ihm, er antwortet nicht. Er isst.</p>
+  </div>
+  </div>
+  <div data-l="zh" hidden>
+  <p class="open">孙悟实，生于那个无人谈起、也无人愿意追问的念头。</p>
+  <p>石头里有两只猴子。</p>
+  <p>第一只破石而出，眼中射出两道金光，直冲天庭。他的故事你知道：孙悟空，齐天大圣。</p>
+  <p>第二只出来得晚一点，因为总得有人看看那块石头还好不好。不好。那是一块碎了的石头。他在上面坐了一会儿。</p>
+  <span class="seal"></span>
+  <p>他的兄弟学会了七十二变，学会了腾云驾雾。后来他下到地府，找到生死簿，把自己的名字划掉了，连同所有猴子的名字。</p>
+  <p>第二只猴子的名字也在那一页上。于是他跟着走了下去，走了好些年，因为他只会走路。他借来那支笔，把自己的名字又写了回去。</p>
+  <p>“你这是何苦？”阴间的判官问。</p>
+  <p>“我想知道结局。”他说。</p>
+  <p>那支笔他留下了。正因如此，才有人叫他孙悟实：那个看清了这一切都是真的的人。</p>
+  <span class="seal"></span>
+  <p>他的兄弟大闹天宫，又和佛祖打赌，说自己能跳出他的手掌。他一路飞到天尽头，那里立着五根大柱子。他在其中一根上写下<span class="hand">齐天大圣到此一游</span>，在柱脚撒了一泡尿，得意洋洋地飞了回去。佛祖张开手掌。字就写在他的手指上。他们把一座山压在悟空身上，压了五百年。</p>
+  <p>悟实是走着去的。这花了他一辈子。走到那五根柱子跟前时，他已经老了。他读了兄弟的涂鸦，那摊尿渍还在。他从耳后取下那支笔，在下面写道：<span class="hand">我也是。</span></p>
+  <p>然后他靠着那根手指坐下，笑了起来，再也停不下来。</p>
+  <span class="seal"></span>
+  <p>那只手颤了一下。佛祖低头看。</p>
+  <p>“你知道自己在哪儿吗？”</p>
+  <p>“知道。”</p>
+  <p>“那你也知道，这里没有出路。”</p>
+  <p>“知道。”</p>
+  <p>“我可以让你长生不老。我可以给你你兄弟将来会找到的那份空。你想要什么？”</p>
+  <p>悟实想了很久。</p>
+  <p>“有午饭吗？”</p>
+  <p>佛祖笑了。从来没有人听过他笑，所以大地至今偶尔还会震一震。等那只手重新静下来，猴子已经死了，因为猴子会死。生死簿上写着。</p>
+  <span class="seal"></span>
+  <div class="final">
+  <p>他没有庙，也没有天。可是每当有人在一生中最糟的那天笑出声来，在医院，在葬礼上，在银行里，孙悟实就在那儿，笑多久，他就待多久。然后他又走了。</p>
+  <p class="last">别向他祷告，他不会回答。他在吃饭。</p>
+  </div>
+  </div>
 
   <span class="seal"></span>
 
   <section class="after" id="book">
-    <p class="cap">The Book of Life and Death</p>
-    <h2>Written back in</h2>
-    <p>Everyone on this page took the stairs, all 1,200 of them, and asked the clerk for the pen.</p>
-    <ul class="names" id="names"><li class="none">The Book is being fetched.</li></ul>
-    <p><a class="go" href="walk/">Walk down yourself</a></p>
+    <p class="cap"><span data-l="en">The Book of Life and Death</span><span data-l="de" hidden>Das Buch von Leben und Tod</span><span data-l="zh" hidden>生死簿</span></p>
+    <h2><span data-l="en">Written back in</span><span data-l="de" hidden>Wieder eingetragen</span><span data-l="zh" hidden>重新写上的名字</span></h2>
+    <p><span data-l="en">Everyone on this page took the stairs, all 1,200 of them, and asked the clerk for the pen.</span><span data-l="de" hidden>Alle auf dieser Seite haben die Treppe genommen, alle 1.200 Stufen, und den Schreiber um den Stift gebeten.</span><span data-l="zh" hidden>这一页上的每个人都走完了那一千二百级台阶，向判官借了笔。</span></p>
+    <ul class="names" id="names"><li class="none"><span data-l="en">The Book is being fetched.</span><span data-l="de" hidden>Das Buch wird geholt.</span><span data-l="zh" hidden>正在取生死簿。</span></li></ul>
+    <p><a class="go" href="walk/"><span data-l="en">Walk down yourself</span><span data-l="de" hidden>Geh selbst hinab</span><span data-l="zh" hidden>亲自走下去</span></a></p>
   </section>
 
   <span class="seal"></span>
 
   <section class="after" id="word">
-    <p class="cap">The next adventure</p>
-    <h2>Send word</h2>
-    <p>It is being written. Leave an address and the clerk sends one note on the day it opens, with something extra for the road.</p>
-    <form id="wordForm"><input type="email" name="email" required maxlength="200" autocomplete="email" placeholder="you@somewhere" aria-label="Your email address"><button class="go" type="submit">Send word</button></form>
-    <p class="fine" id="wordNote">One note when it is online, and the bonus. Nothing else, and the address is never passed on. Answer the note to be taken off the list.</p>
+    <p class="cap"><span data-l="en">The next adventure</span><span data-l="de" hidden>Das nächste Abenteuer</span><span data-l="zh" hidden>下一段冒险</span></p>
+    <h2><span data-l="en">Send word</span><span data-l="de" hidden>Gib mir Bescheid</span><span data-l="zh" hidden>捎个信</span></h2>
+    <p><span data-l="en">It is being written. Leave an address and the clerk sends one note on the day it opens, with something extra for the road.</span><span data-l="de" hidden>Es wird gerade geschrieben. Hinterlass eine Adresse, und der Schreiber schickt dir an dem Tag, an dem es öffnet, eine Nachricht, mit etwas Extra für den Weg.</span><span data-l="zh" hidden>它还在写。留下一个地址，开放那天，判官会给你寄一封短信，再附上一点路上用的东西。</span></p>
+    <form id="wordForm"><input type="email" name="email" required maxlength="200" autocomplete="email" placeholder="you@somewhere" aria-label="Your email address" data-lt='{"placeholder":{"en":"you@somewhere","de":"du@irgendwo","zh":"你@某处"},"aria-label":{"en":"Your email address","de":"Deine E-Mail-Adresse","zh":"你的电子邮件地址"}}'><button class="go" type="submit"><span data-l="en">Send word</span><span data-l="de" hidden>Eintragen</span><span data-l="zh" hidden>留下地址</span></button></form>
+    <p class="fine" id="wordNote"><span data-l="en">One note when it is online, and the bonus. Nothing else, and the address is never passed on. Answer the note to be taken off the list.</span><span data-l="de" hidden>Eine Nachricht, wenn es online ist, und der Bonus. Sonst nichts, und die Adresse wird nie weitergegeben. Antworte auf die Nachricht, um von der Liste genommen zu werden.</span><span data-l="zh" hidden>上线时一封信，外加那份额外的东西。别无其他，地址绝不外传。回复那封信即可从名单上移除。</span></p>
   </section>
 
   <span class="seal"></span>
 
   <section class="after" id="pens">
-    <p class="cap">Pre-order</p>
-    <h2>He kept the pen</h2>
-    <p>You can have one too. There are two, and you should be honest about which one is yours.</p>
+    <p class="cap"><span data-l="en">Pre-order</span><span data-l="de" hidden>Vorbestellung</span><span data-l="zh" hidden>预订</span></p>
+    <h2><span data-l="en">He kept the pen</span><span data-l="de" hidden>Er behielt den Stift</span><span data-l="zh" hidden>他留下了那支笔</span></h2>
+    <p><span data-l="en">You can have one too. There are two, and you should be honest about which one is yours.</span><span data-l="de" hidden>Du kannst auch einen haben. Es gibt zwei, und du solltest ehrlich sein, welcher deiner ist.</span><span data-l="zh" hidden>你也可以有一支。一共两支，哪一支是你的，你要诚实。</span></p>
     <div class="pens">
       <div class="pen">
         <svg viewBox="0 0 240 150" aria-hidden="true"><rect x="1" y="1" width="238" height="148" fill="none" stroke="#6e665a" stroke-dasharray="5 5"/><path d="M52 112 L168 44" stroke="#1c1a18" stroke-width="7" stroke-linecap="round"/><path d="M168 44 L190 30 L180 52 Z" fill="#1c1a18"/><text x="120" y="138" text-anchor="middle" font-family="Cinzel, Georgia, serif" font-size="9" letter-spacing="3" fill="#6e665a">PLACEHOLDER</text></svg>
-        <h3>The pen for learning</h3>
-        <p>Writes badly at first. So do you. It does not mind.</p>
-        <p><a class="go soon" data-pen="learning" href="#word">Pre-order opens soon</a></p>
+        <h3><span data-l="en">The pen for learning</span><span data-l="de" hidden>Der Stift zum Lernen</span><span data-l="zh" hidden>学着写的笔</span></h3>
+        <p><span data-l="en">Writes badly at first. So do you. It does not mind.</span><span data-l="de" hidden>Schreibt anfangs schlecht. Du auch. Es macht ihm nichts.</span><span data-l="zh" hidden>一开始写得不好。你也一样。它不介意。</span></p>
+        <p><a class="go soon" data-pen="learning" href="#word"><span data-l="en">Pre-order opens soon</span><span data-l="de" hidden>Vorbestellung öffnet bald</span><span data-l="zh" hidden>预订即将开放</span></a></p>
       </div>
       <div class="pen">
         <svg viewBox="0 0 240 150" aria-hidden="true"><rect x="1" y="1" width="238" height="148" fill="none" stroke="#6e665a" stroke-dasharray="5 5"/><path d="M48 116 L176 40" stroke="#1c1a18" stroke-width="4" stroke-linecap="round"/><path d="M176 40 L200 24 L186 50 Z" fill="#a8322a"/><text x="120" y="138" text-anchor="middle" font-family="Cinzel, Georgia, serif" font-size="9" letter-spacing="3" fill="#6e665a">PLACEHOLDER</text></svg>
-        <h3>The pen for those already good at it</h3>
-        <p>Writes exactly as well as you do. That is the risk.</p>
-        <p><a class="go soon" data-pen="good" href="#word">Pre-order opens soon</a></p>
+        <h3><span data-l="en">The pen for those already good at it</span><span data-l="de" hidden>Der Stift für die, die es schon können</span><span data-l="zh" hidden>给已经写得好的人的笔</span></h3>
+        <p><span data-l="en">Writes exactly as well as you do. That is the risk.</span><span data-l="de" hidden>Schreibt genau so gut wie du. Das ist das Risiko.</span><span data-l="zh" hidden>写得和你一样好。这就是风险所在。</span></p>
+        <p><a class="go soon" data-pen="good" href="#word"><span data-l="en">Pre-order opens soon</span><span data-l="de" hidden>Vorbestellung öffnet bald</span><span data-l="zh" hidden>预订即将开放</span></a></p>
       </div>
     </div>
-    <p class="fine" id="penNote">A pre-order means you pay now and the pen is made and sent later. Price and date will stand here before the shop opens. Until then, leave an address above and we tell you first.</p>
+    <p class="fine" id="penNote"><span data-l="en">A pre-order means you pay now and the pen is made and sent later. Price and date will stand here before the shop opens. Until then, leave an address above and we tell you first.</span><span data-l="de" hidden>Vorbestellen heißt: Du zahlst jetzt, und der Stift wird später gemacht und verschickt. Preis und Datum stehen hier, bevor der Laden öffnet. Bis dahin hinterlass oben eine Adresse, dann sagen wir es dir zuerst.</span><span data-l="zh" hidden>预订的意思是：你现在付款，笔之后制作并寄出。商店开张前，价格和日期会写在这里。在那之前，在上面留个地址，我们会最先告诉你。</span></p>
   </section>
 </main>
-<footer>An Eros University story</footer>
+<footer><span data-l="en">An Eros University story</span><span data-l="de" hidden>Eine Geschichte der Eros University</span><span data-l="zh" hidden>一个 Eros University 的故事</span></footer>
 </div>
 </div>
 <script>
@@ -221,6 +289,7 @@
     closedY = H * 0.44;
     restT = 40;
     maxH = H - 88;
+    fin = [].find.call(document.querySelectorAll(".final"), function (f) { return f.offsetParent; }) || fin;
     contentH = content.offsetHeight;
     offsetEnd = Math.max(fin.offsetTop - 34, contentH - maxH);
     openDist = maxH;
@@ -264,6 +333,11 @@
 </script>
 <script type="module">
 // The Book (names from the stairs), the word list (emails) and the two pens.
+import { setup, t, lang, onLang } from "/game/lang.js";
+setup({ langs: ["en", "de", "zh"], original: "en", titles: { en: "The Monkey Who Stayed · Eros University", de: "Der Affe, der blieb · Eros University", zh: "留下来的猴子 · Eros University" } });
+const zhFont = () => { if (lang() === "zh" && !document.getElementById("zh-font")) document.head.append(Object.assign(document.createElement("link"), { id: "zh-font", rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600&display=swap" })); };
+zhFont();
+onLang(() => { zhFont(); window.dispatchEvent(new Event("resize")); });
 const PENS = { learning:"", good:"" };      // Stripe payment links go here; while empty the buttons only take your address
 const SB_URL = "https://csvxfyzgvhfvrmkejaqk.supabase.co";
 const SB_KEY = "sb_publishable_8uAUu5iuA6EPY9-nWNxJig_sI5tAivl";       // publishable: meant to sit in page code
@@ -288,22 +362,22 @@ if (sheet) { sheet.scrollTop = 0; sheet.addEventListener("scroll", () => { if (s
 addEventListener("hashchange", () => { if (sheet) sheet.scrollTop = 0; jump(location.hash.slice(1)); });
 if (location.hash) requestAnimationFrame(() => jump(location.hash.slice(1)));
 sbReady.then(sb => sb.from("book_names").select("id,name").eq("approved", true).order("created_at", { ascending:false }).limit(600))
-  .then(({ data, error }) => { if (error) throw error; names(data, "Nobody yet. The stairs are that way."); })
-  .catch(() => { names([], "The Book would not open just now. Come back later.");      // no clerk, no list: do not take addresses that cannot be kept
-    $("wordForm").hidden = true; $("wordNote").textContent = "The clerk is away from his desk, so no addresses can be taken today. Come back soon."; remeasure(); });
+  .then(({ data, error }) => { if (error) throw error; names(data, t({ en: "Nobody yet. The stairs are that way.", de: "Noch niemand. Die Treppe ist da lang.", zh: "还没有人。台阶在那边。" })); })
+  .catch(() => { names([], t({ en: "The Book would not open just now. Come back later.", de: "Das Buch wollte sich gerade nicht öffnen. Komm später wieder.", zh: "生死簿此刻打不开。稍后再来。" }));      // no clerk, no list: do not take addresses that cannot be kept
+    $("wordForm").hidden = true; $("wordNote").textContent = t({ en: "The clerk is away from his desk, so no addresses can be taken today. Come back soon.", de: "Der Schreiber ist nicht an seinem Pult, heute können keine Adressen angenommen werden. Komm bald wieder.", zh: "判官不在案前，今天收不了地址。过些时候再来。" }); remeasure(); });
 
 let pen = null;
 for (const a of document.querySelectorAll("[data-pen]")) {
   const link = PENS[a.dataset.pen];
-  if (link) { a.href = link; a.textContent = "Pre-order"; a.classList.remove("soon"); }
-  else a.addEventListener("click", e => { e.preventDefault(); pen = a.dataset.pen; jump("word"); $("wordNote").textContent = "Leave your address and you hear first when the pens can be ordered."; $("wordForm").email.focus({ preventScroll:true }); });
+  if (link) { a.href = link; a.textContent = t({ en: "Pre-order", de: "Vorbestellen", zh: "预订" }); a.classList.remove("soon"); }
+  else a.addEventListener("click", e => { e.preventDefault(); pen = a.dataset.pen; jump("word"); $("wordNote").textContent = t({ en: "Leave your address and you hear first when the pens can be ordered.", de: "Hinterlass deine Adresse, dann hörst du zuerst davon, wenn die Stifte bestellbar sind.", zh: "留下地址，笔一开放预订，你会最先知道。" }); $("wordForm").email.focus({ preventScroll:true }); });
 }
 $("wordForm").addEventListener("submit", async e => {
   e.preventDefault(); const f = e.target, email = f.email.value.trim(), btn = f.querySelector("button"); if (!email) return;
   btn.disabled = true;
   try { const sb = await sbReady, { error } = await sb.from("word_list").insert({ email, pen }); if (error) throw error;
-    f.hidden = true; $("wordNote").textContent = "Noted. The clerk writes slowly, but he writes."; }
-  catch (err) { btn.disabled = false; $("wordNote").textContent = "That did not go through. Check the address and try again."; }
+    f.hidden = true; $("wordNote").textContent = t({ en: "Noted. The clerk writes slowly, but he writes.", de: "Notiert. Der Schreiber schreibt langsam, aber er schreibt.", zh: "记下了。判官写得慢，但他会写。" }); }
+  catch (err) { btn.disabled = false; $("wordNote").textContent = t({ en: "That did not go through. Check the address and try again.", de: "Das hat nicht geklappt. Prüf die Adresse und versuch es nochmal.", zh: "没有成功。检查一下地址再试一次。" }); }
   remeasure();
 });
 </script>

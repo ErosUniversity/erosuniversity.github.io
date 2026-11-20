@@ -25,53 +25,80 @@
     background: radial-gradient(ellipse 80% 70% at 50% 45%, #241914 0%, #140e0b 55%, var(--night) 100%) fixed var(--night);
     -webkit-font-smoothing: antialiased;
   }
-  .stage { position: fixed; inset: 0; display: grid; place-items: center; perspective: 1600px; overflow: hidden; }
-  .panel { position: relative; aspect-ratio: 3200 / 3048; width: min(94vw, 84vh * 1.05);}
+  .stage { position: fixed; inset: 0; display: grid; place-items: center; padding: 70px 0 64px; overflow: hidden; }
+  .panel { position: relative; aspect-ratio: 3200 / 3048; width: min(94vw, (100vh - 150px) * 1.05); }
   .panel > .base { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 30px 40px rgba(0,0,0,.6)); }
-  .dim { position: absolute; inset: -60vmax; background: rgba(10,7,6,.62); opacity: 0; pointer-events: none; }
-  .shard { position: absolute; transform-style: preserve-3d; will-change: transform; visibility: hidden; }
+  .dim { position: fixed; inset: 0; background: rgba(10,7,6,.62); opacity: 0; pointer-events: none; z-index: 4; transition: opacity .6s; }
+  .shard { position: absolute; transform-style: preserve-3d; will-change: transform; z-index: 1; cursor: pointer; outline: none; }
+  .shard.up { z-index: 6; }
   .shard > * { position: absolute; inset: 0; width: 100%; height: 100%; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-  .shard img { transform: translateZ(1px); filter: drop-shadow(0 1px 0 #6b3d24) drop-shadow(0 2px 0 #4a2a19); }
-  .shard canvas { transform: rotateY(180deg) translateZ(1px); filter: drop-shadow(0 2px 0 #7a4a2c) drop-shadow(0 22px 26px rgba(0,0,0,.55)); }
-  .thread { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .shard .face { transform: translateZ(1px); }
+  .shard .face > * { display: block; width: 100%; height: 100%; filter: drop-shadow(0 1px 0 #6b3d24) drop-shadow(0 2px 0 #4a2a19); }
+  .shard .face > canvas { filter: drop-shadow(0 2px 0 #6b3d24) drop-shadow(0 6px 6px rgba(0,0,0,.45)); transition: filter .25s; }
+  .shard:hover .face > canvas, .shard:focus-visible .face > canvas { filter: drop-shadow(0 2px 0 #6b3d24) drop-shadow(0 0 10px rgba(232,201,164,.65)); }
+  .shard .back { transform: rotateY(180deg) translateZ(1px); filter: drop-shadow(0 2px 0 #7a4a2c) drop-shadow(0 22px 26px rgba(0,0,0,.55)); }
+  .shard.own { z-index: 2; cursor: default; }
+  .thread { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 3; }
   .thread path { fill: none; stroke: var(--thread); stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 3px 2px rgba(40,0,0,.45)); }
   .plaque { position: absolute; left: 28.6%; width: 41.8%; top: 92.1%; height: 5.8%; display: grid; place-items: center; text-align: center; color: #2b2219; }
   .plaque div { position: absolute; transition: opacity 1.2s; font: 500 clamp(6px, 1.25vmin, 13px)/1.35 Cinzel, serif; letter-spacing: .06em; }
   .plaque small { display: block; font: italic 500 1.05em/1.2 "EB Garamond", serif; letter-spacing: 0; }
   .plaque .new { opacity: 0; }
-  .title { position: fixed; inset: 0; display: grid; place-content: center; text-align: center; pointer-events: none; z-index: 3; text-shadow: 0 0 30px var(--night), 0 0 10px var(--night); }
-  .title h1 { margin: 0; font: 600 clamp(44px, 9vw, 112px)/1 Cinzel, serif; letter-spacing: .14em; color: var(--bone); }
-  .title p { margin: 14px 0 0; font: italic 500 clamp(19px, 2.6vw, 30px)/1.2 "EB Garamond", serif; color: #d9c7aa; }
-  .end { position: fixed; left: 0; right: 0; bottom: max(26px, env(safe-area-inset-bottom)); text-align: center; z-index: 3; opacity: 0; pointer-events: none; transition: opacity 1s; }
-  .end.on { opacity: 1; pointer-events: auto; }
-  .end a { color: var(--ash); text-decoration: none; font: 500 11px/1 Cinzel, serif; letter-spacing: .4em; text-transform: uppercase; }
-  .end a:hover, .end a:focus-visible { color: var(--bone); }
-  .hint { position: fixed; left: 0; right: 0; bottom: max(24px, env(safe-area-inset-bottom)); z-index: 3; text-align: center; margin: 0;
-    font: 500 11px/1 Cinzel, serif; letter-spacing: .4em; text-transform: uppercase; color: var(--ash); transition: opacity .8s; pointer-events: none; }
-  body.scrolled .hint { opacity: 0; }
-  .track { position: relative; z-index: 1; }
+  body.plaque-new .plaque .old { opacity: 0; } body.plaque-new .plaque .new { opacity: 1; }
+  .top { position: fixed; top: max(18px, env(safe-area-inset-top)); left: 0; right: 0; z-index: 5; text-align: center; pointer-events: none; }
+  .top h1 { margin: 0; font: 600 clamp(20px, 3vw, 30px)/1 Cinzel, serif; letter-spacing: .3em; color: var(--bone); }
+  .top p { margin: 6px 0 0; font: italic 500 clamp(15px, 1.8vw, 19px)/1.2 "EB Garamond", serif; color: #cdbb9e; }
+  .bottom { position: fixed; left: 0; right: 0; bottom: max(18px, env(safe-area-inset-bottom)); z-index: 5; text-align: center; pointer-events: none; }
+  .hint { margin: 0; font: italic 500 17px/1.3 "EB Garamond", serif; color: var(--ash); min-height: 22px; }
+  .count { margin: 4px 0 0; font: 500 10px/1 Cinzel, serif; letter-spacing: .4em; color: #6f6352; }
+  .end { display: none; gap: 26px; justify-content: center; margin-top: 4px; pointer-events: auto; }
+  .end.on { display: flex; }
+  .end a, .end button { all: unset; cursor: pointer; color: var(--ash); font: 500 11px/1 Cinzel, serif; letter-spacing: .4em; text-transform: uppercase; }
+  .end a:hover, .end a:focus-visible, .end button:hover, .end button:focus-visible { color: var(--bone); }
+  body.finished .count { display: none; }
+  .scratch { position: fixed; inset: 0; z-index: 8; display: grid; place-items: center; background: rgba(10,7,6,.7); opacity: 0; pointer-events: none; transition: opacity .8s; }
+  .scratch.on { opacity: 1; pointer-events: auto; }
+  .scratch div { width: min(420px, 88vw); text-align: center; }
+  .scratch h2 { margin: 0 0 10px; font: 600 15px/1.3 Cinzel, serif; letter-spacing: .3em; color: #C9B47E; }
+  .scratch p { margin: 0 0 22px; font: italic 500 20px/1.4 "EB Garamond", serif; color: var(--bone); }
+  .scratch input { width: 100%; background: transparent; border: 0; border-bottom: 1px solid rgba(201,180,126,.5); color: var(--bone); text-align: center;
+    font: italic 500 26px/1.4 "EB Garamond", serif; padding: 4px; outline: none; }
+  .scratch button { all: unset; cursor: pointer; margin-top: 22px; padding: 10px 18px; border: 1px solid rgba(201,180,126,.5); color: #C9B47E;
+    font: 500 11px/1 Cinzel, serif; letter-spacing: .35em; }
+  .scratch button:hover, .scratch button:focus-visible { color: var(--bone); border-color: var(--bone); }
+  [data-l][hidden] { display: none !important; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .loading { position: fixed; inset: 0; display: grid; place-items: center; z-index: 5; background: var(--night); font: 500 13px Cinzel, serif; letter-spacing: .4em; color: var(--ash); transition: opacity .8s; }
+  .loading { position: fixed; inset: 0; display: grid; place-items: center; z-index: 9; background: var(--night); font: 500 13px Cinzel, serif; letter-spacing: .4em; color: var(--ash); transition: opacity .8s; }
   .loading.done { opacity: 0; pointer-events: none; }
 </style>
 </head>
 <body>
-<div class="stage" id="stage" aria-hidden="true">
+<header class="top"><h1>PRONOIA</h1><p><span data-l="en">The Uncounted Child</span><span data-l="de" hidden>Das ungezählte Kind</span><span data-l="la" hidden>Proles innumerata</span></p></header>
+<div class="stage" id="stage">
   <div class="panel" id="panel">
     <img class="base" src="img/panel.webp" alt="">
-    <div class="plaque">
-      <div class="old">ATTIC RED- AND BLACK-FIGURE POTTERY FRAGMENTS<small>5th century BCE</small></div>
-      <div class="new" id="plaqueNew">PRONOIA · THE UNCOUNTED CHILD<small>one fragment missing</small></div>
+    <div class="plaque" aria-hidden="true">
+      <div class="old"><span data-l="en">ATTIC RED- AND BLACK-FIGURE POTTERY FRAGMENTS<small>5th century BCE</small></span><span data-l="de" hidden>ATTISCHE ROT- UND SCHWARZFIGURIGE SCHERBEN<small>5. Jahrhundert v. Chr.</small></span><span data-l="la" hidden>FRAGMENTA FICTILIA ATTICA<small>saeculo V a. Chr. n.</small></span></div>
+      <div class="new"><span data-l="en">PRONOIA · THE UNCOUNTED CHILD<small>one fragment missing</small></span><span data-l="de" hidden>PRONOIA · DAS UNGEZÄHLTE KIND<small>eine Scherbe fehlt</small></span><span data-l="la" hidden>PRONOIA · PROLES INNUMERATA<small>unum fragmentum deest</small></span></div>
     </div>
     <div class="dim" id="dim"></div>
-    <svg class="thread" id="thread" viewBox="0 0 3200 3048" preserveAspectRatio="none"><path id="threadPath" stroke-width="15"/></svg>
+    <svg class="thread" id="thread" viewBox="0 0 3200 3048" preserveAspectRatio="none" aria-hidden="true"><path id="threadPath" stroke-width="15"/></svg>
   </div>
 </div>
-<div class="title" id="title"><h1>PRONOIA</h1><p>The Uncounted Child</p></div>
-<p class="hint">Scroll</p>
-<nav class="end" id="end"><a href="/">Eros University</a></nav>
+<div class="bottom">
+  <p class="hint" id="hint" aria-live="polite"></p>
+  <p class="count" id="count"></p>
+  <nav class="end" id="end"><a href="/">Eros University</a><button type="button" id="again"><span data-l="en">Lay them face down</span><span data-l="de" hidden>Alle wieder umdrehen</span><span data-l="la" hidden>Rursus inverte</span></button></nav>
+</div>
+<form class="scratch" id="scratch" autocomplete="off">
+  <div>
+    <h2><span data-l="en">One fragment missing</span><span data-l="de" hidden>Eine Scherbe fehlt</span><span data-l="la" hidden>Unum fragmentum deest</span></h2>
+    <p><span data-l="en">The shard nobody found is yours.<br>Scratch your name into it.</span><span data-l="de" hidden>Die Scherbe, die niemand gefunden hat, gehört dir.<br>Ritz deinen Namen hinein.</span><span data-l="la" hidden>Fragmentum quod nemo invenit tuum est.<br>Nomen tuum insculpe.</span></p>
+    <input id="scratchName" maxlength="28" aria-label="Your name" spellcheck="false" data-lt='{"aria-label":{"en":"Your name","de":"Dein Name","la":"Nomen tuum"}}'>
+    <br><button type="submit"><span data-l="en">Scratch it in</span><span data-l="de" hidden>Einritzen</span><span data-l="la" hidden>Insculpe</span></button>
+  </div>
+</form>
 <div class="loading" id="loading">ΠΡΟΝΟΙΑ</div>
-<div class="track" id="track"></div>
 <article class="sr" id="sr"></article>
 <script type="module" src="pronoia.js"></script>
 </body>

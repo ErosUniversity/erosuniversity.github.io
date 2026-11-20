@@ -11,7 +11,7 @@ const params = new URLSearchParams(location.search);
 // --- language --------------------------------------------------------------------------
 const nav = (navigator.language || "en").slice(0, 2);
 let lang = params.get("lang") || (["de", "ru", "hu"].includes(nav) ? nav : "en");
-try { lang = localStorage.getItem("dedlada.lang") || lang; } catch {}
+try { const st = localStorage.getItem("eros.lang") || localStorage.getItem("dedlada.lang"); if (st && UI[st]) lang = st; } catch {}
 if (params.get("lang")) lang = params.get("lang");
 if (!UI[lang]) lang = "en";
 
@@ -413,7 +413,7 @@ function updateSR() {
 
 // --- language buttons ---------------------------------------------------------------------------
 function setLang(l) {
-  lang = l; try { localStorage.setItem("dedlada.lang", l); } catch {}
+  lang = l; try { localStorage.setItem("eros.lang", l); } catch {}
   document.documentElement.lang = l;
   for (const b of document.querySelectorAll("#langs button")) b.setAttribute("aria-pressed", String(b.dataset.l === l));
   if (state !== "loading") paintAll();

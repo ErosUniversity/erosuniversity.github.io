@@ -4,12 +4,26 @@
 // here every shard flies between three poses: home, burst, rest.
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { setup, t, lang, onLang } from "../game/lang.js";
+
+setup({ langs: ["de", "en"], original: "de" });
 
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = (id) => document.getElementById(id);
 
 // the ten rules (text, context, source); stone k's shards are in assets/stone<k>.bin/json
-const STONES = (await fetch("assets/rules.json").then((r) => r.json())).map((r, i) => ({ ...r, asset: `assets/stone${i + 1}` }));
+// the stone is carved in German; other languages come from rules.<lang>.json and are written beneath it
+const [DE, EN] = await Promise.all(["assets/rules.json", "assets/rules.en.json"].map((u) => fetch(u).then((r) => r.json())));
+const STONES = DE.map((r, i) => ({ ...r, asset: `assets/stone${i + 1}`, tr: { de: r, en: EN[i] } }));
+const local = (def) => def.tr[lang()] || def.tr.de;
+const TITLE = { de: "Zehn Sätze biologischer Moral · Eros University", en: "Ten Sentences of Biological Morality · Eros University" };
+function say() {
+  const def = phase === "intro" ? null : STONES[idx];
+  $("say").textContent = lang() !== "de" && def && $("bar-stone").classList.contains("on") ? local(def).rule : "";
+  document.title = t(TITLE);
+}
+onLang(() => { say(); if (phase === "rubble" && STONES[idx]) { writeContext(STONES[idx]); $("context").classList.add("on"); } if ($("end").classList.contains("on")) finish(); });
+document.title = t(TITLE);
 
 // --- renderer, scene ---------------------------------------------------------------
 const canvas = $("scene");
@@ -234,8 +248,9 @@ function writeContext(def) {
     }
     box.append(p);
   };
-  def.context.forEach((t) => words(t));
-  words(def.source, "src");
+  const d = local(def);
+  d.context.forEach((x) => words(x));
+  words(d.source, "src");
 }
 
 // --- input ------------------------------------------------------------------------------
@@ -284,7 +299,9 @@ function finish() {
     $("n-" + k).textContent = tally[k];
     $("s-" + k).innerHTML = '<i class="st"></i>'.repeat(tally[k]);
   }
-  $("spent").textContent = tally.gold ? `Du hast ${tally.gold} Gold ausgegeben.` : "Du hast kein Gold ausgegeben.";
+  $("spent").textContent = tally.gold
+    ? t({ de: `Du hast ${tally.gold} Gold ausgegeben.`, en: `You spent ${tally.gold} gold.` })
+    : t({ de: "Du hast kein Gold ausgegeben.", en: "You spent no gold." });
 }
 
 // --- per frame ------------------------------------------------------------------------------
@@ -310,7 +327,7 @@ function step(dt, T) {
     S.root.position.x = 3.2 * (1 - easeOut(u));
     key.intensity = KEY * (0.35 + 0.65 * u);
     key.position.x = -2.7 + 1.6 * (1 - u);                   // the light sweeps in with it
-    if (u >= 1) { setPhase("idle"); show("bar-stone", true); }
+    if (u >= 1) { setPhase("idle"); show("bar-stone", true); say(); }
   }
   if (phase === "idle" || phase === "arrive") {
     hold = clamp01(hold + (holding ? dt / 1.2 : -dt / 0.5));

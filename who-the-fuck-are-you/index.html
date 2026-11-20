@@ -147,6 +147,8 @@
   .board-empty, .board-note { max-width: 660px; margin: 0 auto; text-align: center; color: var(--grey); font: italic 400 17px var(--body); padding: 0 22px; }
   .board-note { font-size: 14px; margin-top: 18px; }
 
+  [data-l][hidden] { display: none !important; }
+  .visits { right: 70px !important; }
   footer.end { padding: 8vh 22px; text-align: center; font: italic 400 16px var(--body); color: var(--grey); }
 
   @media (max-width: 640px) { body { font-size: 19px; } .visits .lbl { display: none; } }
@@ -160,7 +162,7 @@
 </head>
 <body>
   <a class="mark" href="../">Eros University</a>
-  <div class="visits" id="visits" hidden><span class="lbl">Besucher</span><span class="digits" id="visits-digits"></span></div>
+  <div class="visits" id="visits" hidden><span class="lbl"><span data-l="de">Besucher</span><span data-l="en" hidden>Visitors</span></span><span class="digits" id="visits-digits"></span></div>
   <div class="whiteout" id="whiteout" aria-hidden="true"></div>
 
   <header class="hero" id="hero">
@@ -171,6 +173,7 @@
 
   <article>
     <section class="col" id="s1">
+      <div data-l="de">
       <h2><span class="num">I.</span>Die Dreifaltigkeit</h2>
       <p>Ich frage, ob ich kommen kann. Gar kein Problem. Ich darf rein.</p>
       <p>Ich bin für Boys Noise da. Meine zwei Freunde und ich lieben Musik, Und die Musik war wirklich gut. Ich war nicht da, um jemanden kennenzulernen und oder mich abzulenken. Ich war da für die Musik und für den Ort, einen Ort, den ich sehr, sehr gern habe. Wo ich respektvoll mit allen umgehe, die respektvoll mit mir umgehen.</p>
@@ -178,37 +181,63 @@
       <p>Denn was ist ein DJ ohne eine gute Crowd? Was im Nachtleben kaum jemand laut sagt: Die Crowd ist wichtiger als der DJ.. Es ist ein Symbiose.</p>
       <p>Es gibt drei: die Musikmacher, die Medienmacher und die Stimmungsmacher, also die Crowd. Diese Dreifaltigkeit muss im Einklang sein. Sie bilden ein Schwarm aus 3 Unter-Schwarmen. Und ein Schwarm hält zusammen. Er greift sich nicht selbst an.</p>
       <p>Wenn jemand aus der Reihe tanzt, dann passt sich der Schwarm dem Contrarian an.</p>
+      </div>
+      <div data-l="en" hidden>
+      <h2><span class="num">I.</span>The Trinity</h2>
+      <p>I ask if I can come. No problem at all. I'm allowed in.</p>
+      <p>I'm there for Boys Noise. My two friends and I love music, And the music was really good. I wasn't there to meet anyone and or to distract myself. I was there for the music and for the place, a place I like very, very much. Where I treat everyone with respect who treats me with respect.</p>
+      <p>The first two rows in front of the DJ are reserved for the media. That's fair, media matter. So we stand in the third row. Loud and friendly as ever, in the cheap seats. But the media don't only stand in front of the DJ booth, they stand behind it too. And from there the target isn't the DJ. The target is us.</p>
+      <p>Because what is a DJ without a good crowd? What hardly anyone in nightlife says out loud: the crowd matters more than the DJ.. It's a symbiosis.</p>
+      <p>There are three: the music makers, the media makers and the mood makers, meaning the crowd. This trinity has to be in tune. They form a swarm of 3 sub-swarms. And a swarm holds together. It doesn't attack itself.</p>
+      <p>When someone steps out of line, the swarm adapts to the contrarian.</p>
+      </div>
     </section>
 
     <div class="stage">
-      <canvas id="swarm3" aria-label="Drei Schwärme aus Punkten bewegen sich als einer. Tanzt ein Punkt aus der Reihe, folgen ihm alle."></canvas>
-      <div class="legend"><span><i style="background:#ffffff"></i>Musikmacher</span><span><i style="background:#8c8c8a"></i>Medienmacher</span><span><i style="background:#C9B47E"></i>Stimmungsmacher</span></div>
+      <canvas id="swarm3" aria-label="Drei Schwärme aus Punkten bewegen sich als einer. Tanzt ein Punkt aus der Reihe, folgen ihm alle." data-lt='{"aria-label":{"de":"Drei Schwärme aus Punkten bewegen sich als einer. Tanzt ein Punkt aus der Reihe, folgen ihm alle.","en":"Three swarms of dots move as one. When one dot steps out of line, all of them follow."}}'></canvas>
+      <div class="legend"><span><i style="background:#ffffff"></i><span data-l="de">Musikmacher</span><span data-l="en" hidden>Music makers</span></span><span><i style="background:#8c8c8a"></i><span data-l="de">Medienmacher</span><span data-l="en" hidden>Media makers</span></span><span><i style="background:#C9B47E"></i><span data-l="de">Stimmungsmacher</span><span data-l="en" hidden>Mood makers</span></span></div>
     </div>
 
     <section class="col" id="s2">
+      <div data-l="de">
       <h2><span class="num">II.</span>Im Visier</h2>
       <p>Die ersten Kameras, die man aus der Hand benutzen konnte, sahen aus wie Gewehre. 1882 baute Étienne-Jules Marey seine fotografische Flinte: Kolben, Lauf, Abzug. Die Sprache hat das nie vergessen. Wir schießen Fotos. Wir haben jemanden im Visier.</p>
       <figure class="engraving">
         <img src="assets/marey-fusil.png" alt="Stich von 1882: Mareys fotografische Flinte mit Kolben, Lauf und Abzug, daneben Verschluss, Schlitzscheibe und die Kassette für 25 lichtempfindliche Platten." loading="lazy">
         <figcaption>Étienne-Jules Marey, fusil photographique, La Nature, 1882</figcaption>
       </figure>
+      </div>
+      <div data-l="en" hidden>
+      <h2><span class="num">II.</span>In the Crosshairs</h2>
+      <p>The first cameras you could hold in your hand looked like rifles. In 1882 Étienne-Jules Marey built his photographic gun: stock, barrel, trigger. Language never forgot. We shoot photos. We have someone in our sights.</p>
+      <figure class="engraving">
+        <img src="assets/marey-fusil.png" alt="Engraving from 1882: Marey's photographic gun with stock, barrel and trigger, beside it the shutter, slotted disc and the magazine for 25 light-sensitive plates." loading="lazy">
+        <figcaption>Étienne-Jules Marey, fusil photographique, La Nature, 1882</figcaption>
+      </figure>
+      </div>
     </section>
 
     <div class="stage">
-      <canvas id="gallery" aria-label="Eine Schießbude mit Enten. Wer trifft, hat einen Eros-Kopf abgeschossen."></canvas>
-      <div class="cap">Schießbude. Klick, um zu schießen.</div>
+      <canvas id="gallery" aria-label="Eine Schießbude mit Enten. Wer trifft, hat einen Eros-Kopf abgeschossen." data-lt='{"aria-label":{"de":"Eine Schießbude mit Enten. Wer trifft, hat einen Eros-Kopf abgeschossen.","en":"A shooting gallery with ducks. Whoever hits one has shot an Eros head."}}'></canvas>
+      <div class="cap"><span data-l="de">Schießbude. Klick, um zu schießen.</span><span data-l="en" hidden>Shooting gallery. Click to shoot.</span></div>
       <div class="score" id="score"></div>
     </div>
 
     <section class="col" style="padding-top:0">
+      <div data-l="de">
       <p>Ich trage eine Cap und eine Sonnenbrille, weil ich auf diesen Bildern nicht erkannt werden will. Ich bin für die Musik da, nicht um im Kontext der Musik öffentlich dargestellt zu werden. Wenn mich jemand im Visier hat, schaue ich kurz weg. Die meisten Medienmacher verstehen das sofort. Man kann ohne Worte zustimmen und ohne Worte ablehnen. Das kriegt man hin, wenn man respektvoll mit Menschen umgeht.</p>
       <p>Eine Fotografin nervt das. Sie kommt immer näher, bis sie mir ein Blitzfoto ins Gesicht schießt. Ich sage: Meine Freunde haben kein Problem damit, mach doch Fotos von denen. Wieder ein Blitz in mein Gesicht. Ich sage:</p>
-
+      </div>
+      <div data-l="en" hidden>
+      <p>I wear a cap and sunglasses because I don't want to be recognised in these pictures. I'm there for the music, not to be put on public display in the context of the music. When someone has me in their sights, I look away for a moment. Most media makers get it straight away. You can agree without words and refuse without words. You manage that if you treat people with respect.</p>
+      <p>One photographer is annoyed by it. She keeps coming closer, until she fires a flash photo into my face. I say: My friends don't mind, why don't you take photos of them. Another flash in my face. I say:</p>
+      </div>
       <figure class="reel">
         <video id="reel" src="https://ik.imagekit.io/b85jlqldz/chrome_bop_cap.mp4" autoplay muted loop playsinline preload="metadata" aria-label="Video"></video>
-        <button class="sound" id="reel-sound" type="button" aria-pressed="false">Ton an</button>
+        <button class="sound" id="reel-sound" type="button" aria-pressed="false"><span data-l="de">Ton an</span><span data-l="en" hidden>Sound on</span></button>
       </figure>
 
+      <div data-l="de">
       <p>Eine andere Frau spricht sie auch an, ungefähr in ihrem Alter, jemanden, auf den sie vielleicht eher hört, weil ich jünger bin und aus einer anderen Klasse komme. Auch sie erklärt ihr, dass das nicht schön ist.</p>
       <p>Ich denke, damit ist es geklärt. Aber die Lust zu tanzen ist weg. Ich kühle mich woanders ab. Es klingt kindisch, dass mich das so beschäftigt. Aber es ist einfach das Gefühl, das es auslöst, wenn man unwillentlich wieder und wieder und wieder abgeschossen wird, obwohl man ohne Worte und mit Worten Nein gesagt hat.</p>
 
@@ -216,9 +245,19 @@
         <p>„ein Nein ist kein Nein“</p>
         <footer>Zitat eine alte Managerin von mir.</footer>
       </blockquote>
+      </div>
+      <div data-l="en" hidden>
+      <p>Another woman speaks to her as well, about her age, someone she might listen to more, because I'm younger and come from a different class. She too explains that this isn't nice.</p>
+      <p>I think that settles it. But the urge to dance is gone. I cool off somewhere else. It sounds childish that this stays with me so much. But it's simply the feeling it sets off when you're shot again and again and again against your will, even though you said no without words and with words.</p>
+      <blockquote>
+        <p>“a no is not a no”</p>
+        <footer>Quote from an old manager of mine.</footer>
+      </blockquote>
+      </div>
     </section>
 
     <section class="col" id="s3">
+      <div data-l="de">
       <h2><span class="num">III.</span>Das letzte Foto</h2>
       <p>Nach einem Moment habe ich wieder Lust zu tanzen. Da kommt dieselbe Fotografin und schießt ein Foto von mir.</p>
       <p>Ich gehe zu ihr, fasse sie an der Schulter und sage: Ich habe dir gesagt, ich will keine Fotos. Bitte zeig mir dein letztes Foto.</p>
@@ -226,78 +265,141 @@
       <p class="line">Ich sage: In Ordnung, dann zeig es mir.</p>
       <p class="line">Sie sagt: Ich bin vom Team, ich muss gar nichts.</p>
       <p class="line">Ich sage:</p>
+      </div>
+      <div data-l="en" hidden>
+      <h2><span class="num">III.</span>The Last Photo</h2>
+      <p>After a moment I feel like dancing again. Then the same photographer comes and shoots a photo of me.</p>
+      <p>I go up to her, take her by the shoulder and say: I told you I don't want photos. Please show me your last photo.</p>
+      <p class="line">She says: You're not in it.</p>
+      <p class="line">I say: All right, then show it to me.</p>
+      <p class="line">She says: I'm with the team, I don't have to do anything.</p>
+      <p class="line">I say:</p>
+      </div>
       <p class="shout" id="wtf">Who the fuck are you?</p>
+      <div data-l="de">
       <p>Sie geht weg. Die Leute um mich herum zeigen mir die kalte Schulter.</p>
+      </div>
+      <div data-l="en" hidden>
+      <p>She walks away. The people around me give me the cold shoulder.</p>
+      </div>
     </section>
 
     <section class="col" id="s4">
-      <h2><span class="num">IV.</span>Das Kleingedruckte</h2>
+      <h2><span class="num">IV.</span><span data-l="de">Das Kleingedruckte</span><span data-l="en" hidden>The Small Print</span></h2>
     </section>
 
     <div class="stage">
-      <canvas id="card3d" aria-label="Eine Hand hält eine Kreditkarte. Egal wie man sie kippt, der Name bleibt unlesbar."></canvas>
-      <div class="cap">Kipp die Karte.</div>
+      <canvas id="card3d" aria-label="Eine Hand hält eine Kreditkarte. Egal wie man sie kippt, der Name bleibt unlesbar." data-lt='{"aria-label":{"de":"Eine Hand hält eine Kreditkarte. Egal wie man sie kippt, der Name bleibt unlesbar.","en":"A hand holds a credit card. However you tilt it, the name stays unreadable."}}'></canvas>
+      <div class="cap"><span data-l="de">Kipp die Karte.</span><span data-l="en" hidden>Tilt the card.</span></div>
     </div>
 
     <section class="col" style="padding-top:0">
+      <div data-l="de">
       <p>Genau in diesem Moment hebt ein Kollege eine Kreditkarte vom Boden auf und betrachtet ganz, ganz genau das Kleingedruckte. Der Name ist kaum zu lesen. Und eigentlich ist er auch egal. Die Karte erfüllt ihre Funktion, solange sie Geld überweisen kann. Wer Geld überweisen kann, dessen Name darf klein gedruckt sein. Der Name ist die Person. Die Person trägt Verantwortung. Die Funktion nicht.</p>
       <p>Ich verstehe, warum alle Medien machen. Mit Musik allein verdient man kaum noch Geld, Spotify zahlt nichts. Das Geld kommt über Deals, und für Deals muss Musik sichtbar sein. Deshalb gibt es heute nicht nur DJs, sondern auch VJs. Das Publikum erwartet eine visuelle Performance, und es stimmt zu, selbst ein Teil davon zu sein.</p>
       <p>Aber stimmt es wirklich zu? Ist mein Eintritt schon meine Zustimmung, die unwiederruflich ist? Darf ich nicht mehr fragen, bitte jetzt nicht mehr?  Dann war mir das nicht bewusst. Ich verstehe, dass mein Eintritt in kinky Clubs eine erste Zustimmung ist und eine Angabe meiner Suche: Ich will berührt werden. Genauso will ich an solchen Orten sagen können, so kannst du ein Foto von mir machen und so halt nicht.</p>
       <p class="shout" style="text-transform:none">Also fass mich nicht an mit deinen Händen oder deiner Kamera, ohne zu fragen.</p>
+      </div>
+      <div data-l="en" hidden>
+      <p>At exactly that moment a colleague picks a credit card up off the floor and studies the small print very, very closely. The name is barely legible. And actually it doesn't matter. The card does its job as long as it can transfer money. Whoever can transfer money may have their name in small print. The name is the person. The person carries responsibility. The function doesn't.</p>
+      <p>I understand why everyone makes media. You hardly earn money from music alone any more, Spotify pays nothing. The money comes through deals, and for deals music has to be visible. That's why today there aren't only DJs but VJs too. The audience expects a visual performance, and it agrees to be part of it.</p>
+      <p>But does it really agree? Is my entry already my consent, and irrevocable? Am I no longer allowed to ask, please, not now?  Then I wasn't aware of that. I understand that entering kinky clubs is a first consent and a statement of what I'm looking for: I want to be touched. In the same way, in places like that I want to be able to say, this is how you can take a photo of me and this is how you can't.</p>
+      <p class="shout" style="text-transform:none">So don't touch me with your hands or your camera without asking.</p>
+      </div>
     </section>
 
     <section class="col" id="s5">
+      <div data-l="de">
       <h2><span class="num">V.</span>Glauben tue ich in der Kirche</h2>
       <p>Kurz danach steht der Türsteher neben mir und bittet mich, meine Jacke zu holen. Ich hole meine Jacke. Meinen Zettel finde ich nicht. Ich weiß, die Nummer ist 208, aber um respektvoll zu sein, sage ich: Ich glaube, 208.</p>
-      <div class="ticket" aria-hidden="true"><small>Garderobe</small><b>208</b><small>nicht verlieren</small></div>
+      </div>
+      <div data-l="en" hidden>
+      <h2><span class="num">V.</span>Believing Is for Church</h2>
+      <p>Shortly after, the bouncer is standing next to me and asks me to get my jacket. I get my jacket. I can't find my ticket. I know the number is 208, but to be respectful I say: I believe it's 208.</p>
+      </div>
+      <div class="ticket" aria-hidden="true"><small><span data-l="de">Garderobe</span><span data-l="en" hidden>Cloakroom</span></small><b>208</b><small><span data-l="de">nicht verlieren</span><span data-l="en" hidden>do not lose</span></small></div>
+      <div data-l="de">
       <p>Der Türsteher sagt, wie ein guter Vater: Glauben tue ich in der Kirche.</p>
       <p>Ich glaube überall, wo ich bin. Ich bringe die Kirche mit mir.</p>
       <p>Ich gehe freiwillig raus. Draußen steht sie. Sie schaut mich mit großen Augen an und erwartet, dass ruckzuck eine Entschuldigung kommt, weil ich doch wieder rein wollen sollte. Aus meinem Mund kommt: Wollen wir reden?</p>
-
-      <figure class="kruger" aria-label="Manche Menschen wollen nicht mit dir reden, damit sie dich hassen können.">
-        <div class="bars">
+      </div>
+      <div data-l="en" hidden>
+      <p>The bouncer says, like a good father: Believing is for church.</p>
+      <p>I believe wherever I am. I bring the church with me.</p>
+      <p>I go out of my own accord. She is standing outside. She looks at me with big eyes and expects an apology to come in no time, because surely I'd want to get back in. What comes out of my mouth: Shall we talk?</p>
+      </div>
+      <figure class="kruger" aria-label="Manche Menschen wollen nicht mit dir reden, damit sie dich hassen können." data-lt='{"aria-label":{"de":"Manche Menschen wollen nicht mit dir reden, damit sie dich hassen können.","en":"Some people don’t want to talk to you so that they can hate you."}}'>
+        <div class="bars"><div data-l="de" style="display:contents">
           <span class="bar">Manche Menschen</span>
           <span class="bar">wollen nicht</span>
           <span class="bar">mit dir reden,</span>
           <span class="bar">damit sie dich</span>
           <span class="bar">hassen können.</span>
-        </div>
+        </div><div data-l="en" hidden style="display:contents">
+          <span class="bar">Some people</span>
+          <span class="bar">don’t want</span>
+          <span class="bar">to talk to you</span>
+          <span class="bar">so that they</span>
+          <span class="bar">can hate you.</span>
+        </div></div>
       </figure>
+      <div data-l="de">
       <p class="credit-kruger">Nach Barbara Kruger. Vgl. <i>Untitled (Your body is a battleground)</i>, 1989.</p>
       <p class="line">Sie sagt Nein.</p>
       <p>Ich frage nach ihrem Namen. Sie sagt wieder Nein und geht rein.</p>
       <p>Der Mann der Kirche bietet mir an, weiterzugehen. Ich nehme dankend an. Meine Freunde kommen nach.</p>
       <p>Im Deutschen steckt in dem Wort für den schlimmsten Übergriff die Gewalt selbst: Vergewaltigung. Sich Gewalt über jemanden nehmen, ohne seine Zustimmung.</p>
-      <div class="questions" id="questions">
-        <p>Was ist eine digitale oder mediale Vergewaltigung?</p>
-        <p>Wann ist Gewalt in Ordnung?</p>
-        <p>Weißt du was Gewalt ist?</p>
-        <p>Brauchen wir neue Worte für Gewalt?</p>
       </div>
+      <div data-l="en" hidden>
+      <p class="credit-kruger">After Barbara Kruger. Cf. <i>Untitled (Your body is a battleground)</i>, 1989.</p>
+      <p class="line">She says no.</p>
+      <p>I ask her name. She says no again and goes back in.</p>
+      <p>The man of the church offers me to move on. I accept with thanks. My friends follow.</p>
+      <p>In German, the word for the worst assault carries violence itself inside it: Vergewaltigung. Taking Gewalt, violent power, over someone, without their consent.</p>
+      </div>
+      <div class="questions" id="questions">
+        <p><span data-l="de">Was ist eine digitale oder mediale Vergewaltigung?</span><span data-l="en" hidden>What is a digital or media rape?</span></p>
+        <p><span data-l="de">Wann ist Gewalt in Ordnung?</span><span data-l="en" hidden>When is violence okay?</span></p>
+        <p><span data-l="de">Weißt du was Gewalt ist?</span><span data-l="en" hidden>Do you know what violence is?</span></p>
+        <p><span data-l="de">Brauchen wir neue Worte für Gewalt?</span><span data-l="en" hidden>Do we need new words for violence?</span></p>
+      </div>
+      <div data-l="de">
       <p>Es ist wie ungefragte Nacktbilder zu bekommen, nur umgekehrt: Nicht jemand schickt dir ein Bild, um das du nie gebeten hast, sondern jemand nimmt sich ein Bild von dir, obwohl du ihm persönlich gesagt hast, dass du es nicht willst. Und das ist kein BDSM Play Shooting, bei dem ich mit deiner Macht, da du die Kamera in der hand hälst und bestimmst, wer auf den Bildern erscheint. Ich sage dir nur, ich will auf DEINEN Bildern nicht erscheinen</p>
+      </div>
+      <div data-l="en" hidden>
+      <p>It's like getting unsolicited nudes, only the other way round: it's not someone sending you a picture you never asked for, it's someone taking a picture of you, even though you told them in person that you don't want it. And this isn't a BDSM play shoot, where I play with your power, since you hold the camera in your hand and decide who appears in the pictures. I'm only telling you, I don't want to appear in YOUR pictures</p>
+      </div>
     </section>
 
     <section class="col" id="s6">
+      <div data-l="de">
       <h2><span class="num">VI.</span>Was möglich wäre</h2>
       <p>Es gibt einen Unterschied zwischen einem Foto, das man von jemandem macht, und einem Shot, den man schießt. Das eine will festhalten, was im Raum schon da ist, die Energie, die Menschen, wie sie sind. Das andere legt über eine Szene, was man selbst sehen will, und zwingt ihr einen Stil auf, den sie nicht will.</p>
       <p>Mach Fotos von deinen Freunden. Lass deine Freunde Fotos von dir machen. Und wenn du mich nicht kennst, frag mich.</p>
       <p>Also um aus dieser Situation zu lernen, frage ich dich ganz nett ob ich ein Foto von dir machen darf, dann kannst du es runterladen und wenn du magst auf dieser Seite verewigen mit einem kleinen Spruch für den Engel und den Teufel auf deiner Schulter, und deiner Signatur.</p>
+      </div>
+      <div data-l="en" hidden>
+      <h2><span class="num">VI.</span>What Could Be</h2>
+      <p>There is a difference between a photo you take of someone and a shot you fire. One wants to hold on to what is already in the room, the energy, the people as they are. The other lays over a scene what you yourself want to see, and forces on it a style it doesn't want.</p>
+      <p>Take photos of your friends. Let your friends take photos of you. And if you don't know me, ask me.</p>
+      <p>So, to learn from this situation, I'm asking you very nicely if I may take a photo of you, then you can download it and, if you like, immortalise it on this page with a little line for the angel and the devil on your shoulder, and your signature.</p>
+      </div>
     </section>
 
     <div class="ask" id="ask">
-      <h3>Darf ich ein Foto von dir machen?</h3>
-      <div class="btns"><button type="button" id="yes">Ja</button><button type="button" id="no">Nein</button></div>
+      <h3><span data-l="de">Darf ich ein Foto von dir machen?</span><span data-l="en" hidden>May I take a photo of you?</span></h3>
+      <div class="btns"><button type="button" id="yes"><span data-l="de">Ja</span><span data-l="en" hidden>Yes</span></button><button type="button" id="no"><span data-l="de">Nein</span><span data-l="en" hidden>No</span></button></div>
       <p class="reply" id="reply" aria-live="polite"></p>
     </div>
     <div class="booth" id="booth">
-      <p class="note">Die Kamera läuft nur in deinem Browser. Nichts wird hochgeladen, solange du es nicht selbst willst.</p>
+      <p class="note"><span data-l="de">Die Kamera läuft nur in deinem Browser. Nichts wird hochgeladen, solange du es nicht selbst willst.</span><span data-l="en" hidden>The camera runs only in your browser. Nothing is uploaded unless you want it to be.</span></p>
     </div>
 
     <section class="board" id="board">
-      <h2 class="col" style="padding:0 22px;text-align:center"><span class="num">Pinnwand</span>Die, die Ja gesagt haben</h2>
+      <h2 class="col" style="padding:0 22px;text-align:center"><span class="num"><span data-l="de">Pinnwand</span><span data-l="en" hidden>Pinboard</span></span><span data-l="de">Die, die Ja gesagt haben</span><span data-l="en" hidden>The ones who said yes</span></h2>
       <div class="pins" id="pins"></div>
-      <p class="board-empty" id="board-empty">Noch hängt hier nichts. Sag oben Ja, mach deine vier Bilder und häng sie hier auf.</p>
-      <p class="board-note">Wer hier hängt, hat Ja gesagt. Alle sehen diese Wand.</p>
+      <p class="board-empty" id="board-empty"><span data-l="de">Noch hängt hier nichts. Sag oben Ja, mach deine vier Bilder und häng sie hier auf.</span><span data-l="en" hidden>Nothing hangs here yet. Say yes above, take your four pictures and pin them up here.</span></p>
+      <p class="board-note"><span data-l="de">Wer hier hängt, hat Ja gesagt. Alle sehen diese Wand.</span><span data-l="en" hidden>Whoever hangs here said yes. Everyone sees this wall.</span></p>
     </section>
   </article>
 

@@ -33,6 +33,10 @@
   .mark:hover { color:var(--seal); }
   #mute { position:fixed; top:11px; right:14px; z-index:6; padding:7px 6px; border:0; background:none; cursor:pointer; font:500 11px/1 var(--caps); letter-spacing:.3em; text-transform:uppercase; color:#8f8675; }
   #mute:hover { color:var(--seal); }
+  #mute { right:64px !important; }
+  [data-l][hidden] { display: none !important; }
+  html[lang="zh"] { --body: "Noto Serif SC", "Songti SC", serif; --display: "Noto Serif SC", "Songti SC", serif; }
+  html[lang="zh"] em { font-style: normal; }
 
   /* the picture, between the two rollers */
   .view { position:fixed; left:50%; width:var(--sw); margin-left:calc(var(--sw) / -2); top:var(--top); bottom:var(--bot); overflow:hidden; background:var(--paper);
@@ -97,8 +101,8 @@
 </div>
 <div class="roller a" aria-hidden="true"><span class="rod"></span><span class="knob l"></span><span class="knob r"></span><span class="tube"></span></div>
 <div class="roller b" aria-hidden="true"><span class="rod"></span><span class="knob l"></span><span class="knob r"></span><span class="tube"><span class="band"></span><span class="wax"></span></span></div>
-<div class="closed" id="closed"><em>The Walk Down</em><b id="closedHint">Unrolling</b></div>
-<div id="load">Grinding the ink</div>
+<div class="closed" id="closed"><em><span data-l="en">The Walk Down</span><span data-l="de" hidden>Der Weg hinab</span><span data-l="zh" hidden>走下去</span></em><b id="closedHint"><span data-l="en">Unrolling</span><span data-l="de" hidden>Wird entrollt</span><span data-l="zh" hidden>展开中</span></b></div>
+<div id="load"><span data-l="en">Grinding the ink</span><span data-l="de" hidden>Die Tusche wird gerieben</span><span data-l="zh" hidden>正在研墨</span></div>
 <script type="module" src="game.js"></script>
 </body>
 </html>

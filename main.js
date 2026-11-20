@@ -2,6 +2,10 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { setup, t } from "./game/lang.js";
+import { game } from "./game/uncounted.js";
+
+setup({ langs: ["en", "de"], original: "en" });
 
 // --- tuning -------------------------------------------------------------------
 const OFF_GOLD = 0xc9b47e;
@@ -213,15 +217,31 @@ let shake = 0;                    // gate rattle, decays every frame
 const rattle = (amount) => { shake = Math.max(shake, amount); };
 
 async function arrival(again = false) {
-  await say(again ? "…and yet, here you are again." : "");
-  const list = [["Knock", knock], ["Turn back", turnBack]];
+  await say(again ? t({ en: "…and yet, here you are again.", de: "…und doch bist du wieder hier." }) : "");
+  const list = [[t({ en: "Knock", de: "Klopfen" }), knock], [t({ en: "Turn back", de: "Umkehren" }), turnBack]];
   if (localStorage.getItem(STORE_KEY)) list.push(["Intra", () => intra(), true]);
   choices(list);
 }
 
 async function turnBack() {
-  await say("Wise. Most never return.");
-  await sleep(900);
+  await say(t({ en: "Wise. Most never return.", de: "Weise. Die meisten kehren nie zurück." }));
+  await sleep(1100);
+  await say(t({ en: "Those who come back usually took the stairs.", de: "Die zurückkommen, haben meist die Treppe genommen." }));
+  choices([[t({ en: "Take the stairs", de: "Die Treppe nehmen" }), takeStairs], [t({ en: "Stay at the gate", de: "Am Tor bleiben" }), stayAtGate]]);
+}
+
+// the adventure starts here: down the stairs to the clerk (The Walk Down), the save begins
+async function takeStairs() {
+  clearChoices();
+  game.start();
+  $voice.textContent = "";
+  $veil.classList.add("on");
+  await sleep(1600);
+  location.href = "/wu-shi/walk/?skip&from=gate";
+}
+
+async function stayAtGate() {
+  clearChoices();
   $veil.classList.add("on");
   await sleep(2200);
   $veil.classList.remove("on");
@@ -233,18 +253,18 @@ async function knock() {
   $voice.textContent = "";
   for (let i = 0; i < 3; i++) { rattle(1); await sleep(420); }
   await sleep(500);
-  await say("Quis pulsat? Do you know the password?");
-  choices([["Yes", askPassword], ["No", refuse]]);
+  await say(t({ en: "Quis pulsat? Do you know the password?", de: "Quis pulsat? Kennst du das Passwort?" }));
+  choices([[t({ en: "Yes", de: "Ja" }), askPassword], [t({ en: "No", de: "Nein" }), refuse]]);
 }
 
 async function refuse() {
-  await say("Then the gates remain closed.");
-  choices([["Try anyway", askPassword], ["Turn back", turnBack]]);
+  await say(t({ en: "Then the gates remain closed.", de: "Dann bleiben die Tore verschlossen." }));
+  choices([[t({ en: "Try anyway", de: "Trotzdem versuchen" }), askPassword], [t({ en: "Turn back", de: "Umkehren" }), turnBack]]);
 }
 
 let tries = 0;
 async function askPassword() {
-  await say("Speak the words.");
+  await say(t({ en: "Speak the words.", de: "Sprich die Worte." }));
   showPassword(true);
 }
 
@@ -267,7 +287,7 @@ $pw.addEventListener("submit", async (e) => {
   rattle(0.6);
   $pw.classList.remove("wrong"); void $pw.offsetWidth; $pw.classList.add("wrong");
   $pwInput.select();
-  say(tries >= 3 ? "Non. The words are written on those who already belong." : "Non.");
+  say(tries >= 3 ? t({ en: "Non. The words are written on those who already belong.", de: "Non. Die Worte stehen auf denen geschrieben, die schon dazugehören." }) : "Non.");
 });
 
 // --- entering ---------------------------------------------------------------------

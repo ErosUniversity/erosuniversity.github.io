@@ -76,8 +76,8 @@
 <body>
 <div class="wrap">
   <header>
-    <h1>Eros Fotoautomat</h1>
-    <span class="caps">Vier Bilder · Schwarz-Weiß · Mit Zustimmung</span>
+    <h1><span data-l="de">Eros Fotoautomat</span><span data-l="en" hidden>Eros Photo Booth</span></h1>
+    <span class="caps"><span data-l="de">Vier Bilder · Schwarz-Weiß · Mit Zustimmung</span><span data-l="en" hidden>Four pictures · Black and white · With consent</span></span>
   </header>
 
   <div class="stage" id="stage">
@@ -87,8 +87,8 @@
     <div class="count" id="count" hidden></div>
     <div class="flash" id="flash"></div>
     <div class="veil" id="veil">
-      <p>Vier Bilder, schwarz-weiß, wie im Fotoautomaten. Die Kamera geht erst an, wenn du startest.</p>
-      <div id="start-wrap"><button id="start" disabled>Automat lädt …</button></div>
+      <p><span data-l="de">Vier Bilder, schwarz-weiß, wie im Fotoautomaten. Die Kamera geht erst an, wenn du startest.</span><span data-l="en" hidden>Four pictures, black and white, like in a photo booth. The camera only turns on when you start.</span></p>
+      <div id="start-wrap"><button id="start" disabled><span data-l="de">Automat lädt …</span><span data-l="en" hidden>Booth is loading …</span></button></div>
       <div class="loader" id="loader" hidden aria-hidden="true">
         <canvas id="yinyang" width="96" height="96"></canvas>
         <div class="bar" id="bar"></div>
@@ -98,20 +98,20 @@
   </div>
 
   <div class="bar">
-    <button id="shoot" disabled>Vier Bilder · 3 · 2 · 1</button>
+    <button id="shoot" disabled><span data-l="de">Vier Bilder · 3 · 2 · 1</span><span data-l="en" hidden>Four pictures · 3 · 2 · 1</span></button>
     <input type="checkbox" id="voice" hidden>
     <span class="status" id="status"></span>
   </div>
 
   <div class="fields words">
-    <label for="p-sig">Deine Signatur <input id="p-sig" maxlength="24" placeholder="Name, Kürzel, Zeichen" autocomplete="off" style="text-transform:uppercase"></label>
+    <label for="p-sig"><span data-l="de">Deine Signatur</span><span data-l="en" hidden>Your signature</span> <input id="p-sig" maxlength="24" placeholder="Name, Kürzel, Zeichen" data-lt='{"placeholder":{"de":"Name, Kürzel, Zeichen","en":"Name, initials, a sign"}}' autocomplete="off" style="text-transform:uppercase"></label>
   </div>
   <div id="tune" hidden></div>
 
   <section id="strip-section">
     <div class="fields">
-      <button id="dl-strip">9:16 speichern</button>
-      <button id="pin" class="ghost">An die Pinnwand</button>
+      <button id="dl-strip"><span data-l="de">9:16 speichern</span><span data-l="en" hidden>Save 9:16</span></button>
+      <button id="pin" class="ghost"><span data-l="de">An die Pinnwand</span><span data-l="en" hidden>Pin to the board</span></button>
       <span class="status" id="pin-status"></span>
     </div>
     <canvas id="strip" width="1080" height="1920"></canvas>
