@@ -3,6 +3,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { setup, t, onLang } from "../game/lang.js";
+import { game } from "../game/uncounted.js";
 
 setup({ langs: ["de", "en"], original: "de" });
 
@@ -337,6 +338,8 @@ window.erosPin = async (entry) => {
   return t({ de: "Hängt jetzt an der Pinnwand, für alle.", en: "Now pinned to the board, for everyone." });
 };
 loadWall();
+// the end of the story: the wall of those who said yes. Stay a moment and the word comes
+{ let tm; new IntersectionObserver(([e]) => { clearTimeout(tm); if (e.isIntersecting) tm = setTimeout(() => game.earn("DEVOTIS"), 1800); }, { threshold: .35 }).observe($("board")); }
 
 // =====================================================================================
 // visitors (each browser counted once), kept by a free public counter

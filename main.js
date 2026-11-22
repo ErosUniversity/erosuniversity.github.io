@@ -3,7 +3,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { setup, t } from "./game/lang.js";
-import { game } from "./game/uncounted.js";
+import { game, WORDS } from "./game/uncounted.js";
 
 setup({ langs: ["en", "de"], original: "en" });
 
@@ -217,7 +217,9 @@ let shake = 0;                    // gate rattle, decays every frame
 const rattle = (amount) => { shake = Math.max(shake, amount); };
 
 async function arrival(again = false) {
-  await say(again ? t({ en: "…and yet, here you are again.", de: "…und doch bist du wieder hier." }) : "");
+  const six = game.stories() === 6 && !game.has("EROS");
+  await say(six ? t({ en: "Six words carried up. The seventh you will have to know.", de: "Sechs Worte heraufgetragen. Das siebte musst du wissen." })
+    : again ? t({ en: "…and yet, here you are again.", de: "…und doch bist du wieder hier." }) : "");
   const list = [[t({ en: "Knock", de: "Klopfen" }), knock], [t({ en: "Turn back", de: "Umkehren" }), turnBack]];
   if (localStorage.getItem(STORE_KEY)) list.push(["Intra", () => intra(), true]);
   choices(list);
@@ -278,8 +280,11 @@ $pw.addEventListener("submit", async (e) => {
   e.preventDefault();
   const attempt = normalise($pwInput.value);
   if (!attempt) return;
-  if (crypto.subtle && (await sha256("eros:" + attempt)) === PW_HASH) {
+  // the seven words in any order, or the old phrase
+  const said = new Set(attempt.split(" ")), seven = WORDS.every((w) => said.has(w)) && said.size === WORDS.length;
+  if (seven || (crypto.subtle && (await sha256("eros:" + attempt)) === PW_HASH)) {
     showPassword(false);
+    if (game.started) game.earn("EROS", { quiet: true });
     intra();
     return;
   }

@@ -6,7 +6,7 @@ import { InkRenderer, inkMat } from "./ink.js";
 import { theStone, sun, cloud, deskSet, eroHead } from "./scenes.js";
 import { sfx } from "./audio.js";
 import { setup, t, lang, onLang } from "/game/lang.js";
-import { game } from "/game/uncounted.js";
+import { game, throughGold } from "/game/uncounted.js";
 
 setup({ langs: ["en", "de", "zh"], original: "en", titles: { en: "The Walk Down · Eros University", de: "Der Weg hinab · Eros University", zh: "走下去 · Eros University" } });
 if (lang() === "zh") document.head.append(Object.assign(document.createElement("link"), { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600&display=swap" }));
@@ -134,8 +134,8 @@ function ask(html, choices) {
 /* ---------- load ---------- */
 const draco = new DRACOLoader().setDecoderPath("https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/gltf/");
 const gltf = new GLTFLoader().setDRACOLoader(draco);
-const [headSrc, sunSrc] = await Promise.all([
-  gltf.loadAsync("head.glb").then(g => g.scene), gltf.loadAsync("sun.glb").then(g => g.scene),
+const [headSrc, sunSrc, guardSrc] = await Promise.all([
+  gltf.loadAsync("head.glb").then(g => g.scene), gltf.loadAsync("sun.glb").then(g => g.scene), gltf.loadAsync("guard.glb").then(g => g.scene).catch(() => null),
   ...["italic 500 24px Cormorant Garamond", "500 10px Cinzel", "600 60px Caveat", "400 18px EB Garamond"].map(f => document.fonts.load(f).catch(() => {})),
 ]);
 
@@ -205,7 +205,7 @@ const NS = 74, UP = 14, climb = new THREE.Scene(), stairs = new THREE.Group(); c
   for (const im of [treads, noses, walls]) { im.frustumCulled = false; stairs.add(im); }
 }
 const FOOT = A(0, Y(TOTAL) + .002, Z(TOTAL) + RUN / 2), DESK_AT = 3.7;     // where the stairs end; how far he walks to the desk
-const bottom = deskSet(); bottom.position.copy(FOOT); climb.add(bottom);
+const bottom = deskSet(guardSrc); bottom.position.copy(FOOT); climb.add(bottom);
 const heads = [];
 for (let i = 0; i < 13; i++) { const kind = i >= 10 ? "red" : i % 2 ? "white" : "black", o = eroHead(headSrc, kind === "black", LANE * 1.02, kind === "red"); o.visible = false; climb.add(o);
   heads.push({ o, kind, on:false, s:0, lane:0, v:0, spin:0, spent:false }); }
@@ -295,7 +295,13 @@ function climbTick(dt) {
   if (pushed) { me.position.set(x, Y(p) + .55 + Math.sin(tClimb * 9) * .08, Z(p) + .55); me.rotation.set(.95 + Math.sin(tClimb * 7) * .35, Math.PI, Math.sin(tClimb * 5) * .3);
     me.pose({ t:tClimb, tail:3, up:.6 + .4 * Math.sin(tClimb * 13), ph:tClimb * 18, stride:1, crouch:.3 }); }
   else if (arriving) { const mv = az < DESK_AT; me.position.set(x, FOOT.y + (mv ? Math.abs(Math.sin(az * 6)) * .05 : 0), FOOT.z - az); me.rotation.set(0, Math.PI, 0);
-    me.pose({ t:tClimb, tail:1.5, ph:az * 6, stride:mv ? .9 : 0, lean:mv ? .25 : 0, crouch:mv ? .2 : .08, armFwd:mv ? .3 : .1, sway:mv ? Math.sin(az * 6) * .09 : 0, head:[mv ? -.15 : -.5, mv ? 0 : Math.sin(tClimb * .9) * .2] }); }
+    me.pose({ t:tClimb, tail:1.5, ph:az * 6, stride:mv ? .9 : 0, lean:mv ? .25 : 0, crouch:mv ? .2 : .08, armFwd:mv ? .3 : .1, sway:mv ? Math.sin(az * 6) * .09 : 0, head:[mv ? -.15 : -.5, mv ? 0 : Math.sin(tClimb * .9) * .2] });
+    if (jumpT >= 0) {           // a crouch, then the jump: up and forward in an arc, arms high, straight into the gold
+      const c = Math.min(1, jumpT / .22), u = smooth(clamp((jumpT - .22) / .7, 0, 1)), from = FOOT.z - DESK_AT, to = FOOT.z + BALL.z;
+      me.position.set(x * (1 - u), FOOT.y + (BALL.y - .6) * u + Math.sin(u * Math.PI) * .9 - (u ? 0 : c * .12), from + (to - from) * u);
+      me.rotation.set(-u * .5, Math.PI, 0);
+      me.pose({ t:tClimb, tail:2.5, crouch:u ? 0 : c * .9, up:u ? 1 : 0, lean:u ? -.2 : .5, armFwd:u ? -1 : .2, head:[-.6, 0] });
+    } }
   else if (boost > 0) { const f = 1 - boost / BOOST;      // the leap off a red head
     me.position.set(x, Y(p) + .3 + Math.sin(f * Math.PI) * 1.15, Z(p)); me.rotation.set(-1.05 + f * .7, Math.PI, 0); me.pose({ t:tClimb, tail:3, up:1, lean:.25, crouch:.15 }); }
   else if (rollT < 1) {         // a roll to the side: tucked, once around his own middle
@@ -318,6 +324,7 @@ function climbTick(dt) {
   $("step").textContent = "Step " + Math.floor(p).toLocaleString("en");
   while (told < STORY.length && maxP >= lineAt(told)) line(STORY[told++]);
   if (arriving && az >= DESK_AT && !asked) { asked = true; setTimeout(atTheDesk, 700); }
+  ballTick(dt);
 }
 const climbLook = () => ({ fog:.034 + .014 * depth() - .02 * (az / DESK_AT), fogInk:.93, far:30, light:[.1, .9, .5], seed:5 });
 
@@ -347,7 +354,7 @@ function writeName() {
 }
 function takePen(hint) {
   ask(`<p>${hint || t({ en: "He took the pen.", de: "Er nahm den Stift.", zh: "他接过了笔。" })}</p><input id="nm" maxlength="40" placeholder="${t({ en: "your name", de: "dein Name", zh: "你的名字" })}" autocomplete="off" autocapitalize="words" spellcheck="false" aria-label="${t({ en: "Your name", de: "Dein Name", zh: "你的名字" })}">`,
-    [{ label:t({ en: "Write it in the Book", de: "Ins Buch schreiben", zh: "写进生死簿" }), go:sign }, { label:t({ en: "Leave the line empty", de: "Die Zeile leer lassen", zh: "这一行空着" }), go:() => { sfx.name(); ask(`<p>${t({ en: "He wrote his name back in.", de: "Er schrieb seinen Namen wieder hinein.", zh: "他把自己的名字写了回去。" })}</p><p>${KEPT()}</p>${tally()}`, leave); } }]);
+    [{ label:t({ en: "Write it in the Book", de: "Ins Buch schreiben", zh: "写进生死簿" }), go:sign }, { label:t({ en: "Leave the line empty", de: "Die Zeile leer lassen", zh: "这一行空着" }), go:() => { sfx.name(); named(); ask(`<p>${t({ en: "He wrote his name back in.", de: "Er schrieb seinen Namen wieder hinein.", zh: "他把自己的名字写了回去。" })}</p><p>${KEPT()}</p>${tally()}`, leave); } }]);
   const nm = $("nm"); nm.onkeydown = e => { e.stopPropagation(); if (e.key === "Enter") sign(); }; if (!matchMedia("(pointer:coarse)").matches) nm.focus();
 }
 let signing = false;
@@ -355,7 +362,7 @@ async function sign() {
   const name = ($("nm")?.value || "").replace(/\s+/g, " ").trim().slice(0, 40); if (signing) return; if (!name) return takePen(t({ en: "The line is still empty.", de: "Die Zeile ist noch leer.", zh: "这一行还空着。" }));
   signing = true; $("end").querySelectorAll("button").forEach(b => b.disabled = true);
   let ok = true; try { await signBook(name); } catch (e) { ok = false; }
-  signing = false; sfx.name();
+  signing = false; sfx.name(); named();
   ask(ok ? `<p>${t({ en: `${esc(name)} is back in the Book.`, de: `${esc(name)} steht wieder im Buch.`, zh: `${esc(name)} 又回到了生死簿上。` })}</p><p>${KEPT()}</p>${tally()}` : `<p>${t({ en: "The Book would not open just now, so the name was not saved.", de: "Das Buch wollte sich gerade nicht öffnen, also wurde der Name nicht gespeichert.", zh: "生死簿此刻打不开，名字没有存下。" })}</p><p>${t({ en: "He kept the pen anyway.", de: "Den Stift behielt er trotzdem.", zh: "笔他还是留下了。" })}</p>${tally()}`,
     ok ? [{ label:t({ en: "See your name on the scroll", de: "Deinen Namen auf der Rolle sehen", zh: "在卷轴上看你的名字" }), href:"../#book" }, leave[0]] : [{ label:t({ en: "Try again", de: "Nochmal versuchen", zh: "再试一次" }), go:() => takePen() }, ...leave]);
 }
@@ -363,6 +370,31 @@ function lunch() {
   sfx.rice(); ate = true;
   ask(`<p>${t({ en: "The clerk looked up. In all his years, nobody had asked.", de: "Der Schreiber sah auf. In all seinen Jahren hatte noch niemand gefragt.", zh: "判官抬起头。这么多年，从没有人问过。" })}</p><p>${t({ en: "“There is rice,” he said.", de: "„Es gibt Reis“, sagte er.", zh: "“有米饭。”他说。" })}</p>`, [{ label:t({ en: "Eat", de: "Essen", zh: "吃" }), go:() =>
     ask(`<p>${t({ en: "They ate. The name could wait.", de: "Sie aßen. Der Name konnte warten.", zh: "他们吃了饭。名字可以等。" })}</p>${tally()}`, [{ label:BACK_IN(), go:writeName }, ...leave]) }]);
+}
+
+/* ---------- the gold ball: the first word. It floats above the clerk; touch it and he jumps into it ---------- */
+const BALL = A(0, 4.15, -5.4);                  // relative to the foot of the stairs
+const ballEl = document.createElement("button");
+ballEl.type = "button"; ballEl.className = "gball"; ballEl.hidden = true;
+$("view").append(ballEl);
+let jumpT = -1, ballOn = false;
+function named() {
+  game.earn("PRO", { quiet:true });              // he accepted that he starts at the bottom
+  setTimeout(() => { ballOn = true; ballEl.hidden = false; ballEl.setAttribute("aria-label", t({ en: "The gold ball", de: "Die goldene Kugel", zh: "金球" })); requestAnimationFrame(() => ballEl.classList.add("on")); }, 1400);
+}
+ballEl.addEventListener("click", () => {
+  if (jumpT >= 0) return;
+  show("end", false); jumpT = 0; ballEl.classList.add("go"); sfx.boost?.();
+});
+function ballTick(dt) {
+  if (!ballOn) return;
+  const w = BALL.clone().add(FOOT); w.y += Math.sin(performance.now() / 600) * .08;
+  const q = w.project(climbCam), r = $("view").getBoundingClientRect();
+  ballEl.style.left = `${(q.x * .5 + .5) * r.width}px`; ballEl.style.top = `${(-q.y * .5 + .5) * r.height}px`;
+  if (jumpT >= 0) {
+    jumpT += dt;
+    if (jumpT > .95 && !ballEl.dataset.through) { ballEl.dataset.through = 1; throughGold({ intro:true }); }
+  }
 }
 
 /* ---------- running it ---------- */

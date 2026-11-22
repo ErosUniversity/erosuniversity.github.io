@@ -103,6 +103,12 @@
   .closed em { display: block; margin-bottom: 12px; font: italic 500 clamp(26px, 5vw, 36px)/1.2 var(--display); color: #e7dcc5; }
   .closed b { font: 500 11px/1.5 var(--caps); letter-spacing: .3em; text-transform: uppercase; color: #a59a86; }
 </style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
 </head>
 <body>
 <div class="room"></div>
@@ -334,6 +340,7 @@
 <script type="module">
 // The Book (names from the stairs), the word list (emails) and the two pens.
 import { setup, t, lang, onLang } from "/game/lang.js";
+import "/game/uncounted.js";
 setup({ langs: ["en", "de", "zh"], original: "en", titles: { en: "The Monkey Who Stayed · Eros University", de: "Der Affe, der blieb · Eros University", zh: "留下来的猴子 · Eros University" } });
 const zhFont = () => { if (lang() === "zh" && !document.getElementById("zh-font")) document.head.append(Object.assign(document.createElement("link"), { id: "zh-font", rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600&display=swap" })); };
 zhFont();

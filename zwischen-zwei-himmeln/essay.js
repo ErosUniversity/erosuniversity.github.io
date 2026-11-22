@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { drawKid } from "./kid.js";
 import { setup, t, lang, onLang } from "../game/lang.js";
+import { game } from "../game/uncounted.js";
 
 setup({ langs: ["de", "en"], original: "de", titles: { de: "Warum ein Buch lesen, wenn du im Buch aufwachsen kannst", en: "Why read a book when you can grow up in Buch" } });
 
@@ -107,7 +108,8 @@ function frame() {
   else if (inView(hero)) mode = "flock";
   else if (atStart) mode = "pass";
 
-  if (atEnd && !endingSeen) { endingSeen = true; autoKid = reducedMotion ? 0 : 4.5; setTimeout(() => ending.classList.add("hinted"), 6500); }
+  if (atEnd && !endingSeen) { endingSeen = true; autoKid = reducedMotion ? 0 : 4.5; setTimeout(() => ending.classList.add("hinted"), 6500); setTimeout(() => game.earn("ET"), 7500); }
+  if (atEnd && holding && !game.has("ET")) setTimeout(() => game.earn("ET"), 1200);   // whoever holds to see the boy gets the word
   autoKid = Math.max(0, autoKid - dt);
 
   // flock centre and size per mode

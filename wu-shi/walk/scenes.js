@@ -293,7 +293,7 @@ export function cloud() {
 }
 
 /* ---------- the foot of the stairs: the floor, the last desk, the Book, the clerk. Origin: where the stairs end, looking down -z ---------- */
-export function deskSet() {
+export function deskSet(guardSrc) {
   const g = new THREE.Group();
   put(g, box(14, .4, 40), inkMat({ tone:.22 }), 0, -.198, -20);
   put(g, box(2.3, 1.0, 1.1), inkMat({ tone:.88 }), 0, .5, -5); put(g, box(2.5, .08, 1.3), inkMat({ tone:.95 }), 0, 1.04, -5);
@@ -305,8 +305,20 @@ export function deskSet() {
   }
   put(g, box(.16, .05, .16), inkMat({ seal:1, flat:true }), -.95, 1.1, -4.75, 0, .3, 0);
   put(g, new THREE.CylinderGeometry(.13, .15, .06, 20), inkMat({ tone:.96 }), .95, 1.11, -5.1);
-  [[-.85, -7.4, 2.6], [.9, -7.7, 3.5], [-.5, -8.6, 4.4], [.45, -9.2, 5]].forEach(([x, z, h]) => {
+  if (!guardSrc) [[-.85, -7.4, 2.6], [.9, -7.7, 3.5], [-.5, -8.6, 4.4], [.45, -9.2, 5]].forEach(([x, z, h]) => {
     for (let y = 0; y < h; y += .22) put(g, box(.5 + rnd() * .08, .2, .66 + rnd() * .08), inkMat({ tone:.07 }), x + (rnd() - .5) * .07, y + .1, z, 0, (rnd() - .5) * .3, 0); });
-  const c = clerk(3.0); c.position.set(0, 0, -6.4); g.add(c);
+  if (guardSrc) g.add(guard(guardSrc, 3.9)); else { const c = clerk(3.0); c.position.set(0, 0, -6.4); g.add(c); }
   return g;
+}
+
+/* ---------- the guard of the dead: a robed skeleton behind a rope, the uncounted children in the cabinet behind him ---------- */
+// guard.glb: the user's Meshy diorama, its texture baked into vertex colours (build/guard/ink_bake.py), so it inks like the rest
+export function guard(src, h = 3.9) {
+  const g = src.clone(true), m = inkMat({ tone:1.15, vcol:1.25, form:.25 });
+  g.traverse(o => { if (o.isMesh) o.material = m; });
+  const b = new THREE.Box3().setFromObject(g), sz = b.getSize(new THREE.Vector3()), k = h / sz.y;
+  g.scale.setScalar(k);
+  const b2 = new THREE.Box3().setFromObject(g), c = b2.getCenter(new THREE.Vector3());
+  g.position.set(-c.x, -b2.min.y, -b2.max.z);          // stands on the floor, its front edge at z 0
+  const out = new THREE.Group(); out.add(g); out.position.set(0, 0, -5.75); return out;
 }

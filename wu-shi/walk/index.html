@@ -33,8 +33,16 @@
   .mark:hover { color:var(--seal); }
   #mute { position:fixed; top:11px; right:14px; z-index:6; padding:7px 6px; border:0; background:none; cursor:pointer; font:500 11px/1 var(--caps); letter-spacing:.3em; text-transform:uppercase; color:#8f8675; }
   #mute:hover { color:var(--seal); }
-  #mute { right:64px !important; }
+  #mute { right:124px !important; }
   [data-l][hidden] { display: none !important; }
+  .gball { position:absolute; z-index:4; width:44px; height:44px; margin:0; padding:0; border:0; border-radius:50%; cursor:pointer; transform:translate(-50%, -50%) scale(.2); opacity:0;
+    background:radial-gradient(circle at 34% 30%, #fff6d4 0%, #f1cf73 22%, #c8952f 55%, #6e4a12 100%);
+    box-shadow:0 0 18px 6px rgba(240,196,90,.55), 0 0 60px 18px rgba(240,196,90,.25); transition:transform 1s cubic-bezier(.2,1.6,.4,1), opacity .8s; }
+  .gball.on { transform:translate(-50%, -50%) scale(1); opacity:1; animation:gball-glow 1.6s ease-in-out infinite; }
+  .gball.go { transform:translate(-50%, -50%) scale(40); transition:transform 1.2s cubic-bezier(.7,0,.9,.6) .55s; animation:none; }
+  .gball:focus-visible { outline:2px solid #fff3c4; outline-offset:4px; }
+  @keyframes gball-glow { 50% { box-shadow:0 0 26px 10px rgba(240,196,90,.75), 0 0 90px 30px rgba(240,196,90,.35); } }
+  @media (prefers-reduced-motion: reduce) { .gball.on { animation:none; } }
   html[lang="zh"] { --body: "Noto Serif SC", "Songti SC", serif; --display: "Noto Serif SC", "Songti SC", serif; }
   html[lang="zh"] em { font-style: normal; }
 

@@ -5,6 +5,7 @@
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { setup, t, lang, onLang } from "../game/lang.js";
+import { game } from "../game/uncounted.js";
 
 setup({ langs: ["de", "en"], original: "de" });
 
@@ -295,6 +296,7 @@ async function nextOne() {
 
 function finish() {
   show("end", true);
+  setTimeout(() => game.earn("SCIENTIA"), 3200);          // ten stones judged: the word
   for (const k of ["intact", "broken", "gold"]) {
     $("n-" + k).textContent = tally[k];
     $("s-" + k).innerHTML = '<i class="st"></i>'.repeat(tally[k]);

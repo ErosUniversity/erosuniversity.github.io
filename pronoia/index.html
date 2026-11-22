@@ -71,6 +71,12 @@
   .loading { position: fixed; inset: 0; display: grid; place-items: center; z-index: 9; background: var(--night); font: 500 13px Cinzel, serif; letter-spacing: .4em; color: var(--ash); transition: opacity .8s; }
   .loading.done { opacity: 0; pointer-events: none; }
 </style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
 </head>
 <body>
 <header class="top"><h1>PRONOIA</h1><p><span data-l="en">The Uncounted Child</span><span data-l="de" hidden>Das ungezählte Kind</span><span data-l="la" hidden>Proles innumerata</span></p></header>

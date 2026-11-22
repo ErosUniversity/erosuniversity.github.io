@@ -3,6 +3,9 @@
 // images baked from the 3D model, so it can really open. Pages are drawn on canvases.
 import * as THREE from "three";
 import { UI, PAGES, PICS } from "./text.js";
+import { game } from "/game/uncounted.js";
+import { setup as langSetup } from "/game/lang.js";
+langSetup({ langs: ["en", "de", "hu", "ru"], original: "en", switch: false });   // the map speaks the book's language; the book has its own switch
 
 const $ = (id) => document.getElementById(id);
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -373,7 +376,7 @@ function next() {
   if (state === "closed") return open();
   if (state !== "open") return;
   if (narrow() && focus === "L") { focus = "R"; arrivePan(); return; }
-  if (spread >= SPREADS - 1) return closeBook();
+  if (spread >= SPREADS - 1) { closeBook(); setTimeout(() => game.earn("GRATIA"), 2200); return; }   // read to the end and closed: the word
   startTurn(1);
 }
 function prev() {
