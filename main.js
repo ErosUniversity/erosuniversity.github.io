@@ -220,7 +220,7 @@ async function arrival(again = false) {
   const six = game.stories() === 6 && !game.has("EROS");
   await say(six ? t({ en: "Six words carried up. The seventh you will have to know.", de: "Sechs Worte heraufgetragen. Das siebte musst du wissen." })
     : again ? t({ en: "…and yet, here you are again.", de: "…und doch bist du wieder hier." }) : "");
-  const list = [[t({ en: "Knock", de: "Klopfen" }), knock], [t({ en: "Turn back", de: "Umkehren" }), turnBack]];
+  const list = [[t({ en: "Knock", de: "Klopfen" }), knock], [t({ en: "Take the stairs", de: "Die Treppe nehmen" }), takeStairs]];
   if (localStorage.getItem(STORE_KEY)) list.push(["Intra", () => intra(), true]);
   choices(list);
 }
@@ -261,7 +261,7 @@ async function knock() {
 
 async function refuse() {
   await say(t({ en: "Then the gates remain closed.", de: "Dann bleiben die Tore verschlossen." }));
-  choices([[t({ en: "Try anyway", de: "Trotzdem versuchen" }), askPassword], [t({ en: "Turn back", de: "Umkehren" }), turnBack]]);
+  choices([[t({ en: "Try anyway", de: "Trotzdem versuchen" }), askPassword], [t({ en: "Take the stairs", de: "Die Treppe nehmen" }), takeStairs]]);
 }
 
 let tries = 0;

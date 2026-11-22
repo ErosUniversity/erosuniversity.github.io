@@ -24,6 +24,7 @@ function loadSnake() {
 const pos = (deg, r) => new THREE.Vector3(r * Math.cos((deg * Math.PI) / 180), -r * Math.sin((deg * Math.PI) / 180), 0);
 
 const css = `
+.m3-gl { position: absolute; inset: 0; width: 100% !important; height: 100% !important; display: block; }
 .m3 { position: absolute; inset: 0; pointer-events: none; font-family: "EB Garamond", Georgia, serif; }
 .m3 a { position: absolute; transform: translate(-50%, -50%); pointer-events: auto; text-decoration: none; text-align: center; white-space: nowrap; transition: opacity .8s; opacity: 0; }
 .m3 .name { font: italic 500 clamp(11px, 2.2cqi, 17px)/1.1 "EB Garamond", serif; color: #5e5244;
@@ -68,7 +69,7 @@ export async function mountMap3d(el, { has = () => false } = {}) {
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.0;
-  el.append(renderer.domElement);
+  renderer.domElement.className = "m3-gl"; el.append(renderer.domElement);
   const overlay = document.createElement("div"); overlay.className = "m3"; el.append(overlay);
 
   const scene = new THREE.Scene();

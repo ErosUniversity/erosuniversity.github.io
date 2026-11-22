@@ -81,6 +81,11 @@ const css = `
   background: rgba(12,9,8,.55); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 .unc > button:focus-visible { outline: 1px solid #C9B47E; }
 .unc .w { opacity: .9; } .unc .w.off { opacity: .5; letter-spacing: .1em; }
+.unc-back { position: fixed; top: max(16px, env(safe-area-inset-top)); left: max(16px, env(safe-area-inset-left)); z-index: 55; padding: 7px 10px;
+  border-radius: 2px; background: rgba(12,9,8,.45); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  font: 500 10px/1 Cinzel, "Times New Roman", serif; letter-spacing: .24em; text-transform: uppercase; color: #b9ab95; text-decoration: none; }
+.unc-back:hover, .unc-back:focus-visible { color: #E8DCC8; }
+body.unc-open .unc-back, body.unc-open .unc { visibility: hidden; }
 .unc-gold { position: fixed; top: max(14px, env(safe-area-inset-top)); right: max(64px, calc(env(safe-area-inset-right) + 50px)); z-index: 55;
   display: flex; align-items: center; gap: 7px; padding: 6px 10px 6px 7px; border-radius: 2px; background: rgba(12,9,8,.45);
   -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); font: 600 12px/1 Cinzel, serif; letter-spacing: .12em; color: #E3C374; }
@@ -119,8 +124,17 @@ function mount() {
   goldEl = document.createElement("div"); goldEl.className = "unc-gold"; goldEl.hidden = true; goldEl.innerHTML = `<i></i><span></span>`;
   document.body.append(root, goldEl);
   root.querySelector("button").addEventListener("click", () => showMap());
+  backLink();
   goldEl.addEventListener("click", () => showMap());
   render();
+}
+// every page but the gate gets a way back to it, top left
+function backLink() {
+  if (location.pathname === "/" || location.pathname === "/index.html") return;
+  for (const m of document.querySelectorAll("a.mark")) m.style.display = "none";     // the old "Eros University" corner link: this one replaces it
+  const a = document.createElement("a"); a.className = "unc-back"; a.href = "/"; document.body.append(a);
+  const paint = () => { a.textContent = "← " + t(U.back); };
+  paint(); onLang(paint);
 }
 let lastGold = null;
 function render() {
@@ -183,7 +197,7 @@ async function showMap(o = {}) {
   }
   capWord = o.reveal || (o.intro ? "PRO" : null);
   mapEl.innerHTML = sheetHtml(); paintSheet();
-  requestAnimationFrame(() => mapEl.classList.add("on"));
+  requestAnimationFrame(() => mapEl.classList.add("on")); document.body.classList.add("unc-open");
   const board = mapEl.querySelector(".board");
   if (mapApi) { mapApi.destroy(); mapApi = null; }
   mapBusy = (async () => {
@@ -198,7 +212,7 @@ async function showMap(o = {}) {
   })().catch((e) => { console.warn("map", e); board.innerHTML = `<p style="padding:40px;text-align:center;font:italic 18px 'EB Garamond',serif;color:#5e5244">${t(U.noMap)}</p>`; });
   mapEl.querySelector("[data-a=close]").focus({ preventScroll: true });
 }
-function closeMap() { mapEl.classList.remove("on"); setTimeout(() => { if (!mapEl.classList.contains("on") && mapApi) { mapApi.destroy(); mapApi = null; } }, 800); }
+function closeMap() { mapEl.classList.remove("on"); document.body.classList.remove("unc-open"); setTimeout(() => { if (!mapEl.classList.contains("on") && mapApi) { mapApi.destroy(); mapApi = null; } }, 800); }
 // a page's own way into the map: fade to gold, then open it (the Walk Down uses this after the jump)
 export function throughGold(o = {}) {
   mount();
@@ -208,6 +222,7 @@ export function throughGold(o = {}) {
 }
 
 const U = {
+  back: { en: "Back to the gate", de: "Zurück zum Tor", hu: "Vissza a kapuhoz", ru: "Назад к воротам", zh: "回到大门", la: "Ad portam" },
   map: { en: "The map", de: "Die Karte", hu: "A térkép", ru: "Карта", zh: "地图", la: "Tabula" },
   close: { en: "Close", de: "Schließen", hu: "Bezárás", ru: "Закрыть", zh: "关闭", la: "Claude" },
   on: { en: "Go on", de: "Weiter", hu: "Tovább", ru: "Дальше", zh: "继续", la: "Perge" },
