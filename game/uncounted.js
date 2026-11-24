@@ -77,10 +77,24 @@ if (new URLSearchParams(location.search).has("uncounted")) game.start();
 const css = `
 .unc { position: fixed; left: max(14px, env(safe-area-inset-left)); bottom: max(12px, env(safe-area-inset-bottom)); z-index: 50;
   font: 500 10px/1 Cinzel, "Times New Roman", serif; letter-spacing: .22em; color: #C9B47E; }
-.unc > button { all: unset; cursor: pointer; display: flex; gap: 7px; align-items: center; padding: 8px 10px; border-radius: 2px;
-  background: rgba(12,9,8,.55); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
-.unc > button:focus-visible { outline: 1px solid #C9B47E; }
+.unc > button { all: unset; cursor: pointer; position: relative; display: flex; gap: 8px; align-items: center; padding: 8px 12px 8px 9px; border-radius: 2px;
+  border: 1px solid rgba(201,180,126,.55); box-shadow: inset 0 0 0 3px rgba(12,9,8,.55), inset 0 0 0 4px rgba(201,180,126,.22);
+  background: rgba(12,9,8,.62); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); transition: border-color .3s, box-shadow .3s; }
+.unc > button:hover, .unc > button:focus-visible { border-color: #E3C374; outline: none; }
+.unc .ring { width: 18px; height: 18px; flex: none; color: #C9B47E; }
 .unc .w { opacity: .9; } .unc .w.off { opacity: .5; letter-spacing: .1em; }
+/* a word just unlocked: it rises in gold and the frame flashes */
+.unc .w.new { display: inline-block; color: #fff3c4; animation: unc-new 2.2s cubic-bezier(.2,.8,.2,1); }
+@keyframes unc-new { 0% { transform: translateY(-22px) scale(2.2); opacity: 0; text-shadow: 0 0 18px #f0c45a; }
+  35% { transform: translateY(0) scale(1.35); opacity: 1; text-shadow: 0 0 14px #f0c45a; } 100% { transform: none; text-shadow: none; } }
+.unc.flash > button { animation: unc-flash 1.6s ease-out; }
+@keyframes unc-flash { 0% { box-shadow: 0 0 0 0 rgba(240,196,90,.9), inset 0 0 0 3px rgba(12,9,8,.55); border-color: #fff3c4; }
+  100% { box-shadow: 0 0 0 18px rgba(240,196,90,0), inset 0 0 0 3px rgba(12,9,8,.55); } }
+/* not looked at for a while: it breathes until opened */
+.unc.nudge > button { animation: unc-nudge 1.8s ease-in-out infinite; }
+.unc.nudge > button::after { content: ""; position: absolute; top: -4px; right: -4px; width: 8px; height: 8px; border-radius: 50%; background: #E3C374; box-shadow: 0 0 8px #f0c45a; }
+@keyframes unc-nudge { 50% { border-color: #fff3c4; box-shadow: 0 0 14px 2px rgba(240,196,90,.55), inset 0 0 0 3px rgba(12,9,8,.55); } }
+@media (prefers-reduced-motion: reduce) { .unc .w.new, .unc.flash > button, .unc.nudge > button { animation: none; } }
 .unc-back { position: fixed; top: max(16px, env(safe-area-inset-top)); left: max(16px, env(safe-area-inset-left)); z-index: 55; padding: 7px 10px;
   border-radius: 2px; background: rgba(12,9,8,.45); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
   font: 500 10px/1 Cinzel, "Times New Roman", serif; letter-spacing: .24em; text-transform: uppercase; color: #b9ab95; text-decoration: none; }
@@ -136,13 +150,24 @@ function backLink() {
   const paint = () => { a.textContent = "← " + t(U.back); };
   paint(); onLang(paint);
 }
-let lastGold = null;
+let lastGold = null, lastWords = null, nudgeTimer = 0;
+const RING = `<svg class="ring" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-dasharray="44 6.3" transform="rotate(-70 12 12)"/><circle cx="16.4" cy="5.6" r="2.2" fill="currentColor"/></svg>`;
+// words earned but the map not opened since: the corner nudges after a while
+const unseen = () => game.count() > (state.data.seen || 0);
+function nudgeLater() {
+  clearTimeout(nudgeTimer); root.classList.remove("nudge");
+  if (unseen()) nudgeTimer = setTimeout(() => { if (unseen()) root.classList.add("nudge"); }, 12000);
+}
 function render() {
   if (!root) return;
   root.hidden = !state.started;
   const btn = root.querySelector("button");
   btn.setAttribute("aria-label", t(U.map));
-  btn.innerHTML = WORDS.map((w) => state.words[w] ? `<span class="w">${w}</span>` : `<span class="w off">${"·".repeat(Math.min(w.length, 4))}</span>`).join("");
+  const fresh = lastWords ? WORDS.filter((w) => state.words[w] && !lastWords[w]) : [];
+  btn.innerHTML = RING + WORDS.map((w) => state.words[w] ? `<span class="w${fresh.includes(w) ? " new" : ""}">${w}</span>` : `<span class="w off">${"·".repeat(Math.min(w.length, 4))}</span>`).join("");
+  if (fresh.length) { root.classList.remove("flash"); void root.offsetWidth; root.classList.add("flash"); }
+  lastWords = { ...state.words };
+  nudgeLater();
   goldEl.hidden = !state.words.PRO && !state.gold;
   goldEl.querySelector("span").textContent = state.gold;
   goldEl.setAttribute("aria-label", `${t(U.gold)}: ${state.gold}`);
@@ -196,6 +221,7 @@ async function showMap(o = {}) {
     addEventListener("keydown", (e) => { if (e.key === "Escape" && mapEl.classList.contains("on")) closeMap(); });
   }
   capWord = o.reveal || (o.intro ? "PRO" : null);
+  if (unseen()) { state.data.seen = game.count(); save(); }
   mapEl.innerHTML = sheetHtml(); paintSheet();
   requestAnimationFrame(() => mapEl.classList.add("on")); document.body.classList.add("unc-open");
   const board = mapEl.querySelector(".board");

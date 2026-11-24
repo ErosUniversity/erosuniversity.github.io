@@ -125,9 +125,9 @@ function note(text, red = false, secs = 2.6) { const n = $("note"); n.textConten
 let lines = 0;
 function line(text) { $("line").textContent = text; show("line"); lineT = 7.5; sfx.pluck(lines++); }
 // words at the bottom of the picture, with things to choose
-function ask(html, choices) {
-  const el = $("end"); show("note", false); el.classList.toggle("dark", state === "arrive");
-  el.innerHTML = html + "<div>" + choices.map((c, i) => c.href ? `<a href="${c.href}">${c.label}</a>` : `<button data-i="${i}">${c.label}</button>`).join("") + "</div>";
+function ask(html, choices, o = {}) {
+  const el = $("end"); show("note", false); el.classList.toggle("dark", state === "arrive" || !!o.card); el.classList.toggle("card", !!o.card);
+  el.innerHTML = html + "<div>" + choices.map((c, i) => c.href ? `<a href="${c.href}"${c.blank ? ' target="_blank" rel="noopener"' : ""}>${c.label}</a>` : `<button data-i="${i}">${c.label}</button>`).join("") + "</div>";
   el.querySelectorAll("button").forEach(b => b.onclick = () => { sfx.start(); sfx.tock(); choices[+b.dataset.i].go(); }); show("end");
 }
 
@@ -221,7 +221,7 @@ function spawn() {
   }
 }
 let rollT = 1, rollDir = 0, rollLen = .3;
-function step(dir) { if (state !== "climb" || pushed) return; const to = clamp(lane + dir, -1, 1);
+function step(dir) { if (state !== "climb" || pushed || hold) return; const to = clamp(lane + dir, -1, 1);
   if (to !== lane) { lane = to; rollT = 0; rollDir = dir; rollLen = 4.2 / mix(SIDE, depth()); sfx.roll(); } }
 /* the white ones: once a head has carried him up, they come down behind him and try to take him back */
 const pack = [], chase = { on:false, gap:20, lunges:0, next:0, cur:null, seen:false };
@@ -262,6 +262,7 @@ function packTick(dt) {
 }
 const camPos = A(0, 0, 0), camAim = A(0, 0, 0), v1 = A(0, 0, 0), v2 = A(0, 0, 0);
 function climbTick(dt) {
+  if (hold) dt = 0;            // standing at the top, deciding
   tClimb += dt; const d = depth(), arriving = state === "arrive";
   if (arriving) { lane = 0; az = Math.min(DESK_AT, az + 1.5 * dt); }
   else if (pushed > 0) {       // a head has you: back up the stairs
@@ -332,7 +333,9 @@ const climbLook = () => ({ fog:.034 + .014 * depth() - .02 * (az / DESK_AT), fog
 let t0 = performance.now();
 const tally = () => { const mins = Math.max(1, Math.round((performance.now() - t0) / 60000));
   return `<small style="margin-top:10px">${t({ en: `${TOTAL.toLocaleString("en")} steps · carried back up ${hits} ${hits === 1 ? "time" : "times"} · ${mins} min`, de: `${TOTAL.toLocaleString("de")} Stufen · ${hits}-mal zurückgetragen · ${mins} Min.`, zh: `${TOTAL} 级台阶 · 被抬回去 ${hits} 次 · ${mins} 分钟` })}</small>`; };
-const leave = [{ get label() { return t({ en: "Climb back to the gate", de: "Zurück hinauf zum Tor", zh: "爬回大门" }); }, href:"/" }, { get label() { return t({ en: "Read the scroll", de: "Die Schriftrolle lesen", zh: "读卷轴" }); }, href:"../" }, { get label() { return t({ en: "Walk down again", de: "Noch einmal hinab", zh: "再走一遍" }); }, href:"?skip" }];
+const leave = [{ get label() { return t({ en: "Read the scroll of the dead", de: "Die Rolle der Toten lesen", zh: "读亡者名录" }); }, href:"../#book" }, { get label() { return t({ en: "Climb back to the gate", de: "Zurück hinauf zum Tor", zh: "爬回大门" }); }, href:"/" }];
+// after the name is written: first the gold, then the ways out
+const afterName = () => [{ get label() { return t({ en: "Collect the gold", de: "Das Gold holen", zh: "去拿金子" }); }, go:collect }, ...leave];
 const CLERK = () => t({ en: "Clerk of the dead", de: "Schreiber der Toten", zh: "阴间判官" });
 const BACK_IN = () => t({ en: "Write my name back in", de: "Meinen Namen wieder eintragen", zh: "把我的名字写回去" });
 const KEPT = () => t({ en: "He kept the pen.", de: "Er behielt den Stift.", zh: "那支笔他留下了。" });
@@ -354,7 +357,7 @@ function writeName() {
 }
 function takePen(hint) {
   ask(`<p>${hint || t({ en: "He took the pen.", de: "Er nahm den Stift.", zh: "他接过了笔。" })}</p><input id="nm" maxlength="40" placeholder="${t({ en: "your name", de: "dein Name", zh: "你的名字" })}" autocomplete="off" autocapitalize="words" spellcheck="false" aria-label="${t({ en: "Your name", de: "Dein Name", zh: "你的名字" })}">`,
-    [{ label:t({ en: "Write it in the Book", de: "Ins Buch schreiben", zh: "写进生死簿" }), go:sign }, { label:t({ en: "Leave the line empty", de: "Die Zeile leer lassen", zh: "这一行空着" }), go:() => { sfx.name(); named(); ask(`<p>${t({ en: "He wrote his name back in.", de: "Er schrieb seinen Namen wieder hinein.", zh: "他把自己的名字写了回去。" })}</p><p>${KEPT()}</p>${tally()}`, leave); } }]);
+    [{ label:t({ en: "Write it in the Book", de: "Ins Buch schreiben", zh: "写进生死簿" }), go:sign }, { label:t({ en: "Leave the line empty", de: "Die Zeile leer lassen", zh: "这一行空着" }), go:() => { sfx.name(); named(); ask(`<p>${t({ en: "He wrote his name back in.", de: "Er schrieb seinen Namen wieder hinein.", zh: "他把自己的名字写了回去。" })}</p><p>${KEPT()}</p>${tally()}`, afterName()); } }]);
   const nm = $("nm"); nm.onkeydown = e => { e.stopPropagation(); if (e.key === "Enter") sign(); }; if (!matchMedia("(pointer:coarse)").matches) nm.focus();
 }
 let signing = false;
@@ -364,13 +367,34 @@ async function sign() {
   let ok = true; try { await signBook(name); } catch (e) { ok = false; }
   signing = false; sfx.name(); named();
   ask(ok ? `<p>${t({ en: `${esc(name)} is back in the Book.`, de: `${esc(name)} steht wieder im Buch.`, zh: `${esc(name)} 又回到了生死簿上。` })}</p><p>${KEPT()}</p>${tally()}` : `<p>${t({ en: "The Book would not open just now, so the name was not saved.", de: "Das Buch wollte sich gerade nicht öffnen, also wurde der Name nicht gespeichert.", zh: "生死簿此刻打不开，名字没有存下。" })}</p><p>${t({ en: "He kept the pen anyway.", de: "Den Stift behielt er trotzdem.", zh: "笔他还是留下了。" })}</p>${tally()}`,
-    ok ? [{ label:t({ en: "See your name on the scroll", de: "Deinen Namen auf der Rolle sehen", zh: "在卷轴上看你的名字" }), href:"../#book" }, leave[0]] : [{ label:t({ en: "Try again", de: "Nochmal versuchen", zh: "再试一次" }), go:() => takePen() }, ...leave]);
+    afterName());
 }
 function lunch() {
   sfx.rice(); ate = true;
   ask(`<p>${t({ en: "The clerk looked up. In all his years, nobody had asked.", de: "Der Schreiber sah auf. In all seinen Jahren hatte noch niemand gefragt.", zh: "判官抬起头。这么多年，从没有人问过。" })}</p><p>${t({ en: "“There is rice,” he said.", de: "„Es gibt Reis“, sagte er.", zh: "“有米饭。”他说。" })}</p>`, [{ label:t({ en: "Eat", de: "Essen", zh: "吃" }), go:() =>
     ask(`<p>${t({ en: "They ate. The name could wait.", de: "Sie aßen. Der Name konnte warten.", zh: "他们吃了饭。名字可以等。" })}</p>${tally()}`, [{ label:BACK_IN(), go:writeName }, ...leave]) }]);
 }
+
+/* ---------- at the top: the mirror. Too long? ---------- */
+let hold = false;
+const upload = Object.assign(document.createElement("input"), { type:"file", hidden:true });
+document.body.append(upload);
+function atTheTop() {
+  hold = true;
+  ask(`<small>${t({ en: "1,200 steps · about five minutes", de: "1.200 Stufen · etwa fünf Minuten", zh: "1200 级台阶 · 大约五分钟" })}</small>
+    <p>${t({ en: "Too long? Request your data from Google and we cut the stairs to a length only slightly uncomfortable for you.", de: "Zu lang? Fordere deine Daten bei Google an, und wir kürzen die Treppe auf eine Länge, die nur leicht unangenehm ist.", zh: "太长？向 Google 索取你的数据，我们会把台阶缩短到让你只是稍微难受的长度。" })}</p>
+    <p>${t({ en: "Or endure the 1,200. Probably worth it.", de: "Oder halte die 1.200 durch. Lohnt sich wahrscheinlich.", zh: "或者走完这 1200 级。大概值得。" })}</p>`,
+    [{ label:t({ en: "Request my data from Google", de: "Meine Daten bei Google anfordern", zh: "向 Google 索取我的数据" }), href:"https://myactivity.google.com/", blank:true },
+     { label:t({ en: "Upload my data", de: "Meine Daten hochladen", zh: "上传我的数据" }), go:() => upload.click() },
+     { label:t({ en: "Walk the 1,200", de: "Die 1.200 gehen", zh: "走完 1200 级" }), go:goDown }], { card:true });
+}
+// nothing is read and nothing leaves the browser: the file is only the answer to a question
+upload.addEventListener("change", () => {
+  upload.value = "";
+  ask(`<p>${t({ en: "Wow. You really couldn't endure five minutes?", de: "Wow. Du konntest wirklich keine fünf Minuten aushalten?", zh: "哇。你真的连五分钟都忍不了？" })}</p>`,
+    [{ label:t({ en: "Walk the 1,200", de: "Die 1.200 gehen", zh: "走完 1200 级" }), go:goDown }], { card:true });
+});
+function goDown() { hold = false; t0 = performance.now(); show("end", false); setTimeout(sideHint, 1200); }
 
 /* ---------- the gold ball: the first word. It floats above the clerk; touch it and he jumps into it ---------- */
 const BALL = A(0, 4.15, -5.4);                  // relative to the foot of the stairs
@@ -380,11 +404,17 @@ $("view").append(ballEl);
 let jumpT = -1, ballOn = false;
 function named() {
   game.earn("PRO", { quiet:true });              // he accepted that he starts at the bottom
-  setTimeout(() => { ballOn = true; ballEl.hidden = false; ballEl.setAttribute("aria-label", t({ en: "The gold ball", de: "Die goldene Kugel", zh: "金球" })); requestAnimationFrame(() => ballEl.classList.add("on")); }, 1400);
+}
+// "Collect the gold": the panel goes, the gold appears above the clerk, and a line says what to do
+function collect() {
+  show("end", false);
+  ballOn = true; ballEl.hidden = false; ballEl.setAttribute("aria-label", t({ en: "The gold ball", de: "Die goldene Kugel", zh: "金球" }));
+  requestAnimationFrame(() => ballEl.classList.add("on"));
+  setTimeout(() => note(matchMedia("(pointer:coarse)").matches ? t({ en: "Tap the gold.", de: "Tipp auf das Gold.", zh: "点一下金子。" }) : t({ en: "Click the gold.", de: "Klick auf das Gold.", zh: "点击金子。" }), false, 600), 700);
 }
 ballEl.addEventListener("click", () => {
   if (jumpT >= 0) return;
-  show("end", false); jumpT = 0; ballEl.classList.add("go"); sfx.boost?.();
+  show("end", false); show("note", false); jumpT = 0; ballEl.classList.add("go"); sfx.boost?.();
 });
 function ballTick(dt) {
   if (!ballOn) return;
@@ -394,6 +424,12 @@ function ballTick(dt) {
   if (jumpT >= 0) {
     jumpT += dt;
     if (jumpT > .95 && !ballEl.dataset.through) { ballEl.dataset.through = 1; throughGold({ intro:true }); }
+    // behind the map: the gold is gone, he stands at the desk again, and the ways out wait
+    if (jumpT > 2.2) {
+      jumpT = -1; ballOn = false; ballEl.hidden = true; ballEl.className = "gball"; delete ballEl.dataset.through;
+      ask(`<p>${t({ en: "The gold is his. The way is up.", de: "Das Gold gehört ihm. Der Weg führt nach oben.", zh: "金子归他了。路在上面。" })}</p>`,
+        [{ label:t({ en: "Open the map", de: "Die Karte öffnen", zh: "打开地图" }), go:() => game.showMap() }, ...leave]);
+    }
   }
 }
 
@@ -403,7 +439,11 @@ function startClimb() {
   if (state === "climb") return;
   climb.add(me); me.visible = true; state = "climb"; p = maxP = +Q.get("at") || 0; told = 0; while (told < STORY.length && lineAt(told) < p) told++;
   show("black", false); show("step"); show("note", false); show("end", false); t0 = performance.now();
-  setTimeout(() => { if (!hits && state === "climb") note(matchMedia("(pointer:coarse)").matches ? t({ en: "Swipe or tap a side to step aside", de: "Wisch oder tipp auf eine Seite, um auszuweichen", zh: "滑动或点一侧来躲开" }) : t({ en: "← → to step aside", de: "← → zum Ausweichen", zh: "← → 躲开" }), false, 4.5); }, 2600);
+  if (!Q.has("at") && !Q.has("end")) atTheTop();
+  setTimeout(sideHint, 2600);
+}
+function sideHint() {
+  setTimeout(() => { if (!hits && !hold && state === "climb") note(matchMedia("(pointer:coarse)").matches ? t({ en: "Swipe or tap a side to step aside", de: "Wisch oder tipp auf eine Seite, um auszuweichen", zh: "滑动或点一侧来躲开" }) : t({ en: "← → to step aside", de: "← → zum Ausweichen", zh: "← → 躲开" }), false, 4.5); }, 0);
 }
 function open() {
   if (state !== "closed") return;
