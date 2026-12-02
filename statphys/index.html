@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Werkbank Statistische Physik</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Spectral:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="katex/katex.min.css">
+<style>
+/* VOICE  everyday study tool: calm, exact, a little old-world (the Eros house style of the Formelbaum)
+   IDEA   a squared school exercise book (Rechenheft) lying next to your own paper: one task per sheet, lines appear as you earn them
+   PICTURE the open sheet itself, with its red margin, numbered lines and the task's tools clipped to it
+   COLOUR paper white on a rose-grey desk, ink, carmine for the margin and actions, grey-violet for hints
+   TYPE   UnifrakturMaguntia for the name, Spectral for everything read, Plex Mono only for keys and formula numbers
+   LAYOUT laptop: sheet left (wide), progress rail right; phone: sheet first, actions stick to the bottom, rail below */
+:root{color-scheme:light dark;
+  --desk:light-dark(#F4EFED,#16131B);--paper:light-dark(#FFFEFB,#1F1B26);--grid:light-dark(rgba(107,100,120,.12),rgba(237,230,232,.055));
+  --ink:light-dark(#1D1A28,#EDE6E8);--soft:light-dark(#6E6575,#A89FAE);--rule:light-dark(#D9CFCF,#3A3340);
+  --car:light-dark(#8C1C2E,#E0707F);--car-bg:light-dark(#F6DFE3,#3B1F27);--vio:light-dark(#6B6478,#BDB4C8);--vio-bg:light-dark(#EAE6EE,#2E2936);
+  --ok:light-dark(#2F6B45,#7FC79A);--ok-bg:light-dark(#E2F0E6,#1D3326);--warn:light-dark(#8A5A12,#E3B465);--warn-bg:light-dark(#F7EBD3,#3A2E17);
+  --serif:"Spectral",Georgia,"Times New Roman",serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;--frak:"UnifrakturMaguntia","Old English Text MT",Georgia,serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--desk);color:var(--ink);font:17px/1.55 var(--serif);overflow-x:clip}
+button{font:inherit;color:inherit}
+a{color:var(--car)}
+.top{padding:22px max(4vw,16px) 0;max-width:1320px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 28px}
+.top h1{margin:0;font:400 clamp(38px,6vw,52px)/1 var(--frak);color:var(--car)}
+.top .sub{font-size:16px;color:var(--soft);padding-bottom:6px}
+.top nav{margin-left:auto;display:flex;flex-wrap:wrap;gap:6px;padding-bottom:4px}
+.tab{border:1px solid var(--rule);background:transparent;border-radius:999px;padding:8px 16px;min-height:40px;cursor:pointer;text-decoration:none;color:var(--ink);font-size:15px}
+.tab[aria-current=page]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.tab:focus-visible,.btn:focus-visible,.pill:focus-visible{outline:2px solid var(--car);outline-offset:2px}
+.wrap{max-width:1320px;margin:0 auto;padding:18px max(4vw,16px) 56px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:start}
+.view{display:none}.view.on{display:block}
+/* the sheet */
+.sheet{position:relative;background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:20px 20px;background-position:-1px -1px;border:1px solid var(--rule);border-radius:4px;box-shadow:0 1px 0 var(--rule),0 10px 26px -18px rgba(29,26,40,.45);padding:22px 28px 0 88px;min-height:560px;display:flex;flex-direction:column}
+.sheet::before{content:"";position:absolute;top:0;bottom:0;left:64px;border-left:2px solid color-mix(in srgb,var(--car) 45%,transparent)}
+.meta{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-size:14px;color:var(--soft)}
+.kind{font-weight:600;color:var(--paper);background:var(--car);border-radius:3px;padding:2px 9px;font-size:13px;letter-spacing:.02em}
+.kind.k-derive{background:var(--ink)}.kind.k-compute{background:var(--vio)}.kind.k-explain{background:var(--ok)}.kind.k-chain{background:var(--warn)}
+.meta .fno{font:500 13px var(--mono);color:var(--car)}
+.meta a{font-size:14px}
+.q{font-size:clamp(21px,2.6vw,26px);line-height:1.3;font-weight:500;margin:12px 0 6px;text-wrap:balance}
+.given{color:var(--soft);font-size:16px;margin:0 0 4px}
+.paper{display:flex;gap:10px;align-items:flex-start;margin:14px 0 6px;padding:10px 14px;border:1.5px dashed color-mix(in srgb,var(--car) 55%,transparent);border-radius:6px;background:color-mix(in srgb,var(--paper) 86%,transparent);font-size:16px}
+.paper svg{flex:none;margin-top:3px;color:var(--car)}
+.paper b{font-weight:600}
+.lines{display:grid;gap:4px;margin:10px 0}
+.line{position:relative;padding:4px 0 6px;border-bottom:1px solid var(--grid);animation:inkin .28s ease-out}
+.line .no{position:absolute;left:-58px;top:10px;width:40px;text-align:right;font:500 13px var(--mono);color:var(--car)}
+.line .why{font-size:15px;color:var(--soft);font-style:italic;margin-top:-2px}
+.line.start .no{color:var(--soft)}
+.line.goal{border-bottom:0}
+.line.hintline{color:var(--vio);font-size:16px;border-bottom:0}
+.line.hintline .no{color:var(--vio)}
+.katex-display{margin:.3em 0;text-align:left;overflow-x:auto;overflow-y:hidden;padding:2px 0}
+.katex-display>.katex{text-align:left}
+@keyframes inkin{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.line{animation:none}}
+.reveal{background:color-mix(in srgb,var(--paper) 90%,transparent);border:1px solid var(--rule);border-radius:6px;padding:8px 14px;margin:8px 0}
+.reveal h3{margin:0 0 4px;font-size:14px;font-weight:600;color:var(--car)}
+.checks{display:grid;gap:6px;margin:6px 0 0;padding:0;list-style:none}
+.checks label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;font-size:16px}
+.checks input{width:20px;height:20px;margin-top:3px;accent-color:var(--car);flex:none}
+.inputs{display:grid;gap:10px;margin:12px 0}
+.field{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.field label{min-width:12em;font-size:16px}
+.field input{font:16px var(--serif);width:11em;padding:9px 11px;border:1.5px solid var(--rule);border-radius:6px;background:var(--paper);color:var(--ink)}
+.field input:focus{outline:2px solid var(--car);outline-offset:1px}
+.field .unit{color:var(--soft);white-space:nowrap}
+.field .mark{font-size:15px;font-weight:600;white-space:nowrap}
+.mark.ok{color:var(--ok)}.mark.no{color:var(--car)}
+.tools{margin:12px 0 8px;border-top:1px dashed var(--rule);padding-top:8px}
+.tools summary{cursor:pointer;color:var(--vio);font-size:15px;padding:6px 0;list-style-position:outside}
+.tool{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 12px;align-items:center;padding:2px 0}
+.tool a{font:500 13px var(--mono);text-decoration:none;border:1px solid var(--rule);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.tool a:hover{border-color:var(--car)}
+.tool .tt{font-size:15px;overflow-x:auto}
+.tool .tt .katex{font-size:1em}
+.spacer{flex:1}
+.bar{position:sticky;bottom:0;margin:12px -28px 0 -88px;padding:12px 28px 14px 88px;background:color-mix(in srgb,var(--paper) 94%,transparent);backdrop-filter:blur(3px);border-top:1px solid var(--rule);display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;border-radius:0 0 4px 4px}
+.btn{border:1.5px solid var(--ink);background:var(--paper);border-radius:8px;min-height:44px;padding:8px 16px;cursor:pointer;font-size:16px;display:inline-flex;align-items:center;gap:8px}
+.btn.primary{background:var(--car);border-color:var(--car);color:#fff}
+.btn.quiet{border-color:var(--rule);color:var(--vio)}
+.btn:hover{filter:brightness(1.06)}
+.btn kbd,.keys kbd{font:500 12px var(--mono);border:1px solid currentColor;border-radius:4px;padding:0 5px;opacity:.75}
+.btn.g0{border-color:var(--car);color:var(--car)}.btn.g1{border-color:var(--warn);color:var(--warn)}.btn.g2{border-color:var(--ok);color:var(--ok)}
+.btn.sugg{box-shadow:0 0 0 3px color-mix(in srgb,currentColor 25%,transparent)}
+.bar .lbl{font-size:15px;color:var(--soft);margin-right:4px}
+/* rail */
+.rail{display:grid;gap:14px;position:sticky;top:16px}
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:6px;padding:14px 16px}
+.card h2{margin:0 0 8px;font-size:15px;font-weight:600}
+.dots{display:flex;flex-wrap:wrap;gap:5px}
+.dot{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--rule);background:transparent}
+.dot.cur{border-color:var(--car);border-width:2.5px}
+.dot.r0{background:var(--car);border-color:var(--car)}.dot.r1{background:var(--warn);border-color:var(--warn)}.dot.r2{background:var(--ok);border-color:var(--ok)}
+.count{font-size:15px;color:var(--soft);margin-top:8px}
+.stack{display:flex;height:14px;border-radius:3px;overflow:hidden;background:var(--vio-bg)}
+.stack span{height:100%}
+.legend{display:grid;grid-template-columns:auto 1fr auto;gap:2px 8px;font-size:14px;margin-top:8px;align-items:center}
+.legend i{width:10px;height:10px;border-radius:2px;display:inline-block}
+.legend b{font-weight:500;text-align:right;font-variant-numeric:tabular-nums}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:14px;color:var(--soft);align-items:center}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{border:1px solid var(--rule);background:transparent;border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer;font-size:14px}
+.pill[aria-pressed=true]{background:var(--car-bg);border-color:var(--car);color:var(--car)}
+.sync{font-size:13px;color:var(--soft)}
+/* end screen */
+.end h2{font:400 34px/1.1 var(--frak);color:var(--car);margin:6px 0 10px}
+.tally{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 16px}
+.tally div{border:1px solid var(--rule);border-radius:6px;padding:8px 14px;background:var(--paper);min-width:7em}
+.tally b{display:block;font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}
+/* path */
+.path{display:grid;gap:22px}
+.station{background:var(--paper);border:1px solid var(--rule);border-radius:6px;padding:16px 18px}
+.station h2{margin:0;font-size:21px;font-weight:600}
+.station .lead{color:var(--soft);font-size:15px;margin:2px 0 10px}
+.trow{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:7px 4px;border-top:1px solid var(--rule);cursor:pointer;background:none;border-left:0;border-right:0;border-bottom:0;text-align:left;width:100%;min-height:44px}
+.trow:hover{background:var(--car-bg)}
+.trow .kind{justify-self:start}
+.trow .tx{font-size:16px}
+.trow .tx small{color:var(--soft);font:500 12px var(--mono);margin-right:6px}
+.pips{display:flex;gap:3px}
+.pips i{width:9px;height:14px;border-radius:2px;background:var(--vio-bg)}
+.pips i.f{background:var(--ok)}
+.method{background:var(--paper);border:1px solid var(--rule);border-radius:6px;padding:20px 24px;max-width:860px}
+.method h2{margin:0 0 8px;font-size:24px;font-weight:600}
+.method ol{padding-left:1.3em;display:grid;gap:10px}
+.method li b{font-weight:600}
+.method .why{color:var(--soft);font-size:15px}
+@media (max-width:980px){.wrap{grid-template-columns:minmax(0,1fr)}.rail{position:static;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}}
+@media (max-width:600px){
+  .top nav{margin-left:0}
+  .sheet{padding:16px 14px 0 46px}.sheet::before{left:34px}
+  .line .no{left:-44px;width:34px;font-size:12px}
+  .bar{margin:12px -14px 0 -46px;padding:10px 14px 12px 14px}
+  .btn{padding:8px 12px}
+  .btn kbd{display:none}
+  .trow{grid-template-columns:minmax(0,1fr) auto}.trow .kind{grid-column:1/-1}
+  .field label{min-width:0;width:100%}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Werkbank</h1>
+  <div class="sub">Statistical physics · lectures 6–7 + Homework 2 · work it out with pen and paper</div>
+  <nav aria-label="Views">
+    <a class="tab" href="#sitzung" id="tab-sitzung">Session</a>
+    <a class="tab" href="#pfad" id="tab-pfad">All tasks</a>
+    <a class="tab" href="#methode" id="tab-methode">How it works</a>
+    <a class="tab" href="formelbaum.html#karte">Formelbaum ↗</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section>
+    <div class="view" id="v-sitzung"><article class="sheet" id="sheet" aria-live="polite"><p class="given">Loading the first task…</p></article></div>
+    <div class="view" id="v-pfad"><div class="path" id="path"></div></div>
+    <div class="view" id="v-methode">
+      <div class="method">
+        <h2>Why the sheet works this way</h2>
+        <p class="why">Reading a derivation feels like understanding it; writing it from an empty page is what makes it stick. Every task here makes you produce something on paper first and only then shows you the answer.</p>
+        <ol>
+          <li><b>Write before you reveal.</b> Recall a formula, or the next line of a derivation, on your own sheet. Only then press <kbd>Space</kbd>. <span class="why">Retrieval and generation beat re-reading by a wide margin.</span></li>
+          <li><b>One line at a time.</b> Derivations come as numbered lines like the ones you write. Stuck? <kbd>H</kbd> gives a hint for the current line without giving the line away. <span class="why">A worked example that you complete step by step teaches more than a finished one.</span></li>
+          <li><b>Grade yourself honestly.</b> <kbd>1</kbd> Again: wrong or blank. <kbd>2</kbd> Shaky: right after a hint or with a slip. <kbd>3</kbd> Solid: right on your own. <span class="why">“Again” comes back three tasks later in the same session; the rest is scheduled 1, 2, 4, 8, then 16 days ahead.</span></li>
+          <li><b>Mixed order.</b> Recall, derive, compute and explain tasks alternate, so you also practise recognising which tool a problem needs.</li>
+          <li><b>Say it in words.</b> Explain tasks ask for two or three sentences on paper, then show a model answer with checkpoints to tick off.</li>
+          <li><b>Rebuild the chain.</b> The chain tasks ask you to reconstruct a whole argument from memory on a blank sheet, from counting microstates to the free energy. Do these once you are fairly solid on the individual steps.</li>
+        </ol>
+        <p class="why">Each task lists its tools: the formulas it builds on, linked to the Formelbaum. Hover any symbol in a formula to see what it means.</p>
+      </div>
+    </div>
+  </section>
+
+  <aside class="rail" aria-label="Progress">
+    <div class="card">
+      <h2>This session</h2>
+      <div class="dots" id="dots"></div>
+      <div class="count" id="count"></div>
+      <div class="pills" style="margin-top:10px" role="group" aria-label="Session length">
+        <button class="pill" data-len="8">8 tasks</button><button class="pill" data-len="12">12</button><button class="pill" data-len="20">20</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2 id="alln">All tasks</h2>
+      <div class="stack" id="stack"></div>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="card">
+      <h2>Keys</h2>
+      <div class="keys">
+        <span><kbd>Space</kbd></span><span>next line / reveal</span>
+        <span><kbd>H</kbd></span><span>hint for the current line</span>
+        <span><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></span><span>again · shaky · solid</span>
+        <span><kbd>Enter</kbd></span><span>check a number</span>
+      </div>
+    </div>
+    <p class="sync" id="sync">Progress is saved in this browser.</p>
+  </aside>
+</main>
+
+<div id="symtip" role="tooltip" style="position:fixed;z-index:50;max-width:300px;padding:7px 11px;background:var(--ink);color:var(--paper);border-radius:6px;font:15px/1.4 var(--serif);pointer-events:none;opacity:0;transition:opacity .12s"></div>
+
+<script src="formulas.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+{
+/* ================= tasks ================= */
+const STATIONS = [
+  { n: "H2", title: "Homework 2 (hand-in)", lead: "Poisson photons, random walk, change of variables, two-state entropy, compound Poisson. Write the final version by hand; these lines are the route." },
+  { n: 10, title: "Multiplicity and entropy", lead: "Counting microstates, S = k ln Ω, extensivity, free expansion." },
+  { n: 11, title: "The Boltzmann distribution", lead: "Maximum entropy with N and U fixed, Lagrange multipliers, β = 1/kT." },
+  { n: 12, title: "Everything from the partition function", lead: "U, S, F and fluctuations by differentiating ln Z." },
+  { n: 13, title: "Continuous states, density of states, Arrhenius", lead: "Integrals over state space, g(E), energy distribution, reaction rates." },
+];
+const R = String.raw;
+const TASKS = [
+  // ---------- Homework 2 (hand-in)
+  { id: "h1a", st: "H2", ex: "Ex 1a", f: "6.7", kind: "compute", q: R`Photons arrive as a Poisson process with $\lambda=4\ \mathrm s^{-1}$. Expected number of photons in $T=2\ \mathrm s$?`,
+    inputs: [{ label: R`$\langle n\rangle$`, ans: 8, unit: "" }],
+    sol: [{ tex: R`\langle n\rangle=\lambda T=4\ \mathrm s^{-1}\cdot2\ \mathrm s=8`, why: "the Poisson parameter k₀ = λT is the mean (6.4)" }] },
+  { id: "h1b", st: "H2", ex: "Ex 1b", f: "6.7", kind: "compute", q: R`Same interval ($\lambda T=8$): probability of exactly five photons, and of none?`,
+    inputs: [{ label: R`$P(5,T)$`, ans: 0.091604, unit: "" }, { label: R`$P(0,T)$`, ans: 0.00033546, unit: "" }],
+    sol: [{ tex: R`P(5)=\frac{8^5}{5!}e^{-8}=\frac{32768}{120}\cdot3.355\cdot10^{-4}=0.0916`, why: "insert n = 5 into 6.7" },
+          { tex: R`P(0)=\frac{8^0}{0!}e^{-8}=e^{-8}=3.35\cdot10^{-4}`, why: "0! = 1 and 8⁰ = 1: only the exponential survives" }] },
+  { id: "h1c", st: "H2", ex: "Ex 1c", f: "6.7", kind: "compute", q: R`Probability of detecting at least one photon in $T=0.5\ \mathrm s$?`,
+    inputs: [{ label: R`$P(n\ge1)$`, ans: 0.86466, unit: "" }],
+    sol: [{ tex: R`\lambda T=4\cdot0.5=2`, why: "new interval, new parameter" },
+          { tex: R`P(n\ge1)=1-P(0)=1-e^{-2}=0.865`, why: "“at least one” is an infinite sum; its complement is a single term" }] },
+  { id: "h1d", st: "H2", ex: "Ex 1d", f: "6.8", kind: "derive", q: R`Waiting time $p(\tau)=\lambda e^{-\lambda\tau}$: compute the mean and $P(\tau>0.5\ \mathrm s)$.`,
+    start: R`p(\tau)=\lambda e^{-\lambda\tau},\ \tau\ge0,\qquad\lambda=4\ \mathrm s^{-1}`, goal: R`\langle\tau\rangle=0.25\ \mathrm s,\qquad P(\tau>0.5\ \mathrm s)=e^{-2}\approx0.135`,
+    steps: [
+      { hint: "Write the mean as an integral.", tex: R`\langle\tau\rangle=\int_0^\infty\tau\,\lambda e^{-\lambda\tau}\,d\tau` },
+      { hint: R`Integrate by parts with $u=\tau$, $dv=\lambda e^{-\lambda\tau}d\tau$.`, tex: R`=\Big[-\tau e^{-\lambda\tau}\Big]_0^\infty+\int_0^\infty e^{-\lambda\tau}d\tau=0+\frac1\lambda`, why: "the boundary term vanishes at both ends" },
+      { hint: "Insert λ.", tex: R`\langle\tau\rangle=\frac1{4\ \mathrm s^{-1}}=0.25\ \mathrm s`, why: "four photons per second ⇒ a quarter second between them on average" },
+      { hint: R`Integrate the density from $t$ to $\infty$.`, tex: R`P(\tau>t)=\int_t^\infty\lambda e^{-\lambda\tau}d\tau=e^{-\lambda t}` },
+      { hint: R`$t=0.5\ \mathrm s$.`, tex: R`P(\tau>0.5\ \mathrm s)=e^{-2}=0.135`, why: "the same number as P(0 photons in 0.5 s) in 1c: “wait longer than t” = “no photon in t”" }] },
+  { id: "h1e", st: "H2", ex: "Ex 1e (bonus)", f: "6.8", kind: "derive", q: R`Memorylessness: compute $P(\tau>t_0+\Delta t\,|\,\tau>t_0)$ and compare with $P(\tau>\Delta t)$.`,
+    start: R`P(A|B)=\frac{P(A\cap B)}{P(B)},\qquad P(\tau>t)=e^{-\lambda t}`, goal: R`P(\tau>t_0+\Delta t\,|\,\tau>t_0)=P(\tau>\Delta t)`,
+    steps: [
+      { hint: R`If $\tau>t_0+\Delta t$, is $\tau>t_0$ automatically true? Simplify $A\cap B$.`, tex: R`\{\tau>t_0+\Delta t\}\cap\{\tau>t_0\}=\{\tau>t_0+\Delta t\}`, why: "the first event is contained in the second" },
+      { hint: "Insert into the conditional probability (2.6).", tex: R`P(\tau>t_0+\Delta t\,|\,\tau>t_0)=\frac{e^{-\lambda(t_0+\Delta t)}}{e^{-\lambda t_0}}=e^{-\lambda\Delta t}` },
+      { hint: "Compare.", tex: R`e^{-\lambda\Delta t}=P(\tau>\Delta t)`, why: "having waited t₀ in vain changes nothing: the process has no memory, a photon is never “due”. Only the exponential has this property." }] },
+  { id: "h2ab", st: "H2", ex: "Ex 2a–b", f: "4.12", kind: "derive", q: R`Random walk with steps $X_i=\pm a$ (each with $\tfrac12$): mean and variance of one step and of $Y_N=\sum_iX_i$.`,
+    start: R`X_i=\begin{cases}+a&\tfrac12\\-a&\tfrac12\end{cases},\qquad Y_N=\sum_{i=1}^NX_i`, goal: R`\langle Y_N\rangle=0,\qquad\operatorname{Var}Y_N=Na^2`,
+    steps: [
+      { hint: "Mean: sum of value × probability.", tex: R`\langle X_i\rangle=\tfrac12a+\tfrac12(-a)=0` },
+      { hint: R`Second moment: $(\pm a)^2=?$`, tex: R`\langle X_i^2\rangle=\tfrac12a^2+\tfrac12a^2=a^2\;\Rightarrow\;\operatorname{Var}X_i=a^2-0^2=a^2` },
+      { hint: "The mean is linear (3.7).", tex: R`\langle Y_N\rangle=\sum_i\langle X_i\rangle=0` },
+      { hint: R`Expand $\langle Y_N^2\rangle$ as a double sum; what happens to $\langle X_iX_j\rangle$ for $i\ne j$?`, tex: R`\langle Y_N^2\rangle=\sum_i\langle X_i^2\rangle+\sum_{i\ne j}\langle X_i\rangle\langle X_j\rangle=Na^2+0`, why: "independence: ⟨XᵢXⱼ⟩ = ⟨Xᵢ⟩⟨Xⱼ⟩ = 0" },
+      { hint: "Variance.", tex: R`\operatorname{Var}Y_N=Na^2,\qquad\sigma_{Y_N}=a\sqrt N`, why: "the √n law of 4.12: the typical distance grows like √N, not N" }] },
+  { id: "h2c", st: "H2", ex: "Ex 2c", f: "4.11", kind: "derive", q: R`Variance of the mean step $\bar X_N=Y_N/N$, and how its standard deviation scales with $N$.`,
+    start: R`\operatorname{Var}Y_N=Na^2`, goal: R`\sigma_{\bar X_N}=\frac a{\sqrt N}`,
+    steps: [
+      { hint: R`How does a variance change if you multiply the variable by a constant $c$?`, tex: R`\operatorname{Var}(cY)=c^2\operatorname{Var}Y` },
+      { hint: R`$c=1/N$.`, tex: R`\operatorname{Var}\bar X_N=\frac1{N^2}Na^2=\frac{a^2}N` },
+      { hint: "Take the root and say it in words.", tex: R`\sigma_{\bar X_N}=\frac a{\sqrt N}`, why: "averaging N independent steps shrinks the scatter like 1/√N: 100× more steps, 10× sharper average (law of large numbers)" }] },
+  { id: "h2d", st: "H2", ex: "Ex 2d", f: "9.3", kind: "explain", q: R`For large $N$, write the normal approximation of $Y_N$ and explain why it is justified.`,
+    model: "p(y) = 1/√(2πNa²) · exp(−y²/(2Na²)): a Gaussian with the exact mean 0 and variance Na² from 2b. It is justified by the central limit theorem: Y_N is a sum of many independent, identically distributed steps with finite variance, so its standardized form tends to a standard normal distribution whatever the single-step distribution looks like. (Y_N only takes values 2a apart with the parity of N, so the Gaussian describes the envelope of the histogram.)",
+    checks: ["density with mean 0 and variance Na² written out", "central limit theorem named", "conditions: independent, identically distributed, finite variance", "large N needed (bonus: discrete values 2a apart)"] },
+  { id: "h3", st: "H2", ex: "Ex 3a–b", f: "3.3", kind: "derive", q: R`$T$ is exponential, $p_T(t)=\lambda e^{-\lambda t}$. Find the density of $Y=\sqrt T$.`,
+    start: R`y=g(t)=\sqrt t,\qquad p_Y(y)=p_T\big(g^{-1}(y)\big)\left|\frac{dg^{-1}(y)}{dy}\right|`, goal: R`p_Y(y)=2\lambda y\,e^{-\lambda y^2},\quad y\ge0`,
+    steps: [
+      { hint: R`Solve $y=\sqrt t$ for $t$.`, tex: R`t=g^{-1}(y)=y^2` },
+      { hint: "Differentiate.", tex: R`\left|\frac{dt}{dy}\right|=2y` },
+      { hint: "Insert both into the rule.", tex: R`p_Y(y)=\lambda e^{-\lambda y^2}\cdot2y` },
+      { hint: R`Which values can $Y$ take if $t\in[0,\infty)$?`, tex: R`y\in[0,\infty)`, why: "the root is non-negative" },
+      { hint: R`Check: does it integrate to 1? Substitute $u=y^2$.`, tex: R`\int_0^\infty2\lambda y\,e^{-\lambda y^2}dy=\int_0^\infty\lambda e^{-\lambda u}du=1\ \checkmark`, why: "the Jacobian is exactly what keeps the probability in each slice dt = dy·|dt/dy| the same" }] },
+  { id: "h4a", st: "H2", ex: "Ex 4a", f: "4.4", kind: "compute", q: R`$N=10$ two-state molecules. Multiplicity and entropy (in units of $k_B$) for $n=5$. (For $n=0$: $W=1$, $S=0$.)`,
+    inputs: [{ label: R`$W(5)$`, ans: 252, unit: "" }, { label: R`$S(5)/k_B$`, ans: 5.5294, unit: "" }],
+    sol: [{ tex: R`W(0)=\frac{10!}{0!\,10!}=1\;\Rightarrow\;S=k_B\ln1=0`, why: "only one way to put all molecules in B" },
+          { tex: R`W(5)=\frac{10!}{5!\,5!}=\frac{10\cdot9\cdot8\cdot7\cdot6}{120}=252`, why: "cancel 5! against the top" },
+          { tex: R`S(5)=k_B\ln252=5.53\,k_B=7.63\cdot10^{-23}\ \mathrm{J/K}`, why: "n = 5 has the higher entropy" }] },
+  { id: "h4bc", st: "H2", ex: "Ex 4b–c", f: "9.5", kind: "derive", q: R`Stirling on $S=k_B\ln\frac{N!}{n!(N-n)!}$, then express $S/N$ through $p=n/N$.`,
+    start: R`\ln N!\approx N\ln N-N`, goal: R`\frac SN=-k_B\big[p\ln p+(1-p)\ln(1-p)\big]`,
+    steps: [
+      { hint: "The logarithm turns the fraction into a difference.", tex: R`\frac S{k_B}=\ln N!-\ln n!-\ln(N-n)!` },
+      { hint: "Stirling on all three factorials.", tex: R`\approx N\ln N-N-n\ln n+n-(N-n)\ln(N-n)+(N-n)` },
+      { hint: R`Collect the linear terms $-N+n+(N-n)$.`, tex: R`\frac S{k_B}\approx N\ln N-n\ln n-(N-n)\ln(N-n)`, why: "the linear terms add to zero" },
+      { hint: R`Insert $n=pN$, $N-n=(1-p)N$ and split each log.`, tex: R`=N\ln N-pN(\ln p+\ln N)-(1-p)N\big(\ln(1-p)+\ln N\big)` },
+      { hint: R`The $\ln N$ terms: $N\ln N\,[1-p-(1-p)]=?$`, tex: R`\frac SN=-k_B\big[p\ln p+(1-p)\ln(1-p)\big]`, why: "the Gibbs–Shannon entropy (5.4) of a two-state system" }] },
+  { id: "h4d", st: "H2", ex: "Ex 4d", f: "9.5", kind: "derive", q: R`For which $p$ is $S/N$ maximal, and why is that the most probable macrostate?`,
+    start: R`s(p)=-k_B\big[p\ln p+(1-p)\ln(1-p)\big]`, goal: R`p=\tfrac12,\qquad s_{\max}=k_B\ln2`,
+    steps: [
+      { hint: R`Differentiate; remember $\frac{d}{dp}(p\ln p)=\ln p+1$.`, tex: R`\frac{ds}{dp}=-k_B\big[\ln p+1-\ln(1-p)-1\big]=k_B\ln\frac{1-p}p` },
+      { hint: "Set to zero.", tex: R`\ln\frac{1-p}p=0\;\Rightarrow\;p=\tfrac12` },
+      { hint: "Is it a maximum? Second derivative.", tex: R`\frac{d^2s}{dp^2}=-\frac{k_B}{p(1-p)}<0\ \checkmark,\qquad s\big(\tfrac12\big)=k_B\ln2` },
+      { hint: "Why most probable? Link W to probability.", tex: R`P(n)=\frac{W(n)}{2^N}\propto W\propto e^{S/k_B}`, why: "all 2ᴺ microstates are equally likely, so the macrostate with most microstates (max W = max S) is the most probable; for large N the peak is extremely sharp" }] },
+  { id: "h5a", st: "H2", ex: "Ex 5a", f: "7.4", kind: "derive", q: R`Characteristic function of one photon signal, $p_X(x)=\frac1ae^{-x/a}$.`,
+    start: R`\Phi_X(\varphi)=\langle e^{i\varphi X}\rangle=\int_0^\infty e^{i\varphi x}\,\frac1ae^{-x/a}dx`, goal: R`\Phi_X(\varphi)=\frac1{1-ia\varphi}`,
+    steps: [
+      { hint: "Combine the exponents.", tex: R`=\frac1a\int_0^\infty e^{-x\left(\frac1a-i\varphi\right)}dx` },
+      { hint: R`$\int_0^\infty e^{-cx}dx=1/c$ (valid since $\mathrm{Re}\,c>0$).`, tex: R`=\frac1a\cdot\frac1{\frac1a-i\varphi}=\frac1{1-ia\varphi}`, why: "7.4 with λ = 1/a" }] },
+  { id: "h5bc", st: "H2", ex: "Ex 5b–c", f: "9.2", kind: "derive", q: R`Compound Poisson signal $S=\sum_{i=1}^{N(T)}X_i$: conditional CF for $N=n$, then average over the Poisson count.`,
+    start: R`P(N=n)=\frac{(\lambda T)^n}{n!}e^{-\lambda T},\qquad\Phi_X=\frac1{1-ia\varphi}`, goal: R`\Phi_S(\varphi)=\exp\Big[\lambda T\Big(\frac1{1-ia\varphi}-1\Big)\Big]`,
+    steps: [
+      { hint: R`For fixed $n$: the exponential of a sum is a product; then use independence.`, tex: R`\Phi_{S|N=n}=\Big\langle\prod_{i=1}^ne^{i\varphi X_i}\Big\rangle=\prod_{i=1}^n\langle e^{i\varphi X_i}\rangle=\Phi_X(\varphi)^n`, why: "sums of independent variables ⇒ products of CFs (7.8)" },
+      { hint: R`Total probability: weight each $n$ with its Poisson probability.`, tex: R`\Phi_S=\sum_{n=0}^\infty P(N=n)\,\Phi_X^n=e^{-\lambda T}\sum_{n=0}^\infty\frac{(\lambda T\,\Phi_X)^n}{n!}` },
+      { hint: R`Exponential series $\sum x^n/n!=e^x$.`, tex: R`\Phi_S=e^{-\lambda T}e^{\lambda T\Phi_X}=\exp\big[\lambda T(\Phi_X-1)\big]` },
+      { hint: R`Insert $\Phi_X$ from 5a.`, tex: R`\Phi_S(\varphi)=\exp\Big[\lambda T\Big(\frac1{1-ia\varphi}-1\Big)\Big]`, why: "n = 0 contributes Φ⁰ = 1, which covers S = 0" }] },
+  { id: "h5d", st: "H2", ex: "Ex 5d", f: "7.3", kind: "derive", q: R`Mean and variance of $S(T)$ from derivatives at $\varphi=0$; compare with a fixed photon number $n=\lambda T$.`,
+    start: R`\ln\Phi_S=\lambda T\Big(\frac1{1-ia\varphi}-1\Big),\qquad\langle S\rangle=-i\,(\ln\Phi)'(0),\quad\operatorname{Var}S=-(\ln\Phi)''(0)`, goal: R`\langle S\rangle=\lambda Ta,\qquad\operatorname{Var}S=2\lambda Ta^2`,
+    steps: [
+      { hint: R`First derivative of $(1-ia\varphi)^{-1}$.`, tex: R`(\ln\Phi_S)'=\lambda T\frac{ia}{(1-ia\varphi)^2}\;\Rightarrow\;\langle S\rangle=-i\cdot\lambda T\,ia=\lambda Ta`, why: "mean count λT × mean amplitude a" },
+      { hint: "Second derivative.", tex: R`(\ln\Phi_S)''=\lambda T\frac{2(ia)^2}{(1-ia\varphi)^3}\;\Rightarrow\;\operatorname{Var}S=-\lambda T\cdot2(ia)^2=2\lambda Ta^2`, why: "the log of Φ gives cumulants directly; with Φ itself you would need ⟨S²⟩ − ⟨S⟩²" },
+      { hint: R`Fixed $n$: $S$ is a sum of $n$ independent $X_i$ with $\operatorname{Var}X=a^2$.`, tex: R`\operatorname{Var}S\big|_{n=\lambda T}=n\,a^2=\lambda Ta^2` },
+      { hint: "Where does the extra half come from? Law of total variance.", tex: R`\operatorname{Var}S=\langle N\rangle\operatorname{Var}X+\operatorname{Var}N\,\langle X\rangle^2=\lambda Ta^2+\lambda Ta^2`, why: "first term: amplitude noise; second: the photon count itself fluctuates (Poisson: Var N = λT)" }] },
+  { id: "h5e", st: "H2", ex: "Ex 5e (bonus)", f: "7.8", kind: "derive", q: R`Show with CFs that $S(T_1)+S(T_2)$ has the same distribution as $S(T_1+T_2)$.`,
+    start: R`S(T_1),\ S(T_2)\ \text{independent},\qquad\Phi_{S(T)}=e^{\lambda T(\Phi_X-1)}`, goal: R`\Phi_{S(T_1)+S(T_2)}=\Phi_{S(T_1+T_2)}`,
+    steps: [
+      { hint: "Independent sum ⇒ product of CFs.", tex: R`\Phi_{S(T_1)+S(T_2)}=\Phi_{S(T_1)}\,\Phi_{S(T_2)}` },
+      { hint: "Multiply the exponentials.", tex: R`=e^{\lambda T_1(\Phi_X-1)}e^{\lambda T_2(\Phi_X-1)}=e^{\lambda(T_1+T_2)(\Phi_X-1)}=\Phi_{S(T_1+T_2)}` },
+      { hint: "Why does equal CF mean equal distribution?", tex: R`p(x)=\frac1{2\pi}\int e^{-i\varphi x}\Phi(\varphi)\,d\varphi`, why: "the inversion formula (7.6): the CF determines the density uniquely" }] },
+  // ---------- 10
+  { id: "r10.2", f: "10.2", kind: "recall", cue: "Boltzmann's principle: the entropy of a macrostate from its number of microstates." },
+  { id: "r10.6", f: "10.6", kind: "recall", cue: R`Multiplicity of a macrostate with occupation numbers $n_1,\dots,n_m$ over $m$ levels.` },
+  { id: "c10.1", f: "10.1", kind: "compute", q: R`Four particles, two equal halves ($p=q=\tfrac12$). How likely is the macrostate “two left, two right”?`,
+    inputs: [{ label: R`multiplicity $\Omega(n_1{=}2)$`, ans: 6, unit: "" }, { label: R`probability $P(2,4)$`, ans: 0.375, unit: "" }],
+    sol: [{ tex: R`\Omega=\binom42=\frac{4!}{2!\,2!}=6`, why: "count the microstates of the macrostate" },
+          { tex: R`p^{n_1}q^{n-n_1}=\big(\tfrac12\big)^4=\tfrac1{16}`, why: "every microstate has the same probability" },
+          { tex: R`P=6\cdot\tfrac1{16}=0.375`, why: "the most probable macrostate; “all four left” has Ω = 1, P = 1/16" }] },
+  { id: "r10.3", f: "10.3", kind: "recall", cue: R`Two independent subsystems with $\Omega_1$ and $\Omega_2$: how do the multiplicities and the entropies combine?` },
+  { id: "d10.4", f: "10.4", kind: "derive", q: R`Entropy change when $N$ particles expand freely from $V_1$ to $V_2$.`,
+    start: R`Z\propto V\ \text{positions per particle},\quad N\ \text{independent particles}`, goal: R`\Delta S=R\ln\frac{V_2}{V_1}\ \text{(one mole)}`,
+    steps: [
+      { hint: R`How many microstates do $N$ independent particles have in $V_1$?`, tex: R`\Omega_1=Z_1^N`, why: "each particle picks one of Z₁ positions on its own: the counts multiply (10.3)" },
+      { hint: "Apply Boltzmann's principle.", tex: R`S_1=k\ln Z_1^N=Nk\ln Z_1` },
+      { hint: R`Express $Z_2$ through $Z_1$ and the volumes.`, tex: R`S_2=Nk\ln\Big(Z_1\frac{V_2}{V_1}\Big)=Nk\ln Z_1+Nk\ln\frac{V_2}{V_1}` },
+      { hint: "Subtract.", tex: R`\Delta S=S_2-S_1=Nk\ln\frac{V_2}{V_1}`, why: "the unknown Z₁ cancels: only the volume ratio matters" },
+      { hint: "Now take one mole.", tex: R`N=N_A,\ kN_A=R\;\Rightarrow\;\Delta S=R\ln\frac{V_2}{V_1}` }] },
+  { id: "c10.4", f: "10.4", kind: "compute", q: "One mole of an ideal gas expands freely into twice its volume. Entropy change?",
+    inputs: [{ label: R`$\Delta S$`, ans: 5.763, unit: "J/K" }],
+    sol: [{ tex: R`\Delta S=R\ln\frac{V_2}{V_1}=R\ln2`, why: "10.4 with V₂ = 2V₁" }, { tex: R`=8.314\ \tfrac{\mathrm J}{\mathrm K}\cdot0.693=5.76\ \tfrac{\mathrm J}{\mathrm K}`, why: "positive: the expansion is irreversible" }] },
+  { id: "r10.7", f: "10.7", kind: "recall", cue: R`$\ln\Omega$ for large occupation numbers, after Stirling.` },
+  { id: "d10.7", f: "10.7", kind: "derive", q: R`From the multiplicity to $\ln\Omega$, and then to the Gibbs–Shannon form.`,
+    start: R`\Omega=\frac{N!}{n_1!\,n_2!\cdots n_m!}`, goal: R`\ln\Omega=-N\sum_ip_i\ln p_i`,
+    steps: [
+      { hint: "Take the logarithm: products become sums.", tex: R`\ln\Omega=\ln N!-\sum_i\ln n_i!` },
+      { hint: R`Stirling, $\ln n!\approx n\ln n-n$, on every factorial.`, tex: R`\ln\Omega\approx N\ln N-N-\sum_i\big(n_i\ln n_i-n_i\big)` },
+      { hint: R`What is $\sum_i n_i$?`, tex: R`\ln\Omega\approx N\ln N-\sum_in_i\ln n_i`, why: "Σ nᵢ = N, so −N and +Σ nᵢ cancel" },
+      { hint: R`Write $n_i=Np_i$ and split $\ln(Np_i)$.`, tex: R`\ln\Omega=N\ln N-\sum_iNp_i(\ln N+\ln p_i)=-N\sum_ip_i\ln p_i`, why: "Σ pᵢ = 1 removes N ln N: the entropy 5.4 per particle" }] },
+  { id: "c10.6", f: "10.7", kind: "compute", q: R`Six particles over three levels with $(n_1,n_2,n_3)=(3,2,1)$. Count exactly, then try Stirling.`,
+    inputs: [{ label: R`$\Omega$ exactly`, ans: 60, unit: "" }, { label: R`Stirling estimate of $\ln\Omega$`, ans: 6.068, unit: "" }],
+    sol: [{ tex: R`\Omega=\frac{6!}{3!\,2!\,1!}=\frac{720}{12}=60,\quad\ln60=4.09`, why: "exact" },
+          { tex: R`6\ln6-(3\ln3+2\ln2+1\ln1)=10.75-3.30-1.39=6.07`, why: "Stirling (10.7)" },
+          { tex: R`6.07\ \text{vs}\ 4.09`, why: "Stirling is poor for tiny n; its relative error vanishes as N grows, which is the case that matters" }] },
+  { id: "e10.2", f: "10.2", kind: "explain", q: "Why is the most probable macrostate the same thing as thermodynamic equilibrium?",
+    model: "All microstates are equally likely, so a macrostate's probability is proportional to its multiplicity Ω. The macrostate with the largest Ω is the most probable, and by S = k ln Ω it is the maximum-entropy state, which is what thermodynamics calls equilibrium. For large N the peak is so sharp (relative width ∝ 1/√N) that the system is practically always found there.",
+    checks: ["equal a-priori probability of microstates", "P(macrostate) ∝ Ω", "max Ω = max S = equilibrium", "for large N the maximum is extremely sharp (∝ 1/√N, 4.11)"] },
+  { id: "e10.6", f: "10.6", kind: "explain", q: R`Why does the multiplicity have the factors $n_i!$ in the denominator?`,
+    model: "N! counts all orderings of the particles. Swapping two particles inside the same energy level gives the same microstate, so those orderings are counted too often; there are nᵢ! of them for level i. Swapping particles between levels does give a new microstate, so those stay counted.",
+    checks: ["N! counts all permutations of labelled particles", "permutations within a level leave the microstate unchanged", "divide by nᵢ! to count each microstate once", "exchange between levels = new microstate, same macrostate"] },
+  // ---------- 11
+  { id: "r11.2", f: "11.2", kind: "recall", cue: R`The Boltzmann distribution $p_j$ and the partition function $Z$, written with $\beta$.` },
+  { id: "d11.2", f: "11.2", kind: "derive", q: R`Derive the Boltzmann distribution: maximize $\ln\Omega$ with $N$ and $U$ held fixed.`,
+    start: R`\ln\Omega\approx N\ln N-\sum_in_i\ln n_i,\qquad \sum_in_i=N,\quad\sum_in_iE_i=U`, goal: R`p_j=\frac{e^{-\beta E_j}}{Z}`,
+    steps: [
+      { hint: "One function, one Lagrange multiplier per constraint.", tex: R`L=\ln\Omega-\alpha\sum_in_i-\beta\sum_in_iE_i` },
+      { hint: R`Differentiate by $n_j$: only the $j$-th term of each sum survives. $\frac{d}{dn}(n\ln n)=?$`, tex: R`\frac{\partial L}{\partial n_j}=-\ln n_j-1-\alpha-\beta E_j=0`, why: "the slide treats N ln N as fixed; its derivative ln N is a constant and would only shift α (Errata)" },
+      { hint: R`Collect the constants into $\alpha'$ and solve for $n_j$.`, tex: R`\ln n_j=-\alpha'-\beta E_j,\quad\alpha'=1+\alpha\;\Rightarrow\;n_j=e^{-\alpha'}e^{-\beta E_j}` },
+      { hint: R`Use the constraint $N=\sum_jn_j$ to fix $e^{-\alpha'}$.`, tex: R`N=e^{-\alpha'}\sum_ie^{-\beta E_i}\;\Rightarrow\;e^{-\alpha'}=\frac{N}{\sum_ie^{-\beta E_i}}` },
+      { hint: R`Divide by $N$.`, tex: R`p_j=\frac{n_j}N=\frac{e^{-\beta E_j}}{\sum_ie^{-\beta E_i}}=\frac{e^{-\beta E_j}}{Z}` }] },
+  { id: "c11.2", f: "11.2", kind: "compute", q: R`A two-level system: $E_0=0$, $E_1=\varepsilon$, with $\varepsilon=kT$. Probability to find a particle in the upper level?`,
+    inputs: [{ label: R`$p_1$`, ans: 0.26894, unit: "" }],
+    sol: [{ tex: R`Z=1+e^{-\varepsilon/kT}=1+e^{-1}`, why: "two Boltzmann factors" }, { tex: R`p_1=\frac{e^{-1}}{1+e^{-1}}=\frac1{e+1}=0.269` }] },
+  { id: "r11.1", f: "11.1", kind: "recall", cue: R`The Lagrange condition for maximum $\ln\Omega$ at fixed $N$ and $U$, and its solution $n_j$.` },
+  { id: "r11.5", f: "11.5", kind: "recall", cue: R`$\ln\Omega$ at the maximum, in terms of $N$, $\alpha'$, $\beta$ and $U$.` },
+  { id: "r11.4", f: "11.4", kind: "recall", cue: R`How $\alpha'$ has to change when $\beta$ changes, at fixed $N$.` },
+  { id: "d11.7", f: "11.7", kind: "derive", q: R`Identify the multiplier: show that $\beta=1/kT$.`,
+    start: R`\ln\Omega_{\max}=N\ln N+\alpha'N+\beta U,\qquad N=e^{-\alpha'}Z,\qquad U\to U+dU\ \text{at fixed }N,V`, goal: R`\beta=\frac1{kT}`,
+    steps: [
+      { hint: R`Differentiate $\ln\Omega_{\max}$. $N$ is fixed; $\alpha'$, $\beta$ and $U$ all move.`, tex: R`d\ln\Omega_{\max}=N\,d\alpha'+U\,d\beta+\beta\,dU` },
+      { hint: R`Take the log of $N=e^{-\alpha'}Z$ and use $dN=0$.`, tex: R`0=d\ln N=-d\alpha'+\frac{\partial\ln Z}{\partial\beta}d\beta=-d\alpha'-\frac UN\,d\beta`, why: "∂ ln Z/∂β = −⟨E⟩ = −U/N" },
+      { hint: "Insert into the first line.", tex: R`N\,d\alpha'=-U\,d\beta\;\Rightarrow\;d\ln\Omega_{\max}=\beta\,dU`, why: "two terms cancel" },
+      { hint: R`Compare with thermodynamics: at fixed $V$ no work, so $\delta Q=dU$.`, tex: R`dS_{\text{stat}}=k\beta\,dU\overset{!}{=}\frac{dU}T=dS_{\text{ph}}\;\Rightarrow\;\beta=\frac1{kT}` }] },
+  { id: "r11.7", f: "11.7", kind: "recall", cue: R`$\beta$ in terms of temperature, and $p_j$ written with $T$.` },
+  { id: "c11.7", f: "11.7", kind: "compute", q: R`Two levels $0.1\ \mathrm{eV}$ apart at $T=300\ \mathrm K$ ($k=8.617\cdot10^{-5}\ \mathrm{eV/K}$). Occupation ratio $n_{\text{upper}}/n_{\text{lower}}$?`,
+    inputs: [{ label: "ratio", ans: 0.020897, unit: "" }],
+    sol: [{ tex: R`kT=8.617\cdot10^{-5}\cdot300\ \mathrm{eV}=0.0259\ \mathrm{eV}`, why: "room temperature ≈ 1/40 eV" },
+          { tex: R`\frac{n_2}{n_1}=e^{-\Delta E/kT}=e^{-3.87}=0.021`, why: "Z cancels in a ratio" }] },
+  { id: "d11.8", f: "11.8", kind: "derive", q: R`Drop the energy constraint. Which distribution maximizes $\ln W$ with only $N$ fixed?`,
+    start: R`\ln W=N\ln N-\sum_{i=1}^mn_i\ln n_i,\qquad\sum_in_i=N`, goal: R`n_j=\frac Nm`,
+    steps: [
+      { hint: "Same as before, one multiplier only.", tex: R`\frac{\partial}{\partial n_j}\big(\ln W-\alpha N\big)=-\ln n_j-1-\alpha=0` },
+      { hint: R`Does the solution depend on $j$?`, tex: R`n_j=e^{-\alpha'}\quad\text{(the same for every level)}` },
+      { hint: "Normalize.", tex: R`N=m\,e^{-\alpha'}\;\Rightarrow\;n_j=\frac Nm`, why: "if nothing distinguishes the states, maximum entropy = uniform (β = 0, T → ∞)" }] },
+  { id: "e11.7", f: "11.7", kind: "explain", q: R`What happens to the Boltzmann distribution for $T\to\infty$ and for $T\to0$?`,
+    model: "As T → ∞, β → 0 and every Boltzmann factor tends to 1: all states become equally likely, the uniform distribution of 11.8. As T → 0, β → ∞ and every state above the ground state is suppressed by e^{−ΔE/kT} → 0: all particles sit in the lowest level. In between, the ratio of two occupations is e^{−ΔE/kT}.",
+    checks: ["T → ∞: uniform (β = 0, like 11.8)", "T → 0: only the ground state", "occupation ratio e^{−ΔE/kT}, Z cancels"] },
+  // ---------- 12
+  { id: "r12.1", f: "12.1", kind: "recall", cue: "The partition function for discrete levels, written with T." },
+  { id: "d12.2", f: "12.2", kind: "derive", q: R`Show that the internal energy follows from $\ln Z$.`,
+    start: R`Z=\sum_je^{-\beta E_j},\qquad p_j=\frac{e^{-\beta E_j}}Z`, goal: R`U=-N\frac{\partial\ln Z}{\partial\beta}=NkT^2\frac{\partial\ln Z}{\partial T}`,
+    steps: [
+      { hint: R`Chain rule for the logarithm.`, tex: R`\frac{\partial\ln Z}{\partial\beta}=\frac1Z\frac{\partial Z}{\partial\beta}` },
+      { hint: R`What does $\partial_\beta$ do to $e^{-\beta E_j}$?`, tex: R`\frac{\partial Z}{\partial\beta}=-\sum_jE_je^{-\beta E_j}` },
+      { hint: R`Recognize $p_j$.`, tex: R`\frac{\partial\ln Z}{\partial\beta}=-\sum_jE_jp_j=-\langle E\rangle=-\frac UN`, why: "the generating-function trick again (4.7, 7.3)" },
+      { hint: R`Switch from $\beta$ to $T$.`, tex: R`\frac{d\beta}{dT}=-\frac1{kT^2}\;\Rightarrow\;U=-N\frac{\partial\ln Z}{\partial\beta}=NkT^2\frac{\partial\ln Z}{\partial T}` }] },
+  { id: "r12.2", f: "12.2", kind: "recall", cue: R`The internal energy from $Z$: the $\beta$-form and the $T$-form.` },
+  { id: "c12.1", f: "12.1", kind: "compute", q: R`Harmonic oscillator, $E_i=\hbar\omega(i+\tfrac12)$, at $kT=\hbar\omega$. Compute $Z$ (geometric series!).`,
+    inputs: [{ label: R`$Z$`, ans: 0.95952, unit: "" }],
+    sol: [{ tex: R`Z=\sum_{i=0}^\infty e^{-\beta\hbar\omega(i+\frac12)}=e^{-\beta\hbar\omega/2}\sum_i\big(e^{-\beta\hbar\omega}\big)^i`, why: "pull out the zero-point factor" },
+          { tex: R`Z=\frac{e^{-\beta\hbar\omega/2}}{1-e^{-\beta\hbar\omega}}=\frac{e^{-1/2}}{1-e^{-1}}=0.960`, why: "Σ xⁱ = 1/(1 − x)" }] },
+  { id: "c12.2", f: "12.2", kind: "compute", q: R`Same oscillator at $kT=\hbar\omega$: mean energy per particle in units of $\hbar\omega$?`,
+    inputs: [{ label: R`$U/(N\hbar\omega)$`, ans: 1.08198, unit: "" }],
+    sol: [{ tex: R`\ln Z=-\frac{\beta\hbar\omega}2-\ln\big(1-e^{-\beta\hbar\omega}\big)` },
+          { tex: R`\frac UN=-\frac{\partial\ln Z}{\partial\beta}=\hbar\omega\Big(\frac12+\frac1{e^{\beta\hbar\omega}-1}\Big)`, why: "12.2" },
+          { tex: R`=\hbar\omega\Big(0.5+\frac1{e-1}\Big)=1.082\,\hbar\omega` }] },
+  { id: "d12.4", f: "12.4", kind: "derive", q: R`Entropy and free energy from the partition function.`,
+    start: R`S=k\ln W_{\max},\quad\ln W_{\max}=N\ln N+\alpha'N+\beta U,\quad e^{-\alpha'}=\frac NZ`, goal: R`F=-kTN\ln Z`,
+    steps: [
+      { hint: R`Solve $e^{-\alpha'}=N/Z$ for $\alpha'$.`, tex: R`\alpha'=-\ln N+\ln Z` },
+      { hint: R`Insert into $S$ and use $\beta=1/kT$.`, tex: R`S=k\big(N\ln N-N\ln N+N\ln Z\big)+k\beta U=kN\ln Z+\frac UT` },
+      { hint: R`$F=U-TS$.`, tex: R`F=U-T\Big(kN\ln Z+\frac UT\Big)=-kTN\ln Z`, why: "the U terms cancel exactly" }] },
+  { id: "r12.3", f: "12.3", kind: "recall", cue: "Entropy from the partition function." },
+  { id: "r12.4", f: "12.4", kind: "recall", cue: "Free energy from the partition function." },
+  { id: "c12.4", f: "12.4", kind: "compute", q: R`Two-level system ($0$ and $\varepsilon$) at $\varepsilon=kT$: free energy per particle in units of $kT$?`,
+    inputs: [{ label: R`$F/(NkT)$`, ans: -0.31326, unit: "" }],
+    sol: [{ tex: R`Z=1+e^{-1}=1.368` }, { tex: R`\frac F{NkT}=-\ln Z=-0.313`, why: "12.4" }] },
+  { id: "d12.5", f: "12.5", kind: "derive", q: R`Show that the second derivative of $\ln Z$ is the energy variance.`,
+    start: R`\frac{\partial\ln Z}{\partial\beta}=-\frac1Z\sum_jE_je^{-\beta E_j}`, goal: R`\frac{\partial^2\ln Z}{\partial\beta^2}=\langle E^2\rangle-\langle E\rangle^2`,
+    steps: [
+      { hint: R`Differentiate once more: product rule on $\frac1Z\cdot\sum$; use $\partial_\beta Z=-\sum E_je^{-\beta E_j}$.`, tex: R`\frac{\partial^2\ln Z}{\partial\beta^2}=\frac1Z\sum_jE_j^2e^{-\beta E_j}-\frac1{Z^2}\Big(\sum_jE_je^{-\beta E_j}\Big)^2` },
+      { hint: R`Recognize two averages.`, tex: R`=\langle E^2\rangle-\langle E\rangle^2=\langle\Delta E^2\rangle`, why: "ln Z generates cumulants, like ln Φ in § 7" }] },
+  { id: "r12.5", f: "12.5", kind: "recall", cue: R`Mean energy and energy variance as derivatives of $\ln Z$.` },
+  { id: "c12.5", f: "12.5", kind: "compute", q: R`Two-level system at $\varepsilon=kT$: energy variance in units of $\varepsilon^2$?`,
+    inputs: [{ label: R`$\langle\Delta E^2\rangle/\varepsilon^2$`, ans: 0.19661, unit: "" }],
+    sol: [{ tex: R`E\in\{0,\varepsilon\}\ \text{with}\ p_1=\tfrac1{e+1}:\quad\langle\Delta E^2\rangle=\varepsilon^2p_1(1-p_1)`, why: "a two-valued variable has Bernoulli variance" },
+          { tex: R`=0.269\cdot0.731\,\varepsilon^2=0.197\,\varepsilon^2` }] },
+  { id: "r12.6", f: "12.6", kind: "recall", cue: R`The $\lambda$-trick: the average of any quantity $A$ from the partition function.` },
+  { id: "e12.1", f: "12.1", kind: "explain", q: "Why is the partition function more than just a normalization constant?",
+    model: "Its logarithm generates the thermodynamics: −∂ ln Z/∂β is the mean energy, ∂² ln Z/∂β² the energy variance, and S and F follow from ln Z and its T-derivative. Adding λA to the energies gives any average ⟨A⟩ the same way. So ln Z plays the role of a cumulant generating function, like ln Φ for the characteristic function.",
+    checks: ["⟨E⟩ = −∂ ln Z/∂β", "variance = ∂² ln Z/∂β²", "S, F (F = −kTN ln Z) follow from Z", "λ-trick for any ⟨A⟩", "analogy: cumulant generating function / characteristic function"] },
+  { id: "k12", f: "12.4", kind: "chain", q: "On a blank sheet, rebuild the road from counting microstates to the free energy. One line per station, and name the trick on each arrow.",
+    chain: [["10.6", "count microstates"], ["10.7", "log + Stirling"], ["11.1", "Lagrange: N, U fixed"], ["11.2", "normalize with N"], ["11.7", "compare dS with thermodynamics"], ["12.2", "differentiate ln Z by β"], ["12.3", "insert α′ and β into ln W_max"], ["12.4", "F = U − TS"]] },
+  // ---------- 13
+  { id: "r13.1", f: "13.1", kind: "recall", cue: R`Boltzmann distribution and partition function for continuous states $q$.` },
+  { id: "c13.2", f: "13.2", kind: "compute", q: R`Nitrogen molecule ($m=4.65\cdot10^{-26}\ \mathrm{kg}$) at $300\ \mathrm K$: standard deviation of one velocity component $v_x$?`,
+    inputs: [{ label: R`$\sigma_{v_x}$`, ans: 298.45, unit: "m/s" }],
+    sol: [{ tex: R`P(v_x)\propto e^{-mv_x^2/2kT}\;\Rightarrow\;\sigma^2=\frac{kT}m`, why: "a Gaussian e^{−x²/2σ²}: read off σ²" },
+          { tex: R`\sigma=\sqrt{\frac{1.381\cdot10^{-23}\cdot300}{4.65\cdot10^{-26}}}\ \tfrac{\mathrm m}{\mathrm s}=298\ \tfrac{\mathrm m}{\mathrm s}` }] },
+  { id: "r13.3", f: "13.3", kind: "recall", cue: R`Probability of an energy level $E_j$ with degeneracy $g_j$.` },
+  { id: "r13.4", f: "13.4", kind: "recall", cue: R`Definition of the density of states $g(E)$.` },
+  { id: "d13.5", f: "13.5", kind: "derive", q: "Energy distribution of a one-dimensional ideal gas.",
+    start: R`E=\frac{mv^2}2\ \text{(1D)},\qquad P_\varepsilon(E)\propto g(E)\,e^{-E/kT}`, goal: R`P_\varepsilon(E)=\frac{e^{-E/kT}}{\sqrt{\pi kTE}}`,
+    steps: [
+      { hint: R`Which velocities have energy $\le E$? How long is that set?`, tex: R`B_E=\Big[-\sqrt{\tfrac{2E}m},+\sqrt{\tfrac{2E}m}\Big]\;\Rightarrow\;V(B_E)=2\sqrt{\frac{2E}m}` },
+      { hint: R`Differentiate by $E$.`, tex: R`g(E)=\frac{d}{dE}V(B_E)=\sqrt{\frac2{mE}}`, why: "the slide has an extra factor 2; it cancels in the next line" },
+      { hint: "Insert and normalize; constants drop out.", tex: R`P_\varepsilon(E)=\frac{E^{-1/2}e^{-E/kT}}{\int_0^\infty E'^{-1/2}e^{-E'/kT}dE'}` },
+      { hint: R`Substitute $E=kTx^2$ in the integral.`, tex: R`\int_0^\infty E^{-1/2}e^{-E/kT}dE=\sqrt{\pi kT}\;\Rightarrow\;P_\varepsilon(E)=\frac{e^{-E/kT}}{\sqrt{\pi kTE}}` }] },
+  { id: "r13.6", f: "13.6", kind: "recall", cue: R`Probability density of energies $P_\varepsilon(E)$ for a continuous spectrum.` },
+  { id: "d13.8", f: "13.8", kind: "derive", q: "In two dimensions the Arrhenius factor is exact. Show it.",
+    start: R`E=\frac m2\big(v_x^2+v_y^2\big)\ \text{(2D)},\qquad P(E\ge E_c)=\frac{\int_{E_c}^\infty g\,e^{-E/kT}dE}{\int_0^\infty g\,e^{-E/kT}dE}`, goal: R`P(E\ge E_c)=e^{-E_c/kT}`,
+    steps: [
+      { hint: R`$B_E$ is a disc in the $(v_x,v_y)$ plane. Its area?`, tex: R`V(B_E)=\pi v^2=\frac{2\pi E}m` },
+      { hint: "Differentiate.", tex: R`g(E)=\frac{2\pi}m=\text{const}` },
+      { hint: "The constant cancels. Do the two integrals.", tex: R`P(E\ge E_c)=\frac{\int_{E_c}^\infty e^{-E/kT}dE}{\int_0^\infty e^{-E/kT}dE}=e^{-E_c/kT}` },
+      { hint: R`Rate constant with $E_c=E_{\text{act}}$.`, tex: R`k=k_0\,e^{-E_{\text{act}}/kT}`, why: "in 1D and 3D a slowly varying prefactor appears; the exponential still dominates" }] },
+  { id: "c13.7", f: "13.7", kind: "compute", q: R`2D gas: what fraction of particles has energy above $E_c=2kT$?`,
+    inputs: [{ label: R`$P(E\ge 2kT)$`, ans: 0.13534, unit: "" }],
+    sol: [{ tex: R`g=\text{const in 2D}\;\Rightarrow\;P(E\ge E_c)=e^{-E_c/kT}`, why: "see the 2D Arrhenius derivation" }, { tex: R`e^{-2}=0.135` }] },
+  { id: "r13.8", f: "13.8", kind: "recall", cue: "The Arrhenius law for the rate constant." },
+  { id: "c13.8", f: "13.8", kind: "compute", q: R`A reaction with $E_{\text{act}}=50\ \mathrm{kJ/mol}$ is warmed from $300\ \mathrm K$ to $310\ \mathrm K$. By what factor does the rate grow? ($R=8.314\ \mathrm{J/(mol\,K)}$)`,
+    inputs: [{ label: R`$k(310)/k(300)$`, ans: 1.9091, unit: "" }],
+    sol: [{ tex: R`\frac{k(T_2)}{k(T_1)}=\exp\Big[\frac{E_{\text{act}}}R\Big(\frac1{T_1}-\frac1{T_2}\Big)\Big]`, why: "per mole: E/kT → E/RT; k₀ cancels" },
+          { tex: R`=\exp\Big[\frac{50000}{8.314}\cdot1.075\cdot10^{-4}\Big]=e^{0.647}=1.91`, why: "the rule of thumb: 10 K roughly doubles a rate" }] },
+  { id: "e13.6", f: "13.6", kind: "explain", q: "The Boltzmann factor falls with energy. Why is the most probable energy of a 3D gas particle still not zero?",
+    model: "The probability of an energy is the Boltzmann factor of one state times the number of states with that energy. In 3D the states with speed v lie on a sphere of area ∝ v², so g(E) ∝ √E grows with E. P_ε ∝ √E e^{−E/kT} starts at zero, rises, and peaks where 1/(2E) = 1/kT, at E = kT/2.",
+    checks: ["P_ε = g(E) × Boltzmann factor", "3D: shell area ∝ v² ⇒ g ∝ √E", "competition: g rises, e^{−E/kT} falls", "maximum at E = kT/2"] },
+  { id: "e13.0", f: "11.7", kind: "explain", q: "In the two-gases simulation (VL 6), the mean energies of the two particle types become equal but their mean speeds do not. Why?",
+    model: "In equilibrium both gases have the same temperature, and the Boltzmann distribution gives every particle the same mean kinetic energy, (3/2)kT in 3D, whatever its mass. Since E = mv²/2, the mean square speed ⟨v²⟩ = 3kT/m depends on the mass: the lighter particles are faster.",
+    checks: ["same T in equilibrium", "⟨E_kin⟩ = (3/2)kT independent of mass", "⟨v²⟩ = 3kT/m: lighter particles move faster"] },
+  { id: "k13", f: "13.8", kind: "chain", q: "On a blank sheet, rebuild the road from the Boltzmann distribution to the Arrhenius law, with the step on each arrow.",
+    chain: [["11.7", "start: discrete Boltzmann"], ["13.1", "sum over states → integral over q"], ["13.3", "group states by energy: degeneracy"], ["13.4", "continuum: g(E) = dV(B_E)/dE"], ["13.6", "weight × number of states, normalize"], ["13.7", "tail above a threshold"], ["13.8", "rate ∝ tail above E_act"]] },
+];
+
+/* ================= state ================= */
+const FM = Object.fromEntries(FORMULAS.map(f => [f.id, f]));
+const KEY = "werkbank-statphys-v1", INTERVAL = [0, 1, 2, 4, 8, 16];
+let ST = {}, sessionLen = 12, store = null, saving = Promise.resolve();
+try { ST = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; const L = parseInt(localStorage.getItem(KEY + "-len")); if (L) sessionLen = L; } catch (e) { ST = {}; }
+const pad = n => String(n).padStart(2, "0");
+const dstr = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const today = () => dstr(new Date());
+const addDays = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return dstr(d); };
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) {}
+  if (store) { const body = { progress: JSON.parse(JSON.stringify(ST)), saved: today() }; saving = saving.then(() => store.set(body)).catch(() => {}); }
+}
+
+/* ================= session ================= */
+let queue = [], pos = 0, results = [], single = false;
+function interleave(list) {
+  const out = [], rest = list.slice();
+  while (rest.length) {
+    const prev = out.length ? out[out.length - 1].kind : null;
+    let i = rest.findIndex(t => t.kind !== prev);
+    if (i < 0) i = 0;
+    out.push(rest.splice(i, 1)[0]);
+  }
+  return out;
+}
+function buildSession() {
+  const t = today();
+  const due = TASKS.filter(x => ST[x.id] && ST[x.id].due <= t).sort((a, b) => ST[a.id].box - ST[b.id].box);
+  const fresh = TASKS.filter(x => !ST[x.id]);
+  let q = due.slice(0, sessionLen);
+  for (const x of fresh) { if (q.length >= sessionLen) break; q.push(x); }
+  const hw = q.filter(x => x.st && !ST[x.id]);
+  queue = hw.concat(interleave(q.filter(x => !hw.includes(x)))); pos = 0; results = []; single = false;
+}
+function startStation(n) { queue = TASKS.filter(t => (t.st || (FM[t.f] && FM[t.f].s)) === n); pos = 0; results = []; single = false; location.hash = "sitzung"; route(); render(); }
+function startSingle(id) { queue = [TASKS.find(t => t.id === id)]; pos = 0; results = []; single = true; location.hash = "sitzung"; route(); render(); }
+
+/* ================= rendering helpers ================= */
+const sheet = document.getElementById("sheet");
+const kindName = { recall: "Recall", derive: "Derive", compute: "Compute", explain: "Explain", chain: "Chain" };
+const anchorOf = id => "formelbaum.html#f" + id.replace(".", "-");
+const shortOf = f => (f.short || f.tex);
+function tex(el, t, display = true) { if (window.katex) katex.render(t, el, { displayMode: display, throwOnError: false }); else el.textContent = t; }
+function mathIn(el) { if (window.renderMathInElement) renderMathInElement(el, { delimiters: [{ left: "$", right: "$", display: false }], throwOnError: false }); }
+const PEN = `<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.2-4.6L15.8 4.8a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.6 18.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M13.8 6.8l3.4 3.4M4 20h7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+function lineEl(no, t, why, cls = "") {
+  const d = document.createElement("div"); d.className = "line " + cls;
+  d.innerHTML = `<span class="no">${no}</span><div class="m"></div>${why ? `<div class="why"></div>` : ""}`;
+  tex(d.querySelector(".m"), t); if (why) d.querySelector(".why").textContent = why;
+  return d;
+}
+function toolsHTML(t) {
+  const f = FM[t.f]; if (!f || t.kind === "chain") return "";
+  const ups = (f.deps || []).map(d => d.replace("~", "")).filter(d => FM[d]);
+  if (!ups.length) return "";
+  return `<details class="tools"><summary>Stuck? The formulas this builds on (${ups.length})</summary>${ups.map(d => `<div class="tool"><a href="${anchorOf(d)}">${d}</a><span class="tt" data-t="${encodeURIComponent(FM[d].tex)}"></span></div>`).join("")}</details>`;
+}
+function head(t) {
+  const f = FM[t.f];
+  return `<div class="meta"><span class="kind k-${t.kind}">${kindName[t.kind]}</span><span class="fno">${t.f}</span><span>${t.ex ? "Homework 2 · " + t.ex + " · uses " + (f ? f.title : "") : f ? f.title + " · " + f.src : ""}</span><a href="${anchorOf(t.f)}">in the Formelbaum ↗</a></div>`;
+}
+
+/* ================= one task ================= */
+let T = null, k = 0, hintShown = false, done = false, suggest = null;
+function render() {
+  updateRail();
+  if (pos >= queue.length) return renderEnd();
+  T = queue[pos]; k = 0; hintShown = false; done = false; suggest = null;
+  const t = T;
+  let body = head(t);
+  if (t.kind === "recall") body += `<p class="q">${t.cue}</p><div class="paper">${PEN}<div><b>On your sheet:</b> write the formula from memory, with what each symbol means. Then reveal.</div></div><div class="lines" id="lines"></div>`;
+  if (t.kind === "derive") body += `<p class="q">${t.q}</p><div class="lines" id="lines"></div><div class="paper" id="pp">${PEN}<div id="ppt"></div></div>`;
+  if (t.kind === "compute") body += `<p class="q">${t.q}</p><div class="paper">${PEN}<div><b>On your sheet:</b> write the formula you need, insert the numbers, then type the results.</div></div><form class="inputs" id="inp" autocomplete="off">${t.inputs.map((x, i) => `<div class="field"><label for="in-${t.id}-${i}">${x.label}</label><input id="in-${t.id}-${i}" inputmode="decimal" placeholder="your result"><span class="unit">${x.unit}</span><span class="mark" id="mk-${i}"></span></div>`).join("")}</form><div class="lines" id="lines"></div>`;
+  if (t.kind === "explain") body += `<p class="q">${t.q}</p><div class="paper">${PEN}<div><b>On your sheet:</b> answer in two or three sentences, as if explaining it to a classmate. Then compare.</div></div><div id="lines"></div>`;
+  if (t.kind === "chain") body += `<p class="q">${t.q}</p><div class="paper">${PEN}<div><b>Blank sheet, no peeking:</b> ${t.chain.length} stations. Formulas first, arrows and tricks second. Then reveal and mark what was missing.</div></div><div class="lines" id="lines"></div>`;
+  body += toolsHTML(t) + `<div class="spacer"></div><div class="bar" id="bar"></div>`;
+  sheet.innerHTML = body;
+  mathIn(sheet);
+  sheet.querySelectorAll(".tt[data-t]").forEach(el => tex(el, decodeURIComponent(el.dataset.t), false));
+  const L = document.getElementById("lines");
+  if (t.kind === "derive") { L.appendChild(lineEl("given", t.start, "", "start")); L.appendChild(lineEl("goal", t.goal, "", "start goal")); }
+  if (t.kind === "compute") document.getElementById("inp").addEventListener("submit", e => { e.preventDefault(); check(); });
+  annotateAll();
+  bar();
+  window.scrollTo({ top: Math.min(window.scrollY, sheet.getBoundingClientRect().top + window.scrollY - 12) });
+}
+function bar() {
+  const b = document.getElementById("bar"), t = T;
+  const gradeBtns = `<span class="lbl">How did it go?</span><button class="btn g0${suggest === 0 ? " sugg" : ""}" data-g="0"><kbd>1</kbd> Again</button><button class="btn g1${suggest === 1 ? " sugg" : ""}" data-g="1"><kbd>2</kbd> Shaky</button><button class="btn g2${suggest === 2 ? " sugg" : ""}" data-g="2"><kbd>3</kbd> Solid</button>`;
+  let h = "";
+  if (t.kind === "derive" && !done) {
+    const s = t.steps[k];
+    document.getElementById("ppt").innerHTML = `<b>Line ${k + 1} of ${t.steps.length}:</b> write the next line on your sheet, then reveal it.`;
+    h = `<button class="btn primary" data-a="next"><kbd>Space</kbd> Reveal line ${k + 1}</button>` + (s.hint && !hintShown ? `<button class="btn quiet" data-a="hint"><kbd>H</kbd> Hint</button>` : "") + `<button class="btn quiet" data-a="all">Show the rest</button>`;
+  } else if (t.kind === "compute" && !done) {
+    h = `<button class="btn primary" data-a="check"><kbd>Enter</kbd> Check</button><button class="btn quiet" data-a="reveal">Show the solution</button>`;
+  } else if (!done) {
+    h = `<button class="btn primary" data-a="reveal"><kbd>Space</kbd> Reveal</button>`;
+  } else h = gradeBtns;
+  b.innerHTML = h;
+  if (t.kind === "derive" && done) { const pp = document.getElementById("pp"); if (pp) pp.remove(); }
+}
+function reveal() {
+  const t = T, L = document.getElementById("lines");
+  if (t.kind === "recall") {
+    const f = FM[t.f];
+    L.appendChild(lineEl(t.f, f.tex, "Compare symbol by symbol. Every sub- and superscript counts."));
+    const r = document.createElement("div"); r.className = "reveal"; r.innerHTML = `<h3>What it says</h3><div></div>`;
+    r.lastChild.innerHTML = f.note; mathIn(r); L.appendChild(r);
+  }
+  if (t.kind === "compute") showSolution();
+  if (t.kind === "explain") {
+    const r = document.createElement("div"); r.className = "reveal";
+    r.innerHTML = `<h3>Model answer</h3><p style="margin:0 0 8px"></p><h3>Did your answer contain…</h3><ul class="checks">${t.checks.map((c, i) => `<li><label><input type="checkbox" id="ck-${t.id}-${i}"><span></span></label></li>`).join("")}</ul>`;
+    r.querySelector("p").textContent = t.model;
+    r.querySelectorAll(".checks span").forEach((s, i) => s.textContent = t.checks[i]);
+    r.addEventListener("change", () => { const n = r.querySelectorAll("input:checked").length, m = t.checks.length; suggest = n === m ? 2 : n >= m / 2 ? 1 : 0; bar(); });
+    L.appendChild(r); suggest = 0;
+  }
+  if (t.kind === "chain") {
+    t.chain.forEach(([id, how], i) => { const f = FM[id]; L.appendChild(lineEl(id, shortOf(f), (i ? "↓ " : "") + how)); });
+    const r = document.createElement("div"); r.className = "reveal";
+    r.innerHTML = `<h3>Mark on your sheet</h3><p style="margin:0">Circle every station you missed or got wrong, then open it in the Formelbaum. Solid means: all stations and all arrows.</p>`;
+    L.appendChild(r);
+  }
+  done = true; annotateAll(); bar();
+}
+function nextLine(all) {
+  const t = T, L = document.getElementById("lines"), goal = L.querySelector(".goal");
+  do {
+    const s = t.steps[k];
+    L.insertBefore(lineEl(String(k + 1), s.tex, s.why || ""), goal);
+    k++; hintShown = false;
+    const h = L.querySelector(".hintline"); if (h) h.remove();
+  } while (all && k < t.steps.length);
+  if (all && suggest === null) suggest = 0;
+  if (k >= t.steps.length) { done = true; if (goal) goal.querySelector(".no").textContent = "✓"; if (suggest === null) suggest = 2; }
+  annotateAll(); bar();
+}
+function hint() {
+  const t = T; if (t.kind !== "derive" || done) return;
+  const s = t.steps[k]; if (!s.hint || hintShown) return;
+  const L = document.getElementById("lines"), d = document.createElement("div");
+  d.className = "line hintline"; d.innerHTML = `<span class="no">hint</span><div></div>`;
+  d.lastChild.innerHTML = s.hint; mathIn(d);
+  L.insertBefore(d, L.querySelector(".goal"));
+  hintShown = true; if (suggest === null || suggest === 2) suggest = 1; bar();
+}
+const parseNum = s => { s = String(s).trim().replace(/\s/g, "").replace(",", ".").replace(/[×x·]10\^?/i, "e"); return s === "" ? NaN : Number(s); };
+function check() {
+  const t = T; let good = 0;
+  t.inputs.forEach((x, i) => {
+    const v = parseNum(document.getElementById(`in-${t.id}-${i}`).value), mk = document.getElementById("mk-" + i);
+    const ok = isFinite(v) && Math.abs(v - x.ans) <= Math.max(0.02 * Math.abs(x.ans), 1e-3);
+    if (ok) good++;
+    mk.className = "mark " + (ok ? "ok" : "no");
+    mk.textContent = !isFinite(v) ? "enter a number" : ok ? "✓ right" : "✗ not yet";
+  });
+  if (good === t.inputs.length) { suggest = 2; showSolution(); }
+  else { suggest = 0; bar(); }
+}
+function showSolution() {
+  const t = T, L = document.getElementById("lines");
+  if (L.childElementCount) { done = true; bar(); return; }
+  t.sol.forEach((s, i) => L.appendChild(lineEl(String(i + 1), s.tex, s.why || "")));
+  const r = document.createElement("div"); r.className = "reveal";
+  r.innerHTML = `<h3>Answer</h3><p style="margin:0">${t.inputs.map(x => `${x.label} = <b>${fmt(x.ans)}</b> ${x.unit}`).join("<br>")}</p>`;
+  mathIn(r); L.appendChild(r);
+  if (suggest === null) suggest = 0;
+  done = true; annotateAll(); bar();
+}
+const fmt = v => Math.abs(v) >= 100 ? v.toFixed(1) : Math.abs(v) >= 1 ? String(+v.toFixed(3)) : String(+v.toPrecision(3));
+function grade(g) {
+  const t = T, s = ST[t.id] || { box: 0, n: 0 };
+  if (g === 0) { s.box = 0; s.due = today(); if (!single) queue.splice(Math.min(pos + 4, queue.length), 0, t); }
+  else if (g === 1) { s.box = Math.max(1, s.box); s.due = addDays(INTERVAL[1]); }
+  else { s.box = Math.min(5, s.box + 1); s.due = addDays(INTERVAL[s.box]); }
+  s.n = (s.n || 0) + 1; s.last = today(); ST[t.id] = s;
+  results[pos] = g; save(); pos++; render();
+}
+function renderEnd() {
+  const n = [0, 1, 2].map(g => results.filter(r => r === g).length);
+  const tomorrow = TASKS.filter(x => ST[x.id] && ST[x.id].due <= addDays(1)).length;
+  const fresh = TASKS.filter(x => !ST[x.id]).length;
+  sheet.innerHTML = `<div class="end"><h2>${single ? "Done." : "Session done."}</h2>
+    <div class="tally"><div><b>${n[2]}</b>solid</div><div><b>${n[1]}</b>shaky</div><div><b>${n[0]}</b>again</div></div>
+    <p>${fresh ? `${fresh} tasks you haven't seen yet.` : "You have seen every task."} ${tomorrow} due by tomorrow. Spacing works best if you stop here and come back tomorrow.</p>
+    <p class="given">Before you close: look over today's sheet and circle the one line you would most likely get wrong again.</p></div>
+    <div class="spacer"></div><div class="bar"><button class="btn primary" data-a="more">One more round</button><a class="btn quiet" href="#pfad" style="text-decoration:none">All tasks</a></div>`;
+  updateRail();
+}
+
+/* ================= rail, path ================= */
+function updateRail() {
+  const dots = document.getElementById("dots");
+  dots.innerHTML = queue.map((t, i) => `<span class="dot${i === pos ? " cur" : ""}${results[i] !== undefined ? " r" + results[i] : ""}" title="${kindName[t.kind]} ${t.f}"></span>`).join("");
+  document.getElementById("count").textContent = pos < queue.length ? `Task ${pos + 1} of ${queue.length}${single ? " (single task)" : ""}` : `${queue.length} done`;
+  document.querySelectorAll(".pill").forEach(p => p.setAttribute("aria-pressed", String(+p.dataset.len === sessionLen)));
+  document.getElementById("alln").textContent = `All ${TASKS.length} tasks`;
+  const b = [0, 0, 0, 0];
+  TASKS.forEach(t => { const s = ST[t.id]; b[!s ? 0 : s.box <= 1 ? 1 : s.box <= 3 ? 2 : 3]++; });
+  const cols = ["var(--vio-bg)", "var(--car)", "var(--warn)", "var(--ok)"], names = ["not seen", "learning (box 0–1)", "getting there (2–3)", "solid (4–5)"];
+  document.getElementById("stack").innerHTML = b.map((v, i) => `<span style="width:${100 * v / TASKS.length}%;background:${cols[i]}"></span>`).join("");
+  document.getElementById("legend").innerHTML = b.map((v, i) => `<i style="background:${cols[i]}"></i><span>${names[i]}</span><b>${v}</b>`).join("");
+}
+function renderPath() {
+  document.getElementById("path").innerHTML = STATIONS.map(st => `<div class="station"><h2>${typeof st.n === "number" ? st.n + " · " : ""}${st.title}</h2><p class="lead">${st.lead}</p><button class="btn quiet" data-st="${st.n}" style="margin:0 0 10px">Work through this block</button>${TASKS.filter(t => (t.st || (FM[t.f] && FM[t.f].s)) === st.n).map(t => {
+    const s = ST[t.id], box = s ? s.box : -1, txt = t.cue || t.q;
+    return `<button class="trow" data-id="${t.id}"><span class="kind k-${t.kind}">${kindName[t.kind]}</span><span class="tx"><small>${t.f}</small>${txt}</span><span class="pips" title="${s ? "box " + box + ", due " + s.due : "not seen"}">${[1, 2, 3, 4, 5].map(i => `<i class="${box >= i ? "f" : ""}"></i>`).join("")}</span></button>`;
+  }).join("")}</div>`).join("");
+  mathIn(document.getElementById("path"));
+}
+
+/* ================= symbol tooltips (from the Formelbaum glossary) ================= */
+const tipEl = document.getElementById("symtip");
+const clean = s => (s || "").replace(/[​\s]/g, "");
+function look(key, sec) { for (const sc of ["f:" + T.f, String(sec), "*"]) { const g = GLOSS[sc]; if (g && g[key]) return g[key]; } return null; }
+function annotateAll() {
+  if (!window.GLOSS || !T) return;
+  const sec = FM[T.f] ? FM[T.f].s : 0;
+  sheet.querySelectorAll(".katex-html span").forEach(el => {
+    if (el.children.length || el.closest(".text") || el.dataset.tip !== undefined) return;
+    const ch = clean(el.textContent); if (!/^(\p{L}|[∂ℏ⟨⟩∑∫])$/u.test(ch)) return;
+    let key = ch, nx = el.nextElementSibling || (el.parentElement && el.parentElement.lastElementChild === el ? el.parentElement.nextElementSibling : null);
+    if (nx && nx.classList.contains("msupsub")) { const sub = [...(nx.querySelector(".vlist") || nx).children].find(c => /top:\s*-2\.[0-6]/.test(c.getAttribute("style") || "")); if (sub && look(ch + "_" + clean(sub.textContent), sec)) key = ch + "_" + clean(sub.textContent); }
+    const ms = el.closest(".msupsub"); if (ms && ms.previousElementSibling) { const base = clean(ms.previousElementSibling.textContent).slice(-1), sub = clean(ms.textContent); if (look(base + "_" + sub, sec)) key = base + "_" + sub; }
+    const txt = look(key, sec); if (!txt) { el.dataset.tip = ""; return; }
+    el.dataset.tip = txt; el.dataset.lab = key; el.style.cursor = "help";
+  });
+}
+document.addEventListener("mouseover", e => {
+  const el = e.target.closest && e.target.closest("[data-lab]");
+  if (!el) { tipEl.style.opacity = 0; return; }
+  const [b, s] = el.dataset.lab.split("_");
+  tipEl.innerHTML = `<b style="font-style:italic">${b}${s ? `<sub>${s}</sub>` : ""}</b> — `; tipEl.append(el.dataset.tip);
+  const r = el.getBoundingClientRect(); tipEl.style.opacity = 1;
+  tipEl.style.left = Math.max(8, Math.min(r.left, innerWidth - tipEl.offsetWidth - 8)) + "px";
+  tipEl.style.top = (r.top > 60 ? r.top - tipEl.offsetHeight - 6 : r.bottom + 6) + "px";
+});
+
+/* ================= events, routing ================= */
+document.addEventListener("click", e => {
+  const a = e.target.closest("[data-a]"), g = e.target.closest("[data-g]"), row = e.target.closest(".trow"), pill = e.target.closest(".pill");
+  if (g) return grade(+g.dataset.g);
+  if (row) return startSingle(row.dataset.id);
+  const stb = e.target.closest("[data-st]"); if (stb) return startStation(isNaN(+stb.dataset.st) ? stb.dataset.st : +stb.dataset.st);
+  if (pill) { sessionLen = +pill.dataset.len; try { localStorage.setItem(KEY + "-len", sessionLen); } catch (er) {} if (!results.length) { buildSession(); render(); } else updateRail(); return; }
+  if (!a) return;
+  const act = a.dataset.a;
+  if (act === "next") nextLine(false);
+  if (act === "all") nextLine(true);
+  if (act === "hint") hint();
+  if (act === "reveal") reveal();
+  if (act === "check") check();
+  if (act === "more") { buildSession(); if (!queue.length) { queue = interleave(TASKS.slice().sort(() => Math.random() - .5).slice(0, sessionLen)); } render(); }
+});
+document.addEventListener("keydown", e => {
+  if (!document.getElementById("v-sitzung").classList.contains("on") || !T || e.metaKey || e.ctrlKey || e.altKey) return;
+  const inInput = /INPUT|TEXTAREA/.test(document.activeElement.tagName);
+  if (inInput) return;
+  if (e.key === " " || e.key === "Enter") {
+    if (e.target.closest && e.target.closest("button,a,summary")) return;
+    e.preventDefault();
+    if (pos >= queue.length) return;
+    if (done) return;
+    if (T.kind === "derive") nextLine(false); else if (T.kind === "compute") check(); else reveal();
+  }
+  if (e.key === "h" || e.key === "H") hint();
+  if (done && ["1", "2", "3"].includes(e.key)) grade(+e.key - 1);
+});
+function route() {
+  const v = (location.hash || "#sitzung").slice(1);
+  const name = ["sitzung", "pfad", "methode"].includes(v) ? v : "sitzung";
+  ["sitzung", "pfad", "methode"].forEach(n => { document.getElementById("v-" + n).classList.toggle("on", n === name); const tb = document.getElementById("tab-" + n); if (n === name) tb.setAttribute("aria-current", "page"); else tb.removeAttribute("aria-current"); });
+  if (name === "pfad") renderPath();
+  if (name === "sitzung" && !queue.length) { buildSession(); render(); }
+}
+window.addEventListener("hashchange", route);
+
+/* ================= start ================= */
+buildSession(); route(); if (location.hash === "#sitzung" || !location.hash) render();
+(async () => {
+  try {
+    if (!window.claude || !window.claude.use) return;
+    const db = await window.claude.use("db"), user = await window.claude.use("user");
+    if (!db || !user) return;
+    const uid = await user.id(); if (!uid) return;
+    const ref = db.doc("data/users/" + uid + "/werkbank");
+    const snap = await ref.get();
+    store = ref;
+    if (snap.exists && snap.data().progress) {
+      const remote = snap.data().progress;
+      for (const id in remote) if (!ST[id] || (remote[id].n || 0) > (ST[id].n || 0)) ST[id] = remote[id];
+      try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) {}
+      if (!results.length && pos === 0) { buildSession(); render(); } else updateRail();
+    }
+    document.getElementById("sync").textContent = "Progress is saved to your Claude account, so it follows you across devices.";
+  } catch (e) { store = null; }
+})();
+}
+</script>
+</body>
+</html>
