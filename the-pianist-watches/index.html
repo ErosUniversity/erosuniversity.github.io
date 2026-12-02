@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Pianist Watches · Eros University</title>
+<meta name="description" content="A piano plays. The pianist sits in front of it with his hands in his lap, watching. On OVERWERK's State and what is left for us.">
+<meta name="theme-color" content="#0c0a0b">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://erosuniversity.eu/the-pianist-watches/">
+<meta property="og:site_name" content="Eros University">
+<meta property="og:title" content="The Pianist Watches">
+<meta property="og:description" content="We used to play the instrument. Now we watch it play.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Cinzel:wght@500;600&display=swap">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+<style>
+  :root {
+    --night: #0c0a0b; --paper: #efe5d0; --paper-d: #e3d6b9; --ink: #1d191a; --soft: #6b6157; --bone: #E8E0D0; --ash: #9A9185; --gold: #C9B47E;
+    --display: "Cormorant Garamond", Garamond, Georgia, serif; --body: "EB Garamond", Garamond, Georgia, serif; --caps: "Cinzel", Georgia, serif;
+    --roll: min(760px, 100vw); --band: clamp(26px, 9vw, 92px); --keys: 92px;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--night); }
+  body { margin: 0; color: var(--ink); font: 400 21px/1.62 var(--body); -webkit-font-smoothing: antialiased;
+    background: radial-gradient(ellipse 70% 60% at 50% 30%, #1d1714, var(--night) 70%) fixed var(--night); }
+
+  /* the hero: the film, behind one click */
+  .hero { min-height: 100vh; display: grid; place-items: center; padding: 80px 18px 40px; text-align: center; color: var(--bone); }
+  .hero .kicker { font: 500 12px/1 var(--caps); letter-spacing: .34em; text-transform: uppercase; color: var(--ash); margin: 0 0 22px; }
+  .hero h1 { margin: 0 0 30px; font: italic 500 clamp(44px, 8vw, 96px)/.98 var(--display); letter-spacing: -.01em; }
+  .film { position: relative; width: min(860px, 92vw); aspect-ratio: 16 / 9; margin: 0 auto; background: #050405; border: 1px solid #2a2420; box-shadow: 0 30px 60px rgba(0,0,0,.6); overflow: hidden; }
+  .film button { all: unset; cursor: pointer; position: absolute; inset: 0; display: grid; place-items: center; }
+  .film canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .film .play { position: relative; width: 84px; height: 84px; border-radius: 50%; border: 1px solid var(--gold); display: grid; place-items: center; background: rgba(12,10,11,.55); transition: transform .3s, background .3s; }
+  .film button:hover .play, .film button:focus-visible .play { transform: scale(1.06); background: rgba(201,180,126,.15); }
+  .film .play::before { content: ""; margin-left: 6px; border-left: 22px solid var(--gold); border-top: 14px solid transparent; border-bottom: 14px solid transparent; }
+  .film .note { position: absolute; left: 0; right: 0; bottom: 14px; font: italic 400 14px var(--display); color: var(--ash); }
+  .film iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .hero .credit { margin: 14px 0 0; font: italic 400 16px var(--display); color: var(--ash); }
+  .hero .down { margin-top: 30px; font: italic 400 16px var(--display); color: var(--ash); }
+
+  /* the roll: paper running up past the tracker bar; holes in two bands, the essay between them */
+  .roll { position: relative; width: var(--roll); margin: 0 auto; background:
+      repeating-linear-gradient(0deg, rgba(0,0,0,.018) 0 2px, transparent 2px 7px), linear-gradient(90deg, var(--paper-d), var(--paper) 6%, var(--paper) 94%, var(--paper-d));
+    padding: 12vh calc(var(--band) + 26px) calc(40vh + var(--keys)); box-shadow: 0 0 60px rgba(0,0,0,.5); }
+  .roll::before, .roll::after { content: ""; position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(60,40,20,.15); }
+  .roll::before { left: var(--band); } .roll::after { right: var(--band); }
+  h2 { margin: 2.2em 0 .7em; font: italic 500 clamp(30px, 4.2vw, 42px)/1.08 var(--display); }
+  h2:first-child { margin-top: 0; }
+  p { margin: 0 0 1.05em; }
+  .lede { font: italic 500 clamp(24px, 3vw, 29px)/1.4 var(--display); }
+  .pull { margin: 1.3em 0; font: italic 500 clamp(26px, 3.4vw, 34px)/1.25 var(--display); }
+  .sources { margin-top: 3em; font-size: 16px; color: var(--soft); }
+  .sources h3 { font: 500 11px/1 var(--caps); letter-spacing: .3em; text-transform: uppercase; margin: 0 0 1em; }
+  .sources li { margin: 0 0 .6em; }
+  .sign { margin-top: 2em; font: 600 13px/1 var(--caps); letter-spacing: .35em; text-transform: uppercase; }
+
+  /* "everything you thought was yours": the words are keys, pressed down one by one */
+  .taken { position: relative; height: 230vh; margin: 2em 0; }
+  .taken .pin { position: sticky; top: 22vh; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .taken .k { width: min(380px, 100%); padding: 12px 18px; text-align: center; background: #fbf6ea; border: 1px solid #2b2523; border-radius: 0 0 6px 6px;
+    box-shadow: 0 6px 0 #2b2523, 0 8px 14px rgba(0,0,0,.25); font: italic 500 26px/1.1 var(--display); transition: transform .35s cubic-bezier(.3,1.5,.5,1), box-shadow .35s, opacity .6s, color .6s; }
+  .taken .k.down { transform: translateY(6px); box-shadow: 0 0 0 #2b2523, 0 2px 4px rgba(0,0,0,.2); color: #b7ab98; text-decoration: line-through; text-decoration-thickness: 1px; }
+  .taken .k.last { background: var(--ink); color: var(--gold); border-color: var(--ink); box-shadow: 0 6px 0 #000, 0 8px 14px rgba(0,0,0,.35); opacity: 0; }
+  .taken .k.last.on { opacity: 1; }
+
+  /* the ending: wanting, not playing */
+  .want { margin: 2.4em 0 1em; text-align: center; }
+  .want .q { font: italic 500 clamp(28px, 4vw, 38px)/1.2 var(--display); margin: 0 0 22px; }
+  .want .btns { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  .want button { all: unset; cursor: pointer; padding: 11px 18px; border: 1px solid var(--ink); font: italic 500 19px var(--display); background: rgba(255,255,255,.35); }
+  .want button:hover, .want button:focus-visible, .want button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+  .want .after { min-height: 3.2em; margin: 22px 0 0; font: italic 500 clamp(24px, 3.2vw, 30px)/1.3 var(--display); opacity: 0; transition: opacity 1.4s; }
+  .want .after.on { opacity: 1; }
+
+  /* the tracker bar and the keys, always at the bottom of the screen */
+  .holes { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
+  .bar { position: fixed; left: 50%; transform: translateX(-50%); bottom: var(--keys); width: var(--roll); height: 10px; z-index: 3; pointer-events: none;
+    background: linear-gradient(#a88d52, #6e5427); box-shadow: 0 -2px 8px rgba(0,0,0,.35); opacity: 0; transition: opacity .8s; }
+  .kb { position: fixed; left: 50%; transform: translateX(-50%); bottom: 0; width: var(--roll); height: var(--keys); z-index: 3; background: #120f0e; opacity: 0; transition: opacity .8s; }
+  body.rolling .bar, body.rolling .kb { opacity: 1; }
+  .kb canvas { width: 100%; height: 100%; display: block; cursor: pointer; touch-action: none; }
+  .kb .tip { position: absolute; left: 0; right: 0; top: -30px; text-align: center; font: italic 400 14px var(--display); color: var(--soft); pointer-events: none; transition: opacity .8s; }
+  .kb .tip.gone { opacity: 0; }
+  .sound { all: unset; cursor: pointer; position: fixed; right: max(14px, env(safe-area-inset-right)); bottom: calc(var(--keys) + 22px); z-index: 4; padding: 7px 10px; background: rgba(12,10,11,.6);
+    font: 500 10px/1 var(--caps); letter-spacing: .26em; text-transform: uppercase; color: var(--bone); opacity: 0; transition: opacity .8s; }
+  body.rolling .sound { opacity: 1; }
+  .unc { bottom: calc(var(--keys) + 14px) !important; }
+  footer { padding: 40px 18px 120px; text-align: center; font: italic 400 16px var(--display); color: var(--ash); }
+  footer a { color: var(--ash); }
+  @media (max-width: 640px) { body { font-size: 19px; } :root { --keys: 70px; } }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div>
+    <p class="kicker">An Eros University essay</p>
+    <h1>The Pianist Watches</h1>
+    <div class="film" id="film">
+      <canvas id="filmArt" aria-hidden="true"></canvas>
+      <button type="button" id="filmPlay" aria-label="Play OVERWERK, State [Piano], on YouTube">
+        <span class="play"></span>
+        <span class="note">Plays on YouTube. Clicking loads it from Google.</span>
+      </button>
+    </div>
+    <p class="credit">OVERWERK, State [Piano], INDEX 08/14</p>
+    <p class="down">↓</p>
+  </div>
+</header>
+
+<main class="roll" id="roll">
+  <p class="lede">A piano plays. The keys go down, the hammers strike, every note sits where it belongs. And the pianist sits in front of it with his hands in his lap, watching what will happen.</p>
+  <p>OVERWERK's State, a piano retrospective of his entire discography, hits a mark. Not only because it shows what new music can do, but because it shows what it feels like to be human right now.</p>
+
+  <h2>Everything you thought was yours</h2>
+  <p>For a long time we had a quiet deal with machines. They take the heavy, the boring, the repetitive. We keep the rest: the judgment, the taste, the touch.</p>
+  <p>That deal is over.</p>
+  <div class="taken" id="taken">
+    <div class="pin">
+      <div class="k">Writing</div><div class="k">Drawing</div><div class="k">Driving</div><div class="k">Coding</div><div class="k">Diagnosing</div><div class="k">Playing piano</div>
+      <div class="k last">Watching</div>
+    </div>
+  </div>
+  <p>One by one, the things we thought were our responsibility turn out to be just as doable by a machine, if not better.</p>
+  <p>Even the subtle art of playing piano. The pressure of a finger, the half-second of hesitation before a chord, the thing teachers call "feel". It can be recorded, stored and played back without a human in the room.</p>
+  <p class="pull">So the pianist sits there. Not playing. Watching.</p>
+  <p>That's the picture of our time. Not a robot taking your job, but you sitting in front of the machine that does your job, wondering what you're for.</p>
+
+  <h2>We've been here before</h2>
+  <p>This isn't the first time a piano played itself. In the early 1900s, player pianos were everywhere. At their peak in the 1920s, America built more of them than ordinary pianos. People feared nobody would bother learning the instrument anymore.</p>
+  <p>Then something strange happened. A composer named Conlon Nancarrow started writing for the player piano music no human hands could ever play: impossible speeds, a dozen tempos at once. The machine didn't replace the pianist. It opened a room the pianist could never enter.</p>
+  <p>And the player piano itself didn't die because of the pianists. It died because of the gramophone and the radio, the next machines.</p>
+
+  <h2>What's left</h2>
+  <p>So what's left for the person in front of the machine?</p>
+  <p>Not execution. That's gone, or going.</p>
+  <p>What's left is everything before and after the note. Choosing what gets played. Deciding it's worth playing at all. Hearing it and being moved. A machine can press every key perfectly. It can't want to. It doesn't sit in the dark after the last chord and feel something open in its chest.</p>
+  <p>The pianist watching isn't useless. He's doing the one thing the machine can't: he's the audience. He's amazed.</p>
+  <p>Maybe that's the new job. Not to do, but to want. Not to play, but to stand in wonder at what gets played, and to decide what's worth wondering at.</p>
+
+  <div class="want" id="want">
+    <p class="q">What do you want to hear?</p>
+    <div class="btns">
+      <button type="button" data-p="slow">Something slow</button>
+      <button type="button" data-p="old">Something you remember</button>
+      <button type="button" data-p="new">Something no hand could play</button>
+    </div>
+    <p class="after" id="after">You didn't play a note. You chose one.</p>
+  </div>
+
+  <h2>The point</h2>
+  <p>We used to play the instrument. Now we watch it play.</p>
+  <p>That feels like a loss. It's also an invitation. When the machine takes the responsibility, what stays with you is the desire. And desire was never executable.</p>
+  <p class="sign">Eros University</p>
+
+  <div class="sources">
+    <h3>Sources</h3>
+    <ul>
+      <li>Conlon Nancarrow, Studies for Player Piano (from 1948 on). Kyle Gann, The Music of Conlon Nancarrow (Cambridge University Press, 1995).</li>
+      <li>Arthur W. J. G. Ord-Hume, Pianola: The History of the Self-Playing Piano (1984).</li>
+    </ul>
+  </div>
+</main>
+<footer><a href="/">Eros University</a></footer>
+
+<canvas class="holes" id="holes" aria-hidden="true"></canvas>
+<div class="bar" aria-hidden="true"></div>
+<div class="kb"><canvas id="keys" role="img" aria-label="A piano keyboard you can play. Keys A to K on your keyboard play it too."></canvas><p class="tip" id="tip">The piano plays itself. You can play it too.</p></div>
+<button class="sound" id="sound" type="button" aria-pressed="false">Sound on</button>
+
+<script type="module" src="roll.js"></script>
+</body>
+</html>

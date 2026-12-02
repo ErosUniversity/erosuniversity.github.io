@@ -61,6 +61,12 @@
     font: 500 15px/1 var(--caps); letter-spacing: .5em; text-transform: uppercase; color: var(--gold);
     padding-left: .5em; /* optically recentre the tracking */
   }
+  .open-lecture { position: fixed; top: max(22px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 6; text-align: center; text-decoration: none;
+    font: 500 10px/1 var(--caps); letter-spacing: .32em; text-transform: uppercase; color: var(--ash); transition: opacity 1.2s ease, color .3s; }
+  .open-lecture b { display: block; margin-top: 7px; font: italic 500 18px/1 var(--display); letter-spacing: .02em; text-transform: none; color: var(--gold); }
+  .open-lecture:hover b, .open-lecture:focus-visible b { color: var(--bone); }
+  body.entered .open-lecture { opacity: 0; pointer-events: none; }
+  @media (max-width: 640px) { .open-lecture { top: 64px; } }
   .caption span { display: block; margin-top: 10px; font: italic 400 14px var(--display); letter-spacing: .04em; text-transform: none; color: var(--ash); }
 
   /* texts revealed behind each part */
@@ -190,6 +196,7 @@
   </section>
   <div class="veil" id="veil"></div>
 
+  <a class="open-lecture" href="/the-pianist-watches/"><span data-l="en">Open lecture</span><span data-l="de" hidden>Offene Vorlesung</span><b>The Pianist Watches</b></a>
   <p class="caption">Portae clausae sunt<span>Immatriculatio nonnisi per invitationem</span></p>
 
   <div class="loading caps">Eros University</div>
