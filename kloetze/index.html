@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Zwischen den Klötzen</title>
+<meta name="description" content="Ein Abend im Hamburger Bahnhof, zwischen 400.000 Holzklötzen. Musik, Raum und die Menschen, die ihn füllen.">
+<meta name="theme-color" content="#15110d">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://erosuniversity.eu/kloetze/">
+<meta property="og:site_name" content="Eros University">
+<meta property="og:title" content="Zwischen den Klötzen">
+<meta property="og:description" content="Du kannst die Erfahrung nicht haben. Aber einen Einblick, der dich geil darauf macht.">
+<meta property="og:image" content="https://erosuniversity.eu/kloetze/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@400;600&display=swap">
+<style>
+  :root { --ink: #f3ece2; --dim: #a89d8f; --bg: #15110d; --red: #FF3131; --body: "EB Garamond", Garamond, Georgia, serif; --ui: Inter, system-ui, sans-serif; }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 400 21px/1.5 var(--body); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  a { color: inherit; }
+
+  #maze { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; touch-action: pan-y; }
+  #veil { position: fixed; inset: 0; z-index: 1; pointer-events: none; background: var(--bg); opacity: 0; }
+  body.play main { pointer-events: none; }
+  body.play main a { pointer-events: auto; }
+  body.play #maze { cursor: grab; }
+  .end .t { background: rgba(21,17,13,.86); padding: 22px 22px 6px; border-radius: 8px; }
+
+  .mark { position: fixed; top: 16px; left: 18px; z-index: 6; font: 600 11px/1 var(--ui); letter-spacing: .2em; text-transform: uppercase; color: var(--ink); text-decoration: none; background: rgba(0,0,0,.65); padding: 8px 12px; border-radius: 20px; }
+  .mark:hover { color: var(--red); }
+  #sound { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 6; border: 0; border-radius: 30px; padding: 11px 16px; background: rgba(0,0,0,.72); color: #fff; font: 600 12px/1 var(--ui); letter-spacing: .06em; cursor: pointer; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  #sound i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #666; margin-right: 8px; vertical-align: 0; }
+  #sound.on i { background: var(--red); box-shadow: 0 0 10px var(--red); }
+
+  main { position: relative; z-index: 2; }
+  .hero { position: relative; min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 24px 96px; background: linear-gradient(180deg, transparent 30%, rgba(21,17,13,.9) 75%); }
+  .hero > * { max-width: 720px; width: 100%; margin-left: auto; margin-right: auto; }
+  .kicker { font: 600 11px/1.4 var(--ui); letter-spacing: .18em; text-transform: uppercase; color: var(--red); margin: 0 0 12px; }
+  h1 { font-weight: 400; font-size: clamp(52px, 11vw, 112px); line-height: .95; margin: 0 0 18px; }
+  .sub { color: var(--dim); margin: 0; }
+  .hint { position: absolute; left: 0; right: 0; bottom: 28px; text-align: center; font: 400 11px var(--ui); letter-spacing: .16em; text-transform: uppercase; color: var(--dim); }
+
+  section { padding: 12vh 24px 4vh; }
+  .t { max-width: 640px; margin: 0 auto; }
+  .t p { margin: 0 0 18px; }
+  .t .dim { color: var(--dim); }
+  .quote { font-size: clamp(30px, 6vw, 46px); line-height: 1.1; font-style: italic; margin: 8px 0 22px !important; }
+  .quote em { color: var(--red); }
+
+  .clips { display: grid; gap: 12px; max-width: 900px; margin: 26px auto 30px; }
+  .clips.two { grid-template-columns: 1fr 1fr; max-width: 760px; }
+  .clip { position: relative; border-radius: 6px; overflow: hidden; background: #0d0a08; box-shadow: 0 14px 40px rgba(0,0,0,.55); cursor: pointer; }
+  .clip.v { aspect-ratio: 9/16; max-width: 420px; width: 100%; margin: 0 auto; }
+  .clips.two .clip.v { max-width: none; }
+  .clip.h { aspect-ratio: 16/9; }
+  .clip video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .clip .n { position: absolute; left: 10px; top: 9px; font: 600 10px var(--ui); letter-spacing: .1em; color: #fff; opacity: .75; pointer-events: none; }
+  .clip .s { position: absolute; right: 10px; bottom: 10px; background: rgba(0,0,0,.55); color: #fff; font: 600 11px var(--ui); padding: 6px 10px; border-radius: 20px; pointer-events: none; }
+  .clip .s b { color: #777; }
+  .clip.loud .s b { color: var(--red); }
+
+  .end { min-height: 100svh; padding-bottom: 30vh; }
+  .playhint { text-align: center; font: 600 12px var(--ui); letter-spacing: .14em; text-transform: uppercase; color: #fff; }
+  .playhint span { background: rgba(0,0,0,.7); padding: 9px 15px; border-radius: 20px; }
+  footer { position: relative; z-index: 2; padding: 40px 24px 90px; background: var(--bg); }
+  footer .t { font-size: 17px; color: var(--dim); }
+  .go { display: inline-block; margin-top: 10px; color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--red); }
+  @media (min-width: 900px) { body { font-size: 22px; } section { padding-top: 16vh; } }
+</style>
+</head>
+<body>
+<canvas id="maze" aria-hidden="true"></canvas>
+<div id="veil"></div>
+<a class="mark" href="/">Eros University</a>
+<button id="sound" aria-pressed="false"><i></i>Ton aus</button>
+
+<main>
+  <div class="hero">
+    <p class="kicker">Eros University · Hamburger Bahnhof</p>
+    <h1>Zwischen den Klötzen</h1>
+    <p class="sub">Ein Abend zwischen 400.000 Holzklötzen im Hamburger Bahnhof. Licht, Stille und die Menschen, die den Raum füllen.</p>
+    <div class="hint">Scroll, um reinzugehen</div>
+  </div>
+
+  <section>
+    <div class="t">
+      <p class="kicker">I · Das Licht</p>
+      <p>Am Anfang ist Licht. Scheinwerfer auf Stativen, die gegen das Dach der Halle strahlen. Es fühlt sich an wie eine Ankunft, und genau so fängt auch das Stück an: mit Licht, mit einer gewissen Verwirrung und erst nur mit digitalem Klang.</p>
+    </div>
+    <div class="clips"><div class="clip h" data-id="3399"></div></div>
+    <div class="t"><p>Dann tauchen aus dem Nichts die Musiker auf. Im Hintergrund, hinter irgendwem, an irgendeinem Ort.</p></div>
+  </section>
+
+  <section>
+    <div class="t">
+      <p class="kicker">II · Der Bahnhof</p>
+      <p>Bevor es losgeht, ist es wie an einem Bahnhof. Es gibt Durchsagen: Such dir den perfekten Platz, um deine Musik zu erfahren. Er soll persönlich gewählt sein.</p>
+    </div>
+    <div class="clips"><div class="clip v" data-id="3398"></div></div>
+    <div class="t"><p>Von oben sieht es aus wie eine Stadt, die noch nicht weiß, was sie werden will. Das beschreibt unsere Gesellschaft eigentlich ganz gut.</p></div>
+    <div class="clips"><div class="clip h" data-id="3406"></div></div>
+  </section>
+
+  <section>
+    <div class="t">
+      <p class="kicker">III · Die Menschen</p>
+      <p class="quote">Das Spannendste war das Ensemble an <em>Gästen.</em></p>
+      <p>Eine große Spannweite. Natürlich lockt so eine Institution bestimmte Menschen an. Aber ich war überrascht, wie viele sich auf die Ruhe eingelassen haben.</p>
+    </div>
+    <div class="clips"><div class="clip h" data-id="3400"></div></div>
+    <div class="t">
+      <p>Eine der eindrücklichsten Arten, diese Musik zu erfahren: ein Paar, das sich fast den ganzen Anfang über im Arm hielt. Da sieht man, wo die Kraft von Musik und Kunst liegt. Sie bringt Menschen zusammen, oder sie zeigt, welche Verbindungen schon da sind.</p>
+      <p>So ein Abend ist immer auch Sehen und Gesehen-Werden. Aber niemand gibt weniger Fick aufs Gesehen-Werden als ein Liebespaar, das sich im Arm hält und die Augen schließt.</p>
+      <p class="dim">Das war der erste Engel.</p>
+    </div>
+    <div class="clips two"><div class="clip v" data-id="3401"></div><div class="clip v" data-id="3402"></div></div>
+  </section>
+
+  <section>
+    <div class="t">
+      <p class="kicker">IV · Die Stimme</p>
+      <p>Und dann diese eine Sängerin. Ihren Namen will ich gar nicht wissen. Wie eine Elfe hat sie das Stück beherrscht.</p>
+    </div>
+    <div class="clips"><div class="clip v" data-id="3403"></div></div>
+  </section>
+
+  <section>
+    <div class="t">
+      <p class="kicker">V · Wo stehst du?</p>
+      <p class="quote">Die Klötze sind das <em>Ding.</em></p>
+      <p>Sollen wir mitten im Raum stehen und snobistisch auf die Musik schauen? Oder durch den Raum gehen, um die Musik herum, und uns auf eine Erfahrung einlassen?</p>
+    </div>
+    <div class="clips two"><div class="clip v" data-id="3404"></div><div class="clip v" data-id="3405"></div></div>
+    <div class="t"><p>Oder müssen wir warten, bis man uns sagt, dass wir den Platz räumen sollen, damit die Musik durch den Raum gehen kann, den wir eigentlich selbst füllen könnten?</p></div>
+    <div class="clips"><div class="clip v" data-id="3409"></div></div>
+  </section>
+
+  <section>
+    <div class="t">
+      <p class="kicker">VI · Die Stille</p>
+      <p>Das führt direkt zu John Cage. Sein bekanntestes Stück, <i>4′33″</i>, ist nichts als Stille. Cage will, dass wir die Geräusche um uns wieder hören, so wie sie sind, und dass wir sie schön finden.</p>
+    </div>
+    <div class="clips"><div class="clip h" data-id="3407"></div></div>
+    <div class="t">
+      <p>Das verlangt eine Perspektive, in der wir keine Musik hinzufügen müssen. Und wenn das heißt, dass jemand vier Minuten und dreiunddreißig Sekunden Stille spielen muss, dann ist das wohl notwendig.</p>
+      <p class="quote">Willkommen in der Moderne, wo auch die Stille ins <em>Programm</em> muss.</p>
+    </div>
+    <div class="clips"><div class="clip v" data-id="3408"></div></div>
+  </section>
+
+  <section class="end" id="end">
+    <div class="t">
+      <p class="kicker">Part 2 von unendlich</p>
+      <p class="quote">Das war Part 2.</p>
+      <p>Mit Part 3 geht's weiter: <i>Good Vibes Only</i> in der Deutschen Oper. Wenn dich das interessiert, sehen wir uns vielleicht da.</p>
+      <p class="dim">Spannend, mal wieder Stille zu lassen.</p>
+      <p><a class="go" href="https://deutscheoperberlin.de/de_DE/production/good-vibes-only.1386831" target="_blank" rel="noopener">Part 3: Good Vibes Only, Deutsche Oper →</a></p>
+    </div>
+    <p class="playhint"><span>Zieh einen Klotz. Bau weiter.</span></p>
+  </section>
+</main>
+
+<footer>
+  <div class="t">
+    <p>Die Installation: Lina Lapelytė, <i>We Make Years Out of Hours</i>, CHANEL Commission, Hamburger Bahnhof Berlin. Noch bis 10. Januar 2027.</p>
+    <p>Das Konzert: <i>Music of Many</i>, Deutsche Oper Berlin. Musik von John Cage und Karlheinz Stockhausen, gespielt vom Zafraan Ensemble. Musikalische Leitung Titus Engel, Regie Thom Luz.</p>
+    <a class="go" href="https://www.smb.museum/en/museums-institutions/hamburger-bahnhof/exhibitions/detail/chanel-commission-lina-lapelyte-we-make-years-out-of-hours/" target="_blank" rel="noopener">Geh hin. Die echte Erfahrung →</a><br>
+    <a class="go" href="https://deutscheoperberlin.de/de_de/production/music-of-many.1390969" target="_blank" rel="noopener">Music of Many, Deutsche Oper →</a>
+  </div>
+</footer>
+
+<script>
+(() => {
+  // ---------- clips: lazy load, play only in view, one sound at a time ----------
+  const clips = [...document.querySelectorAll(".clip")];
+  let soundOn = false, loudClip = null;
+  const btn = document.getElementById("sound");
+  const ratios = new Map();
+
+  clips.forEach(c => {
+    const id = c.dataset.id;
+    c.innerHTML = `<video muted playsinline loop preload="none" poster="media/${id}.jpg"></video><span class="n">${id}</span><span class="s"><b>●</b> Ton</span>`;
+    c.addEventListener("click", () => {
+      if (soundOn && loudClip === c) { setSound(false); return; }
+      setSound(true, c);
+    });
+  });
+
+  function ensureSrc(c) {
+    const v = c.querySelector("video");
+    if (!v.getAttribute("src")) {
+      v.preload = "auto"; v.src = "media/" + c.dataset.id + ".mp4";
+      v.addEventListener("canplay", () => { if ((ratios.get(c) || 0) > 0.35 && v.paused) v.play().catch(() => {}); });
+    }
+    return v;
+  }
+  const near = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    ensureSrc(e.target); near.unobserve(e.target);
+  }), { rootMargin: "120% 0px" });
+
+  const vis = new IntersectionObserver(es => {
+    es.forEach(e => {
+      ratios.set(e.target, e.intersectionRatio);
+      const v = e.target.querySelector("video");
+      if (e.intersectionRatio > 0.35) { ensureSrc(e.target); if (v.paused) v.play().catch(() => {}); }
+      else if (!v.paused) v.pause();
+    });
+    if (soundOn) pickLoud();
+  }, { threshold: [0, .2, .35, .5, .7, .9, 1] });
+
+  clips.forEach(c => { near.observe(c); vis.observe(c); });
+
+  function mute(c) { if (!c) return; c.querySelector("video").muted = true; c.classList.remove("loud"); }
+  function unmute(c) {
+    const v = ensureSrc(c);
+    v.muted = false; c.classList.add("loud");
+    v.play().catch(() => { v.muted = true; c.classList.remove("loud"); v.play().catch(() => {}); });
+  }
+  function pickLoud() {
+    let best = null, br = 0.35;
+    ratios.forEach((r, c) => { if (r > br) { br = r; best = c; } });
+    if (best === loudClip) return;
+    mute(loudClip); loudClip = best; if (best) unmute(best);
+  }
+  function setSound(on, c) {
+    soundOn = on;
+    btn.classList.toggle("on", on); btn.setAttribute("aria-pressed", on); btn.lastChild.textContent = on ? "Ton an" : "Ton aus";
+    if (!on) { mute(loudClip); loudClip = null; return; }
+    if (c) { mute(loudClip); loudClip = c; unmute(c); } else pickLoud();
+  }
+  btn.addEventListener("click", () => setSound(!soundOn));
+
+  // ---------- labyrinth ----------
+  const cv = document.getElementById("maze"), x = cv.getContext("2d"), veil = document.getElementById("veil");
+  const end = document.getElementById("end");
+  let W, H, cs, cols, rows, grid, path, base, dpr, colors;
+  function rng(s) { return () => (s = (s * 16807) % 2147483647) / 2147483647; }
+
+  function build() {
+    dpr = Math.min(devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr;
+    cs = W < 600 ? 26 : 34;
+    cols = Math.floor(W / cs) | 1; rows = Math.floor(H / cs) | 1;
+    const R = rng(7);
+    grid = [...Array(rows)].map(() => Array(cols).fill(1));
+    const st = [[1, 1]]; grid[1][1] = 0;
+    while (st.length) {
+      const [cy, cx] = st[st.length - 1];
+      const d = [[0, 2], [2, 0], [0, -2], [-2, 0]].sort(() => R() - .5).filter(([dy, dx]) => { const ny = cy + dy, nx = cx + dx; return ny > 0 && nx > 0 && ny < rows - 1 && nx < cols - 1 && grid[ny][nx]; });
+      if (!d.length) { st.pop(); continue; }
+      const [dy, dx] = d[0]; grid[cy + dy / 2][cx + dx / 2] = 0; grid[cy + dy][cx + dx] = 0; st.push([cy + dy, cx + dx]);
+    }
+    for (let i = 0; i < rows * cols * .05; i++) grid[1 + Math.floor(R() * (rows - 2))][1 + Math.floor(R() * (cols - 2))] = 0;
+    colors = grid.map(r => r.map(() => [30 + R() * 6, 42 + R() * 10, 62 + R() * 14, 2 + Math.floor(R() * 4)]));
+    solve(); bake(); draw();
+  }
+  function solve() {
+    const tgt = [rows - 2 - ((rows - 2) % 2 ? 0 : 1), cols - 2 - ((cols - 2) % 2 ? 0 : 1)];
+    const prev = new Map(), k = (a, b) => a * 1000 + b; prev.set(k(1, 1), null);
+    const q = [[1, 1]]; let found = null;
+    while (q.length) {
+      const [cy, cx] = q.shift();
+      if (cy === tgt[0] && cx === tgt[1]) { found = tgt; break; }
+      for (const [dy, dx] of [[0, 1], [1, 0], [0, -1], [-1, 0]]) {
+        const ny = cy + dy, nx = cx + dx;
+        if (grid[ny] && grid[ny][nx] === 0 && !prev.has(k(ny, nx))) { prev.set(k(ny, nx), [cy, cx]); q.push([ny, nx]); }
+      }
+    }
+    path = []; let cur = found || [1, 1];
+    while (cur) { path.unshift(cur); cur = prev.get(k(cur[0], cur[1])); }
+  }
+  function bake() {
+    base = document.createElement("canvas"); base.width = cv.width; base.height = cv.height;
+    const b = base.getContext("2d"); b.scale(dpr, dpr);
+    b.fillStyle = "#1c1712"; b.fillRect(0, 0, W, H);
+    for (let y = 0; y < rows; y++) for (let i = 0; i < cols; i++) {
+      if (!grid[y][i]) { b.fillStyle = "rgba(120,100,80,.12)"; b.fillRect(i * cs, y * cs, cs, cs); }
+    }
+    for (let y = 0; y < rows; y++) for (let i = 0; i < cols; i++) if (grid[y][i]) block(b, i * cs, y * cs, colors[y][i]);
+  }
+  function block(b, px, py, c) {
+    const [h, s, l, z] = c;
+    b.fillStyle = "rgba(0,0,0,.45)"; b.fillRect(px + z * 1.6, py + z * 1.6, cs - 2, cs - 2);
+    b.fillStyle = `hsl(${h},${s}%,${l}%)`; b.fillRect(px + 1, py + 1, cs - 2, cs - 2);
+    b.fillStyle = "rgba(255,240,220,.18)"; b.fillRect(px + 1, py + 1, cs - 2, 3); b.fillRect(px + 1, py + 1, 3, cs - 2);
+    b.strokeStyle = "rgba(80,55,30,.5)"; b.lineWidth = .6; b.strokeRect(px + 4, py + 4, cs - 8, cs - 8);
+  }
+
+  let frac = 0, drag = null;
+  function draw() {
+    x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(base, 0, 0); x.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const n = Math.max(1, Math.round((path.length - 1) * frac) + 1);
+    x.strokeStyle = "rgba(255,49,49,.6)"; x.lineWidth = 2; x.setLineDash([2, 5]); x.beginPath();
+    for (let i = 0; i < n; i++) { const [y, c] = path[i]; const px = c * cs + cs / 2, py = y * cs + cs / 2; i ? x.lineTo(px, py) : x.moveTo(px, py); }
+    x.stroke(); x.setLineDash([]);
+    const [dy, dx] = path[n - 1];
+    x.fillStyle = "#FF3131"; x.shadowColor = "#FF3131"; x.shadowBlur = 14; x.beginPath(); x.arc(dx * cs + cs / 2, dy * cs + cs / 2, 6, 0, 7); x.fill(); x.shadowBlur = 0;
+    if (drag) {
+      const px = drag.x - cs / 2, py = drag.y - cs / 2;
+      x.fillStyle = "rgba(0,0,0,.5)"; x.fillRect(px + 12, py + 14, cs, cs);
+      const [h, s, l] = drag.c; x.fillStyle = `hsl(${h},${s}%,${l + 6}%)`; x.fillRect(px, py, cs, cs);
+      x.strokeStyle = "#FF3131"; x.lineWidth = 2; x.strokeRect(px - 3, py - 3, cs + 6, cs + 6);
+    }
+  }
+
+  let ticking = false;
+  function onScroll() {
+    if (ticking) return; ticking = true;
+    requestAnimationFrame(() => {
+      ticking = false;
+      const max = document.documentElement.scrollHeight - innerHeight;
+      const endTop = end.getBoundingClientRect().top;
+      frac = Math.min(1, Math.max(0, scrollY / Math.max(1, end.offsetTop - innerHeight * .2)));
+      // dim the maze while reading, bring it back at the hero and the end
+      const heroFade = Math.min(1, scrollY / (innerHeight * .8));
+      const endFade = Math.min(1, Math.max(0, (endTop - innerHeight * .1) / (innerHeight * .6)));
+      veil.style.opacity = (Math.min(heroFade, endFade) * .82).toFixed(3);
+      document.body.classList.toggle("play", endTop < innerHeight * .35 && end.getBoundingClientRect().bottom > innerHeight * .6);
+      draw();
+    });
+  }
+
+  // drag blocks at the end
+  function cell(e) { const r = cv.getBoundingClientRect(); return [Math.floor((e.clientY - r.top) / cs), Math.floor((e.clientX - r.left) / cs), e.clientX - r.left, e.clientY - r.top]; }
+  cv.addEventListener("touchstart", e => {
+    if (!document.body.classList.contains("play")) return;
+    const [y, i] = cell(e.touches[0]);
+    if (grid[y] && grid[y][i] === 1) e.preventDefault();
+  }, { passive: false });
+  cv.addEventListener("pointerdown", e => {
+    if (!document.body.classList.contains("play")) return;
+    const [y, i, px, py] = cell(e);
+    if (grid[y] && grid[y][i] === 1 && y > 0 && i > 0 && y < rows - 1 && i < cols - 1) {
+      grid[y][i] = 0; drag = { c: colors[y][i], x: px, y: py, from: [y, i] };
+      cv.setPointerCapture(e.pointerId); bake(); draw(); e.preventDefault();
+    }
+  });
+  cv.addEventListener("pointermove", e => { if (!drag) return; const [, , px, py] = cell(e); drag.x = px; drag.y = py; draw(); });
+  cv.addEventListener("pointerup", e => {
+    if (!drag) return;
+    let [y, i] = cell(e);
+    if (!(grid[y] && grid[y][i] === 0)) [y, i] = drag.from;
+    grid[y][i] = 1; colors[y][i] = drag.c; drag = null; bake(); draw();
+  });
+
+  addEventListener("scroll", onScroll, { passive: true });
+  let rw = innerWidth;
+  addEventListener("resize", () => { if (Math.abs(innerWidth - rw) > 40) { rw = innerWidth; build(); } onScroll(); });
+  build(); onScroll();
+})();
+</script>
+</body>
+</html>
