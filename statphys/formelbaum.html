@@ -196,13 +196,13 @@
   <header class="mast">
     <div class="eyebrow"><span>Eros Universität · Statistische Physik</span><span>Wintersemester 2026/27 · Vorlesungen 1–4, 6–7</span></div>
     <h1>Formelbaum</h1>
-    <p class="sub">Every formula on the slides of lectures 1–4 and 6–7, each with a note on <strong>what it says</strong> and <strong>which earlier formulas it is built from</strong>.</p>
+    <p class="sub">Every formula on the slides of lectures 1–4 and 6–8, each with a note on <strong>what it says</strong> and <strong>which earlier formulas it is built from</strong>.</p>
   </header>
 
   <section class="mapsec" id="karte">
     <div class="kicker">§ 0 · Karte · start here</div>
     <h2>Click the formula you don't understand</h2>
-    <p class="lead">Every formula of lectures 1–4 and 6–7, one row per theme: probability first (rows 1–8), then entropy and the Boltzmann distribution (rows 10–13), with the bridges of row 9 at the bottom. Hover a formula to see its family: what it rests on lights up in <span style="color:var(--carmine)">carmine</span>, what grows out of it in <span style="color:var(--p)">violet</span>. Click it to open it: where it comes from, what it is used for next, and what every symbol means.</p>
+    <p class="lead">Every formula of lectures 1–4 and 6–8, one row per theme: probability first (rows 1–8), then entropy, the Boltzmann distribution, the ideal gas and the polymer (rows 10–16), with the bridges of row 9 at the bottom. Hover a formula to see its family: what it rests on lights up in <span style="color:var(--carmine)">carmine</span>, what grows out of it in <span style="color:var(--p)">violet</span>. Click it to open it: where it comes from, what it is used for next, and what every symbol means.</p>
     <div class="legend">
       <span><i style="border-color:var(--ink-soft)"></i>derived on the slides</span>
       <span><i style="border-color:var(--ink-soft);border-top-style:dashed"></i>conceptual link (my annotation)</span>
@@ -371,6 +371,12 @@
       <div class="erratum"><div class="where">VL 7 · 17</div><div>$\langle A\rangle=-\frac1\beta\frac{\partial Z}{\partial\lambda}$ is missing the logarithm and the evaluation point: $\langle A\rangle=-\frac1\beta\frac{\partial\ln Z}{\partial\lambda}\big|_{\lambda=0}$ (<a class="chip" href="#f12-6">12.6</a>).</div></div>
       <div class="erratum"><div class="where">VL 7 · 22</div><div>$\frac{d}{dE}\,2\sqrt{2E/m}=\sqrt{2/(mE)}$, not $2\sqrt{2/(mE)}$. The constant cancels in the normalized $P_\varepsilon$ (<a class="chip" href="#f13-5">13.5</a>).</div></div>
       <div class="erratum"><div class="where">VL 7 · 26</div><div>$P(E\ge E_{act})\propto e^{-E/kT}$: the exponent should be $E_{act}$, and the proportionality holds up to a slowly varying prefactor for $E_{act}\gg kT$ (<a class="chip" href="#f13-8">13.8</a>).</div></div>
+      <div class="erratum"><div class="where">VL 8 · 5</div><div>$(\Delta v_x,\Delta v_y,\Delta y_z)$ should read $(\Delta v_x,\Delta v_y,\Delta v_z)$.</div></div>
+      <div class="erratum"><div class="where">VL 8 · 6</div><div>$w_x(v_x)\,dx$ should read $w_x(v_x)\,dv_x$: it is a density in velocity (<a class="chip" href="#f14-2">14.2</a>).</div></div>
+      <div class="erratum"><div class="where">VL 8 · 14</div><div>In $\frac{dP_r}{dv}$ the second exponential should be $e^{-mv^2/2kT}$, not $e^{-mv^2}2kT$; the common prefactor $\big(\frac m{2\pi kT}\big)^{3/2}4\pi$ is dropped, harmless because the derivative is set to zero (<a class="chip" href="#f14-9">14.9</a>).</div></div>
+      <div class="erratum"><div class="where">VL 8 · 17, 19</div><div>The denominator $\int e^{-L\omega^2/kT}$ is missing its $d\omega$.</div></div>
+      <div class="erratum"><div class="where">VL 8 · 24</div><div>$n$ in $P(n,N)$ is the number of links pointing right, not the end-to-end distance; the distance is $(2n-N)\,l$ (<a class="chip" href="#f16-1">16.1</a>).</div></div>
+      <div class="erratum"><div class="where">VL 8 · 25</div><div>$P(R,N)=P(x,N)P(y,N)P(z,N)\,dx\,dy\,dz$ mixes a density with a probability, and each component has variance $Nl^2/3$, not $N$. $\sqrt{\langle R^2\rangle}=\sqrt N\,l$ is the root-mean-square distance, not the mean magnitude ($\langle|\vec R|\rangle=\sqrt{8/3\pi}\,\sqrt N\,l\approx0.92\sqrt N\,l$) (<a class="chip" href="#f16-3">16.3</a>).</div></div>
     </div>
   </section>
 
@@ -415,6 +421,12 @@ const S = [
     lead: String.raw`The normalization $Z=\sum_i e^{-\beta E_i}$ is not just a constant. Its logarithm generates the energy, its fluctuations, the entropy and the free energy by differentiation, the same trick as the characteristic function in § 7.` },
   { n: 13, key: "Kontinuum", title: "Continuous states and the density of states", col: "13 Kontinuum",
     lead: String.raw`Sums over states become integrals over state space. To get the distribution of energies, weight the Boltzmann factor with how many states have that energy, the density of states $g(E)$. Applied to reactions, this gives Arrhenius' law.` },
+  { n: 14, key: "Maxwell", title: "Maxwell's velocity distribution", col: "14 Maxwell",
+    lead: String.raw`Two physical assumptions, independent velocity components and no preferred direction, already force the velocity density to be a Gaussian. Normalizing it and comparing with the Boltzmann factor fixes the width, $\gamma=m/2kT$. Counting the spherical shell in velocity space turns it into the distribution of speeds.` },
+  { n: 15, key: "Gleichverteilung", title: "Equipartition and heat capacity", col: "15 Gleichvert.",
+    lead: String.raw`Every coordinate that enters the energy quadratically carries on average $kT/2$, whatever its coefficient (mass, moment of inertia). The whole argument is one Gaussian integral differentiated by its parameter. Summed over particles and degrees of freedom it gives the heat capacity.` },
+  { n: 16, key: "Polymer", title: "Ideal polymer and entropic force", col: "16 Polymer",
+    lead: String.raw`A freely jointed chain is a random walk (§ 4), so for many links its end-to-end vector is Gaussian (§ 9). Its entropy falls quadratically with the extension, and the free energy turns that into a restoring force: a spring made only of entropy, stiffer when hotter.` },
   { n: 9, key: "Ausblick", title: "Where the threads close", col: "9 Ausblick", ext: true,
     lead: String.raw`None of this is on the slides. These are the short derivations that connect the loose ends: the CF of the binomial, the central limit theorem, diffusion and the entropy of a macrostate.` },
 ];
@@ -764,6 +776,63 @@ const F = [
   { id: "13.8", s: 13, src: "VL 7 · 25–26", title: "Arrhenius law",
     tex: String.raw`k=k_0\,P(E\ge E_{\text{act}})\;\propto\;e^{-E_{\text{act}}/kT}`,
     note: String.raw`Only collisions with energy above the activation barrier react, so the rate constant is proportional to the tail 13.7. For $E_{\text{act}}\gg kT$ the integral is dominated by its lower end, and the exponential dominates the temperature dependence. (The slide writes $e^{-E/kT}$; the exponent is $E_{\text{act}}$.)`, deps: ["13.7"] },
+  { id: "14.1", s: 14, src: "VL 8 · 4–5", title: "Probability in velocity space",
+    tex: String.raw`p_{\Delta\mathcal V}=P(v_x,v_y,v_z)\,\Delta v_x\Delta v_y\Delta v_z,\qquad p_B=\int_BP(v_x,v_y,v_z)\,dv_x\,dv_y\,dv_z`,
+    note: String.raw`Velocities are continuous, so an exact velocity has probability zero. A small box $\Delta\mathcal V$ in velocity space gets a probability proportional to its volume; the proportionality factor is the density $P$ (3.3 in three dimensions). Any region $B$ is then an integral.`, deps: ["~3.3", "13.1"] },
+  { id: "14.2", s: 14, src: "VL 8 · 6", title: "Assumption 1: independent components",
+    tex: String.raw`P(v_x,v_y,v_z)=w_x(v_x)\,w_y(v_y)\,w_z(v_z)`,
+    note: String.raw`The probability of an $x$-velocity in $(v_x,v_x+dv_x)$ does not depend on $v_y,v_z$. Independence means the joint density factorizes into three one-dimensional densities (2.9).`, deps: ["14.1", "2.9"] },
+  { id: "14.3", s: 14, src: "VL 8 · 7", title: "Assumption 2: isotropy",
+    tex: String.raw`P(v_x,v_y,v_z)=P\Big(\sqrt{v_x^2+v_y^2+v_z^2}\Big)=P(v)`,
+    note: String.raw`Space has no preferred direction, so two velocities of equal length are equally likely: the density depends only on the speed $v=|\vec v|$.`, deps: ["14.1"] },
+  { id: "14.4", s: 14, src: "VL 8 · 8–9", title: "Both assumptions together: a separation constant",
+    tex: String.raw`\frac1P\frac1v\frac{dP}{dv}=\frac1{w_x}\frac1{v_x}\frac{dw_x}{dv_x}=\frac1{w_y}\frac1{v_y}\frac{dw_y}{dv_y}=\frac1{w_z}\frac1{v_z}\frac{dw_z}{dv_z}=-2\gamma`,
+    note: String.raw`Take $\ln$ of 14.2 with 14.3 and differentiate by $v_x$; the chain rule gives $\partial v/\partial v_x=v_x/v$. The right side depends only on $v_x$, the left side is the same for $y$ and $z$, so every term must equal one constant, called $-2\gamma$.`, deps: ["14.2", "14.3"] },
+  { id: "14.5", s: 14, src: "VL 8 · 9–10", title: "Every component is a Gaussian",
+    tex: String.raw`\frac{d\ln w_x}{dv_x}=-2\gamma v_x\;\Rightarrow\;w_x=A_xe^{-\gamma v_x^2}\;\Rightarrow\;P(\vec v)=A\,e^{-\gamma(v_x^2+v_y^2+v_z^2)}=Ae^{-\gamma v^2}`,
+    note: String.raw`Integrate 14.4: $\ln w_x=-\gamma v_x^2+\text{const}$. The product of the three Gaussians depends only on $v^2$, so it is isotropic as required. $\gamma>0$, otherwise it could not be normalized.`, deps: ["14.4"] },
+  { id: "14.6", s: 14, src: "VL 8 · 11", title: "Normalization",
+    tex: String.raw`1\overset{!}{=}A\Big(\int_{-\infty}^{\infty}e^{-\gamma u^2}du\Big)^3=A\Big(\frac\pi\gamma\Big)^{3/2}\;\Rightarrow\;P(\vec v)=\Big(\frac\gamma\pi\Big)^{3/2}e^{-\gamma v^2}`,
+    note: String.raw`The triple integral factorizes into three equal Gaussian integrals, each $\sqrt{\pi/\gamma}$.`, deps: ["14.5"] },
+  { id: "14.7", s: 14, src: "VL 8 · 12", title: "Maxwell velocity distribution",
+    tex: String.raw`\frac{E_{kin}}{kT}=\gamma v^2\;\Rightarrow\;\gamma=\frac m{2kT}:\qquad P(\vec v)=\Big(\frac m{2\pi kT}\Big)^{3/2}e^{-mv^2/2kT}`,
+    note: String.raw`The Boltzmann factor (11.7) with $E=\frac m2v^2$ has exactly this form, which fixes $\gamma$. Two very different routes (two symmetry assumptions here, maximum entropy in § 11) give the same answer. Each component is Gaussian with variance $kT/m$; compare 13.2.`, deps: ["14.6", "11.7", "~13.2"] },
+  { id: "14.8", s: 14, src: "VL 8 · 13–14", title: "Distribution of speeds",
+    tex: String.raw`P_r(v)\,dv=P(\vec v)\,4\pi v^2dv\;\Rightarrow\;P_r(v)=\Big(\frac m{2\pi kT}\Big)^{3/2}4\pi v^2e^{-mv^2/2kT}`,
+    note: String.raw`All velocities with speed in $(v,v+dv)$ lie in a spherical shell of volume $4\pi v^2dv$, and $P(\vec v)$ is constant on it. The factor $v^2$ is the same counting of states as the density of states 13.4: it pushes the maximum away from $v=0$.`, deps: ["14.7", "~13.4"] },
+  { id: "14.9", s: 14, src: "VL 8 · 14", title: "Most probable speed; Maxwell vs. Rayleigh",
+    tex: String.raw`\frac{dP_r}{dv}=0\;\Rightarrow\;2-\frac{m}{kT}v^2=0\;\Rightarrow\;v_{max}=\sqrt{\frac{2kT}m};\qquad\text{2D: }\tilde P(v)\propto v\,e^{-mv^2/2kT}`,
+    note: String.raw`Differentiate $v^2e^{-mv^2/2kT}$ and divide by $2ve^{-mv^2/2kT}$. In two dimensions the shell is a ring of length $2\pi v$, so only one power of $v$ appears (Rayleigh). The dimension of state space shows up in the volume element.`, deps: ["14.8"] },
+  { id: "15.1", s: 15, src: "VL 8 · 15", title: "Translation plus rotation",
+    tex: String.raw`E=\frac m2v^2+\frac I2\omega^2=Mv^2+L\omega^2,\qquad P(v,\omega)=C\,e^{-\frac{Mv^2+L\omega^2}{kT}},\qquad \frac1C=\int e^{-\frac{Mv^2}{kT}}dv\int e^{-\frac{L\omega^2}{kT}}d\omega`,
+    note: String.raw`A molecule that can also rotate ($I$ moment of inertia, $\omega$ angular velocity). One velocity component and one rotation axis keep it simple. The Boltzmann factor of a sum is a product, so the normalization factorizes like 14.6.`, deps: ["13.1", "14.7"] },
+  { id: "15.2", s: 15, src: "VL 8 · 16–17", title: "Mean energy splits into two terms",
+    tex: String.raw`\bar E=\langle E\rangle=\frac{\int Mv^2e^{-Mv^2/kT}dv}{\int e^{-Mv^2/kT}dv}+\frac{\int L\omega^2e^{-L\omega^2/kT}d\omega}{\int e^{-L\omega^2/kT}d\omega}`,
+    note: String.raw`Write $\langle E\rangle=\int E\,P\,dv\,d\omega$ (3.5). In each term the integral over the other variable appears in numerator and denominator and cancels. Both terms have the same form; only the constants $M$ and $L$ differ.`, deps: ["15.1", "3.5"] },
+  { id: "15.3", s: 15, src: "VL 8 · 18", title: "Gaussian moment by differentiating the parameter",
+    tex: String.raw`\int_{-\infty}^{\infty}Ax^2e^{-Ax^2}dx=-A\frac{d}{dA}\int e^{-Ax^2}dx=-A\frac{d}{dA}\sqrt{\frac\pi A}=\frac12\sqrt{\frac\pi A}\;\Rightarrow\;\int Ax^2e^{-\frac{Ax^2}{kT}}dx=\frac{kT}2\int e^{-\frac{Ax^2}{kT}}dx`,
+    note: String.raw`Pulling $x^2$ down by differentiating with respect to the parameter $A$ is the differentiation trick of 4.7 and 12.2 again. Inside this integral, $Ax^2$ can be replaced by $kT/2$.`, deps: ["14.6", "~4.7"] },
+  { id: "15.4", s: 15, src: "VL 8 · 19–20", title: "Equipartition theorem",
+    tex: String.raw`E=\sum_{i=1}^fA_iq_i^2\;\Rightarrow\;\bar E=f\,\frac{kT}2`,
+    note: String.raw`Insert 15.3 into each term of 15.2: each quadratic coordinate contributes $kT/2$, independent of its coefficient (mass, moment of inertia). It holds in equilibrium for continuously excitable degrees of freedom; many energies are quadratic near a minimum (linear forces).`, deps: ["15.2", "15.3"] },
+  { id: "15.5", s: 15, src: "VL 8 · 21", title: "Total energy and heat capacity",
+    tex: String.raw`\bar E=Nf\frac{kT}2,\qquad C_V=\frac{\partial\bar E}{\partial T}=Nf\frac k2:\qquad\text{ideal gas }C_V=\tfrac32Nk,\quad\text{diatomic }C_V=\tfrac52Nk`,
+    note: String.raw`$N$ particles with $f$ quadratic degrees of freedom each. At constant volume no work is done, so all heat goes into $\bar E$. A point particle has $f=3$; a diatomic molecule adds two rotation axes. The same counting applies to vibrations in solids.`, deps: ["15.4", "~12.2"] },
+  { id: "16.1", s: 16, src: "VL 8 · 23–24", title: "Ideal chain = random walk",
+    tex: String.raw`P(n,N)=\frac{N!}{n!\,(N-n)!}\Big(\frac12\Big)^N,\qquad x=(2n-N)\,l,\quad L=Nl`,
+    note: String.raw`$N$ links of length $l$, each pointing left or right with probability $\frac12$, independently: exactly the walk of 4.5 with $p=q=\frac12$. Here $n$ counts the links pointing right; the end-to-end distance is $(2n-N)l$ (see Errata).`, deps: ["4.5", "4.12"] },
+  { id: "16.2", s: 16, src: "VL 8 · 24", title: "Long chain: Gaussian end-to-end distance",
+    tex: String.raw`P(N,x)=\frac1{\sqrt{2\pi\sigma_N^2}}e^{-x^2/2\sigma_N^2},\qquad\sigma_N^2=\langle x^2\rangle=N\ \text{(in units of }l^2)`,
+    note: String.raw`The central limit theorem (9.3) for a sum of $N$ independent steps $\pm1$, each with variance 1. The typical extension is $\sqrt N$ links, far less than the contour length $N$.`, deps: ["16.1", "9.3"] },
+  { id: "16.3", s: 16, src: "VL 8 · 25", title: "3D chain",
+    tex: String.raw`P(N,\vec R)=\Big(\frac3{2\pi\sigma_R^2}\Big)^{3/2}e^{-3R^2/2\sigma_R^2},\qquad\sigma_R^2=\langle R^2\rangle=Nl^2,\qquad\sqrt{\langle R^2\rangle}=\sqrt N\,l`,
+    note: String.raw`The three components are independent Gaussians (as in 14.2), each with variance $Nl^2/3$, so the density of the end-to-end vector has the same form as Maxwell's 14.7. $\sqrt{\langle R^2\rangle}$ is the root-mean-square extension.`, deps: ["16.2", "~14.7", "~9.4"] },
+  { id: "16.4", s: 16, src: "VL 8 · 26", title: "Entropy and free energy of the chain",
+    tex: String.raw`S(N,R)=-\frac32k\frac{R^2}{Nl^2}+S_0,\qquad F(N,R)=U-TS=\frac32kT\frac{R^2}{Nl^2}+F_0`,
+    note: String.raw`$S=k\ln\Omega$ (10.2) with $\Omega\propto P(N,\vec R)$: the number of chain conformations with end-to-end vector $\vec R$. Stretching leaves fewer conformations. The energy does not depend on $R$ (freely jointed), so only $-TS$ changes $F$ (12.4).`, deps: ["16.3", "10.2", "12.4"] },
+  { id: "16.5", s: 16, src: "VL 8 · 26", title: "Entropic force",
+    tex: String.raw`f=\frac{\partial F}{\partial R}=\frac{3kT}{Nl^2}\,R`,
+    note: String.raw`The force needed to hold the ends at distance $R$; the chain pulls back with $-f$. It is a Hooke spring with stiffness $3kT/Nl^2$: linear in $R$, proportional to $T$, created only by the drive to maximize entropy. Gas expansion (10.4) is the same kind of force.`, deps: ["16.4", "~10.4"] },
 ];
 
 const THREADS = [
@@ -773,6 +842,8 @@ const THREADS = [
   { name: "Fluctuations ∝ 1/√n", desc: "Why the macroscopic world looks deterministic.", ids: ["4.10", "4.11", "4.12", "6.5", "6.9", "9.3"] },
   { name: "Trajectory ↔ density", desc: "The two pictures of a stochastic process (the course's goal).", ids: ["8.6", "8.7", "8.8", "8.9", "8.10", "8.11", "9.4"] },
   { name: "Maximum entropy", desc: "The most probable state is the one with the most microstates.", ids: ["5.4", "9.5", "10.2", "10.7", "11.1", "11.2", "11.8"] },
+  { name: "Gaussians from symmetry and sums", desc: "Isotropy, the CLT and quadratic energies all end in e^{−x²}.", ids: ["6.9", "9.3", "14.5", "14.7", "15.3", "16.2", "16.3"] },
+  { name: "Entropy pushes", desc: "Counting conformations becomes a force.", ids: ["10.2", "10.4", "16.3", "16.4", "16.5"] },
   { name: "ln Z generates everything", desc: "Differentiate a normalization to get averages: from p∂ₚ to the partition function.", ids: ["4.7", "7.3", "11.4", "12.2", "12.5", "12.6"] },
 ];
 
@@ -824,7 +895,7 @@ S.forEach(sec => {
 });
 
 /* ---------- lecture index ---------- */
-const lec = { "VL 1": [], "VL 2": [], "VL 3": [], "VL 4": [], "VL 6": [], "VL 7": [] };
+const lec = { "VL 1": [], "VL 2": [], "VL 3": [], "VL 4": [], "VL 6": [], "VL 7": [], "VL 8": [] };
 F.forEach(f => { const k = f.src.slice(0, 4); if (lec[k]) lec[k].push(f); });
 document.getElementById("lecidx").innerHTML = Object.entries(lec).map(([k, list]) => `
   <div><h4>${k}</h4><div class="chips">${list
@@ -1183,6 +1254,9 @@ const GLOSS = {
   "11": {"Ω": "multiplicity", "W": "multiplicity (Boltzmann's notation)", "N": "number of particles", "U": "internal energy", "α": "Lagrange multiplier for N", "β": "Lagrange multiplier for U; turns out β = 1/kT", "n_j": "occupation of level j", "n_i": "occupation of level i", "E_j": "energy of level j", "E_i": "energy of level i", "p_j": "probability of state j", "Z": "partition function", "j": "level index", "_j": "level index", "i": "level index", "S": "entropy", "k": "Boltzmann constant", "T": "temperature", "Q": "heat", "δ": "small amount of (heat, not a state function)", "m": "number of states", "ph": "phenomenological (thermodynamics)", "e": "Euler's number"},
   "12": {"Z": "partition function", "E_i": "energy of state i", "E_j": "energy of state j", "k": "Boltzmann constant", "T": "temperature", "β": "inverse temperature, β = 1/kT", "U": "internal energy", "N": "number of particles", "S": "entropy", "F": "free energy (Helmholtz)", "W": "multiplicity", "E": "energy of one particle", "Δ": "deviation from the mean", "λ": "dummy parameter, set to 0 at the end", "A": "the quantity to average", "A_j": "value of A in state j", "p_j": "probability of state j", "j": "state index", "i": "state index"},
   "13": {"q": "continuous state coordinate", "P": "probability density over states", "Z": "partition function", "E": "energy", "k": "Boltzmann constant", "T": "temperature", "β": "inverse temperature 1/kT", "m": "particle mass", "v": "velocity", "v_x": "velocity component x", "v_y": "velocity component y", "v_z": "velocity component z", "g_j": "degeneracy: number of states with energy E_j", "g_l": "degeneracy of level l", "g": "density of states", "E_j": "energy of level j", "E_l": "energy of level l", "l": "level index", "B_E": "region of state space with energy ≤ E", "V": "volume (of a state-space region)", "P_ε": "probability density of energies", "E_c": "threshold energy", "E_act": "activation energy", "k_0": "prefactor (collision rate, cross section)", "ε": "marks a density over energies"},
+  "14": {"v": "speed, the length |v⃗| of the velocity vector", "v_x": "velocity component in x", "v_y": "velocity component in y", "v_z": "velocity component in z", "P": "probability density in velocity space", "p": "probability", "p_B": "probability of a velocity in the region B", "B": "a region of velocity space", "cal:V": "a small volume (box) in velocity space", "w_x": "density of the x-component alone", "w_y": "density of the y-component alone", "w_z": "density of the z-component alone", "w_*": "density of the {s}-component alone", "γ": "width parameter of the Gaussian (separation constant), γ = m/2kT", "A": "normalization constant", "A_x": "normalization constant of w_x", "A_*": "normalization constant of w_{s}", "u": "integration variable", "m": "particle mass", "k": "Boltzmann constant", "T": "temperature", "E": "energy", "E_kin": "kinetic energy", "P_r": "probability density of the speed v", "v_max": "most probable speed", "π": "pi = 3.14159…", "e": "Euler's number, e ≈ 2.718", "Δ": "a small interval or volume", "φ": "azimuthal angle in velocity space", "ϑ": "polar angle in velocity space", "V": "volume in velocity space"},
+  "15": {"E": "energy (Hamiltonian) of one particle; with a bar: its mean", "m": "particle mass", "I": "moment of inertia", "v": "velocity (one component)", "ω": "angular velocity", "M": "m/2, coefficient of v²", "L": "I/2, coefficient of ω²", "C": "normalization constant", "P": "probability density over (v, ω)", "k": "Boltzmann constant", "T": "temperature", "A": "coefficient of the quadratic term", "x": "integration variable (a coordinate)", "q_i": "generalized coordinate i (a position, velocity or angle)", "q_*": "generalized coordinate {s}", "A_i": "coefficient of q_i² in the energy", "A_*": "coefficient of the quadratic term {s}", "i": "index of the degree of freedom", "f": "number of quadratic degrees of freedom", "N": "number of particles", "C_V": "heat capacity at constant volume", "π": "pi = 3.14159…", "e": "Euler's number, e ≈ 2.718"},
+  "16": {"n": "number of links pointing right", "N": "number of links (segments)", "P": "probability (density) of the end-to-end distance", "x": "end-to-end distance in 1D (in units of l)", "l": "length of one link", "L": "contour length L = Nl", "σ_N": "standard deviation of x for N links", "σ_R": "root-mean-square end-to-end distance", "R": "end-to-end distance |R⃗|", "S": "entropy of the chain", "S_0": "entropy of the unconstrained chain (constant)", "F": "free energy", "F_0": "constant part of the free energy", "U": "internal energy", "f": "force needed to hold the ends at distance R", "k": "Boltzmann constant", "T": "temperature", "r_i": "bond vector of link i", "π": "pi = 3.14159…", "e": "Euler's number, e ≈ 2.718"},
   "f:13.8": {"k": "rate constant (left) / Boltzmann constant (in kT)"},
   "f:9.6": { "N_A": "number of items of type A in the population", "N_B": "number of items of type B in the population", "N": "population size, N = N_A + N_B", "n": "sample size (number drawn)", "k": "number of type-A items in the sample", "P": "probability of exactly k type-A items" },
   "f:9.7": { "N_A": "number of items of type A", "N_B": "number of items of type B", "N": "population size", "n": "sample size", "k": "number of type-A items in the sample", "j": "how many of that type are already drawn", "p": "fraction of type A, p = N_A/N", "q": "fraction of type B, q = N_B/N", "P": "probability of exactly k type-A items" },
@@ -1347,6 +1421,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   document.querySelectorAll(".card").forEach(c => { const f = byId[c.id.slice(1).replace("-", ".")]; if (f) annotate(c, f.id, f.s); });
   annotate(document.getElementById("uebung"), "ue", "ue");
+  document.querySelectorAll(".tile[data-id]").forEach(t => { const f = byId[t.dataset.id]; if (f) annotate(t, f.id, f.s); });
   layoutWires();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(layoutWires);
   window.addEventListener("load", layoutWires);

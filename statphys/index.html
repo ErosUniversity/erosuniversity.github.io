@@ -157,7 +157,7 @@ a{color:var(--car)}
 <body>
 <header class="top">
   <h1>Werkbank</h1>
-  <div class="sub">Statistical physics · lectures 6–7 + Homework 2 · work it out with pen and paper</div>
+  <div class="sub">Statistical physics · lectures 6–8 + Homework 2 · work it out with pen and paper</div>
   <nav aria-label="Views">
     <a class="tab" href="#sitzung" id="tab-sitzung">Session</a>
     <a class="tab" href="#pfad" id="tab-pfad">All tasks</a>
@@ -228,6 +228,9 @@ const STATIONS = [
   { n: 11, title: "The Boltzmann distribution", lead: "Maximum entropy with N and U fixed, Lagrange multipliers, β = 1/kT." },
   { n: 12, title: "Everything from the partition function", lead: "U, S, F and fluctuations by differentiating ln Z." },
   { n: 13, title: "Continuous states, density of states, Arrhenius", lead: "Integrals over state space, g(E), energy distribution, reaction rates." },
+  { n: 14, title: "Maxwell's velocity distribution", lead: "Two symmetry assumptions force a Gaussian; normalization and Boltzmann fix it; the shell 4πv² gives the speeds." },
+  { n: 15, title: "Equipartition and heat capacity", lead: "Each quadratic degree of freedom carries kT/2, whatever its coefficient; C_V counts them." },
+  { n: 16, title: "Ideal polymer and entropic force", lead: "A chain is a random walk; its Gaussian end-to-end distance gives entropy, free energy and a spring force ∝ T." },
 ];
 const R = String.raw;
 const TASKS = [
@@ -488,6 +491,87 @@ const TASKS = [
     checks: ["same T in equilibrium", "⟨E_kin⟩ = (3/2)kT independent of mass", "⟨v²⟩ = 3kT/m: lighter particles move faster"] },
   { id: "k13", f: "13.8", kind: "chain", q: "On a blank sheet, rebuild the road from the Boltzmann distribution to the Arrhenius law, with the step on each arrow.",
     chain: [["11.7", "start: discrete Boltzmann"], ["13.1", "sum over states → integral over q"], ["13.3", "group states by energy: degeneracy"], ["13.4", "continuum: g(E) = dV(B_E)/dE"], ["13.6", "weight × number of states, normalize"], ["13.7", "tail above a threshold"], ["13.8", "rate ∝ tail above E_act"]] },
+  // ---------- 14 (VL 8)
+  { id: "r14.2", f: "14.2", kind: "recall", cue: "Maxwell's first assumption, written as an equation for the velocity density." },
+  { id: "r14.3", f: "14.3", kind: "recall", cue: "Maxwell's second assumption (isotropy), written as an equation." },
+  { id: "d14.5", f: "14.5", kind: "derive", q: "From the two assumptions to a Gaussian velocity density.",
+    start: R`P(v)=w_x(v_x)\,w_y(v_y)\,w_z(v_z),\qquad v=\sqrt{v_x^2+v_y^2+v_z^2}`, goal: R`P(\vec v)=A\,e^{-\gamma v^2}`,
+    steps: [
+      { hint: "Products are awkward to differentiate. Take the logarithm.", tex: R`\ln P(v)=\ln w_x+\ln w_y+\ln w_z` },
+      { hint: R`Differentiate both sides by $v_x$. On the left use the chain rule with $\partial v/\partial v_x=?$`, tex: R`\frac1P\frac{dP}{dv}\frac{v_x}{v}=\frac1{w_x}\frac{dw_x}{dv_x}`, why: "∂v/∂v_x = v_x/v; on the right only ln w_x depends on v_x" },
+      { hint: R`Divide by $v_x$ and look at which variables each side depends on.`, tex: R`\frac1P\frac1v\frac{dP}{dv}=\frac1{w_x}\frac1{v_x}\frac{dw_x}{dv_x}=\frac1{w_y}\frac1{v_y}\frac{dw_y}{dv_y}=-2\gamma`, why: "the x-term depends only on v_x, the y-term only on v_y, yet they are equal: both must be a constant" },
+      { hint: "Integrate the x-equation.", tex: R`\frac{d\ln w_x}{dv_x}=-2\gamma v_x\;\Rightarrow\;\ln w_x=-\gamma v_x^2+\text{const}\;\Rightarrow\;w_x=A_xe^{-\gamma v_x^2}` },
+      { hint: "Multiply the three components.", tex: R`P=A_xA_yA_z\,e^{-\gamma(v_x^2+v_y^2+v_z^2)}=A\,e^{-\gamma v^2}`, why: "isotropic, as required; γ > 0 or it could not be normalized" }] },
+  { id: "d14.7", f: "14.7", kind: "derive", q: R`Fix $A$ by normalization and $\gamma$ by comparison with Boltzmann.`,
+    start: R`P(\vec v)=Ae^{-\gamma(v_x^2+v_y^2+v_z^2)},\qquad\int_{-\infty}^\infty e^{-\gamma u^2}du=\sqrt{\pi/\gamma}`, goal: R`P(\vec v)=\Big(\frac m{2\pi kT}\Big)^{3/2}e^{-mv^2/2kT}`,
+    steps: [
+      { hint: "The exponential of a sum is a product: split the triple integral.", tex: R`1=A\Big(\int e^{-\gamma v_x^2}dv_x\Big)\Big(\int e^{-\gamma v_y^2}dv_y\Big)\Big(\int e^{-\gamma v_z^2}dv_z\Big)=A\Big(\frac\pi\gamma\Big)^{3/2}` },
+      { hint: R`Solve for $A$.`, tex: R`A=\Big(\frac\gamma\pi\Big)^{3/2}` },
+      { hint: R`Boltzmann says $P\propto e^{-E/kT}$ with $E=\frac m2v^2$. Compare exponents.`, tex: R`\gamma v^2=\frac{mv^2}{2kT}\;\Rightarrow\;\gamma=\frac m{2kT}` },
+      { hint: "Insert.", tex: R`P(\vec v)=\Big(\frac m{2\pi kT}\Big)^{3/2}e^{-mv^2/2kT}`, why: "each component: a Gaussian with variance σ² = 1/(2γ) = kT/m" }] },
+  { id: "r14.7", f: "14.7", kind: "recall", cue: R`The Maxwell velocity distribution $P(\vec v)$, normalized.` },
+  { id: "d14.9", f: "14.9", kind: "derive", q: "From the velocity density to the speed distribution and the most probable speed.",
+    start: R`P(\vec v)=\Big(\frac m{2\pi kT}\Big)^{3/2}e^{-mv^2/2kT}`, goal: R`v_{max}=\sqrt{\frac{2kT}m}`,
+    steps: [
+      { hint: R`All velocities with speed between $v$ and $v+dv$ form a thin shell. Its volume?`, tex: R`dV=4\pi v^2\,dv` },
+      { hint: R`$P(\vec v)$ is constant on the shell.`, tex: R`P_r(v)=4\pi v^2\Big(\frac m{2\pi kT}\Big)^{3/2}e^{-mv^2/2kT}` },
+      { hint: R`Differentiate $v^2e^{-mv^2/2kT}$ and set to zero.`, tex: R`2v\,e^{-mv^2/2kT}-v^2\frac{mv}{kT}e^{-mv^2/2kT}=0` },
+      { hint: R`Divide by $v\,e^{-mv^2/2kT}$.`, tex: R`2-\frac m{kT}v^2=0\;\Rightarrow\;v_{max}=\sqrt{\frac{2kT}m}`, why: "the v² from the shell beats the falling exponential until v_max" }] },
+  { id: "r14.8", f: "14.8", kind: "recall", cue: R`The distribution of speeds $P_r(v)$ in 3D, and how 2D (Rayleigh) differs.` },
+  { id: "c14.9", f: "14.9", kind: "compute", q: R`Most probable speed of a nitrogen molecule ($m=4.65\cdot10^{-26}\ \mathrm{kg}$) at $300\ \mathrm K$?`,
+    inputs: [{ label: R`$v_{max}$`, ans: 422.08, unit: "m/s" }],
+    sol: [{ tex: R`v_{max}=\sqrt{\frac{2kT}m}=\sqrt{\frac{2\cdot1.381\cdot10^{-23}\cdot300}{4.65\cdot10^{-26}}}\ \tfrac{\mathrm m}{\mathrm s}=422\ \tfrac{\mathrm m}{\mathrm s}`, why: "√2 times the σ of one component (298 m/s)" }] },
+  { id: "e14", f: "14.5", kind: "explain", q: "Why must the velocity density be a Gaussian, before any Boltzmann distribution is used?",
+    model: "Independence says the density is a product of one function per component; isotropy says it depends only on the length of v. Taking the logarithm turns the product into a sum, and the only functions for which a sum over components depends only on v_x² + v_y² + v_z² are quadratics: ln w_x = −γ v_x² + const. So each component is a Gaussian. Boltzmann is only needed to fix the width, γ = m/2kT.",
+    checks: ["independent components ⇒ product w_x w_y w_z", "isotropy ⇒ depends only on |v|", "log turns product into sum ⇒ separation constant", "solution ln w = −γv² + const", "Boltzmann only fixes γ = m/2kT"] },
+  // ---------- 15
+  { id: "d15.3", f: "15.3", kind: "derive", q: R`Show $\int Ax^2e^{-Ax^2}dx=\frac12\int e^{-Ax^2}dx$ without integrating by parts.`,
+    start: R`\int_{-\infty}^\infty e^{-Ax^2}dx=\sqrt{\frac\pi A}`, goal: R`\int Ax^2e^{-Ax^2}dx=\frac12\sqrt{\frac\pi A}`,
+    steps: [
+      { hint: R`Which derivative of $e^{-Ax^2}$ pulls down an $x^2$?`, tex: R`Ax^2e^{-Ax^2}=-A\frac{d}{dA}e^{-Ax^2}`, why: "the differentiation trick of 4.7, now with respect to the parameter A" },
+      { hint: "Swap derivative and integral.", tex: R`\int Ax^2e^{-Ax^2}dx=-A\frac{d}{dA}\sqrt{\frac\pi A}` },
+      { hint: R`$\frac{d}{dA}A^{-1/2}=?$`, tex: R`=-A\Big(-\frac12\Big)\sqrt{\frac\pi{A^3}}=\frac12\sqrt{\frac\pi A}` },
+      { hint: R`Now put $A\to A/kT$ in the exponent.`, tex: R`\int Ax^2e^{-Ax^2/kT}dx=\frac{kT}2\int e^{-Ax^2/kT}dx`, why: "inside the average, Ax² can be replaced by kT/2: the result does not depend on A" }] },
+  { id: "d15.4", f: "15.4", kind: "derive", q: "Mean energy of a molecule with one translational and one rotational degree of freedom.",
+    start: R`E=Mv^2+L\omega^2,\qquad P(v,\omega)=C\,e^{-(Mv^2+L\omega^2)/kT}`, goal: R`\bar E=2\cdot\frac{kT}2`,
+    steps: [
+      { hint: R`Write $\langle E\rangle$ as a double integral and split the sum in $E$.`, tex: R`\bar E=C\!\int\!\!\int(Mv^2+L\omega^2)\,e^{-Mv^2/kT}e^{-L\omega^2/kT}dv\,d\omega` },
+      { hint: R`Use $1/C=\int e^{-Mv^2/kT}dv\int e^{-L\omega^2/kT}d\omega$; what cancels in each term?`, tex: R`\bar E=\frac{\int Mv^2e^{-Mv^2/kT}dv}{\int e^{-Mv^2/kT}dv}+\frac{\int L\omega^2e^{-L\omega^2/kT}d\omega}{\int e^{-L\omega^2/kT}d\omega}`, why: "the integral over the other variable appears above and below" },
+      { hint: "Apply the moment trick (15.3) to each term.", tex: R`\bar E=\frac{kT}2+\frac{kT}2=kT`, why: "independent of mass M and moment of inertia L" },
+      { hint: R`Generalize to $E=\sum_iA_iq_i^2$.`, tex: R`\bar E=f\,\frac{kT}2` }] },
+  { id: "r15.4", f: "15.4", kind: "recall", cue: "The equipartition theorem: statement and formula." },
+  { id: "r15.5", f: "15.5", kind: "recall", cue: R`Total energy and heat capacity $C_V$ for $N$ particles with $f$ degrees of freedom; values for a monatomic and a diatomic gas.` },
+  { id: "c15.5a", f: "15.4", kind: "compute", q: R`Mean kinetic energy of one helium atom at $300\ \mathrm K$, in eV? ($k=8.617\cdot10^{-5}\ \mathrm{eV/K}$)`,
+    inputs: [{ label: R`$\bar E$`, ans: 0.038778, unit: "eV" }],
+    sol: [{ tex: R`f=3\;\Rightarrow\;\bar E=\tfrac32kT`, why: "three translational degrees of freedom" }, { tex: R`=1.5\cdot8.617\cdot10^{-5}\cdot300\ \mathrm{eV}=0.0388\ \mathrm{eV}` }] },
+  { id: "c15.5b", f: "15.5", kind: "compute", q: R`Molar heat capacity $C_V$ of a diatomic gas such as N₂ near room temperature? ($R=N_Ak=8.314\ \mathrm{J/(mol\,K)}$)`,
+    inputs: [{ label: R`$C_V$`, ans: 20.786, unit: "J/(mol K)" }],
+    sol: [{ tex: R`f=3+2=5\;\Rightarrow\;C_V=\tfrac52N_Ak=\tfrac52R`, why: "rotation about the bond axis and vibration are frozen at room temperature" }, { tex: R`=2.5\cdot8.314=20.8\ \tfrac{\mathrm J}{\mathrm{mol\,K}}` }] },
+  { id: "e15", f: "15.4", kind: "explain", q: "Why does every quadratic degree of freedom get the same kT/2, whether it belongs to a heavy or a light particle?",
+    model: "In the Boltzmann factor e^{−Aq²/kT} the coefficient A only rescales the coordinate: substituting u = √A q removes it completely from the average of Aq². A heavy particle moves more slowly (smaller ⟨v²⟩), but m⟨v²⟩/2 stays kT/2. The independence of A comes from the energy being quadratic; for other powers the share would be different.",
+    checks: ["A only rescales the coordinate (substitution)", "⟨Aq²⟩ = kT/2 independent of A", "heavier ⇒ slower, same energy", "needs a quadratic energy term and equilibrium"] },
+  // ---------- 16
+  { id: "r16.1", f: "16.1", kind: "recall", cue: R`The ideal 1D chain as a random walk: $P(n,N)$, and the end-to-end distance in terms of $n$.` },
+  { id: "r16.3", f: "16.3", kind: "recall", cue: R`Gaussian 3D chain: $P(N,\vec R)$ and the root-mean-square extension.` },
+  { id: "c16.3", f: "16.3", kind: "compute", q: R`A polymer has $N=10\,000$ links of length $l=0.5\ \mathrm{nm}$. Root-mean-square end-to-end distance?`,
+    inputs: [{ label: R`$\sqrt{\langle R^2\rangle}$`, ans: 50, unit: "nm" }],
+    sol: [{ tex: R`\sqrt{\langle R^2\rangle}=\sqrt N\,l=100\cdot0.5\ \mathrm{nm}=50\ \mathrm{nm}`, why: "the contour length is Nl = 5000 nm: the coil is 100 times shorter" }] },
+  { id: "d16.5", f: "16.5", kind: "derive", q: "From the Gaussian chain to the entropic spring force.",
+    start: R`P(N,\vec R)\propto e^{-3R^2/2Nl^2},\qquad S=k\ln\Omega,\quad\Omega\propto P`, goal: R`f=\frac{3kT}{Nl^2}R`,
+    steps: [
+      { hint: R`The number of conformations with end-to-end vector $\vec R$ is proportional to $P$. Take $k\ln$.`, tex: R`S(N,R)=k\ln P+\text{const}=-\frac32k\frac{R^2}{Nl^2}+S_0` },
+      { hint: R`$F=U-TS$. Does the energy of a freely jointed chain depend on $R$?`, tex: R`F(N,R)=\frac32kT\frac{R^2}{Nl^2}+F_0`, why: "no: U is independent of R, only the entropy term changes" },
+      { hint: "Force = derivative of the free energy by the extension.", tex: R`f=\frac{\partial F}{\partial R}=\frac{3kT}{Nl^2}R`, why: "a Hooke spring, stiffness 3kT/Nl², growing with temperature" }] },
+  { id: "r16.5", f: "16.5", kind: "recall", cue: "The entropic force of an ideal chain held at extension R." },
+  { id: "c16.5", f: "16.5", kind: "compute", q: R`Chain with $N=1000$ links of $l=1\ \mathrm{nm}$ at $300\ \mathrm K$, held at $R=100\ \mathrm{nm}$. Force in piconewtons?`,
+    inputs: [{ label: R`$f$`, ans: 1.2426, unit: "pN" }],
+    sol: [{ tex: R`kT=1.381\cdot10^{-23}\cdot300\ \mathrm J=4.14\cdot10^{-21}\ \mathrm J`, why: "≈ 4.1 pN·nm, the natural unit in biophysics" },
+          { tex: R`f=\frac{3kT\,R}{Nl^2}=\frac{3\cdot4.14\ \mathrm{pN\,nm}\cdot100\ \mathrm{nm}}{1000\ \mathrm{nm^2}}=1.24\ \mathrm{pN}`, why: "the scale of forces that optical tweezers measure on DNA" }] },
+  { id: "e16", f: "16.5", kind: "explain", q: "A stretched rubber band (or polymer) pulls back harder when you heat it. Why?",
+    model: "A stretched chain has far fewer possible conformations than a coiled one, so its entropy is lower. The free energy F = U − TS rises with extension only through −TS, since the energy of a freely jointed chain doesn't depend on R. The restoring force ∂F/∂R = 3kT R/(Nl²) is therefore proportional to T: the hotter, the stronger the drive back to the many coiled states.",
+    checks: ["stretched ⇒ fewer conformations ⇒ lower S", "U independent of R; F = U − TS", "f = 3kT R/(Nl²) ∝ T", "a force with no energy change: entropic"] },
+  { id: "k16", f: "16.5", kind: "chain", q: "On a blank sheet, rebuild the road from the random walk to the entropic force of a polymer, with the step on each arrow.",
+    chain: [["4.5", "a chain of N links = N coin flips"], ["16.1", "end-to-end distance (2n − N) l"], ["16.2", "CLT: Gaussian for long chains"], ["16.3", "three independent components"], ["16.4", "S = k ln P, then F = −TS + const"], ["16.5", "f = ∂F/∂R"]] },
 ];
 
 /* symbols defined by the homework sheets (shown in the legend and used for tooltips) */
