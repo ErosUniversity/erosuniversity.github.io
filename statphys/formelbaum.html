@@ -49,6 +49,8 @@
   section { display: grid; gap: 18px; }
   .lead { max-width: 70ch; text-wrap: pretty; }
   .note { font-size: 15px; color: var(--ink-soft); }
+  .say { margin: 6px 0 10px; padding: 8px 12px; border-left: 3px solid var(--carmine); background: color-mix(in srgb, var(--carmine) 6%, transparent); font-size: 16px; line-height: 1.5; text-wrap: pretty; }
+  .say > span { display: block; font: 500 11px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--carmine); margin-bottom: 2px; }
 
   /* legend + threads */
   .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font: 12px var(--mono); color: var(--ink-soft); align-items: center; }
@@ -835,6 +837,138 @@ const F = [
     note: String.raw`The force needed to hold the ends at distance $R$; the chain pulls back with $-f$. It is a Hooke spring with stiffness $3kT/Nl^2$: linear in $R$, proportional to $T$, created only by the drive to maximize entropy. Gas expansion (10.4) is the same kind of force.`, deps: ["16.4", "~10.4"] },
 ];
 
+/* each formula read aloud, symbol by symbol */
+const SAY = {
+"1.1": "The relative frequency M₀ is the number of outcomes 0 divided by the number of all trials N, and the same for M₁. As N goes to infinity, they settle at 0.625 and 0.375.",
+"1.2": "The probability of “heads, heads” is the number of times KK occurred divided by the number of all trials, which is the sum of the counts of all four outcomes.",
+"1.3": "The probability that X shows heads is the limit, for infinitely many throws n, of the number of heads divided by n; for a fair coin it is one half.",
+"1.4": "The probability of A is the number of ensemble members in state A divided by the size N of the ensemble; this is what we call p of A, or the measure μ of A.",
+"1.5": "The probability of bin j is its count nⱼ divided by the total n. It follows that all these probabilities add up to one.",
+"2.1": "A probability space is the triple: sample space Ω, σ-algebra σ and measure μ. A random variable X maps each outcome ω in Ω to a point in ℝⁿ.",
+"2.2": "The whole sample space Ω belongs to the σ-algebra. If an event A belongs to it, then its complement (everything in Ω except A, written Ω ∖ A) belongs to it too. If events A₁, A₂, … belong to it, then their union also does.",
+"2.3": "For two coins the sample space has four outcomes, so it has 2⁴ = 16 subsets. An observer who only sees “equal or different” has the σ-algebra made of Ω, the empty set, {KK, LL} and {LK, KL}.",
+"2.4": "The measure μ assigns every event in σ a number between 0 and 1. It is never negative, the whole space has measure 1, and for disjoint events the measure of their union is the sum of their measures. From this it follows that the complement of A has measure 1 minus the measure of A.",
+"2.5": "If A and B have no outcome in common (their intersection is empty), then the probability of A or B is the probability of A plus the probability of B.",
+"2.6": "The probability of A given B equals the probability of A and B together, divided by the probability of B.",
+"2.7": "The probability of A and B equals the probability of A times the probability of B given A, and equally the probability of B times the probability of A given B.",
+"2.8": "The probability of A given B equals the probability of B given A, times the probability of A, divided by the probability of B.",
+"2.9": "Knowing B does not change the probability of A, if and only if the probability of A and B is the product of their probabilities.",
+"2.10": "Each pair of events has joint probability one quarter, which equals the product of their probabilities, so they are pairwise independent. But all three together have probability 0, not one eighth, so they are not mutually independent.",
+"2.11": "A uniform point on the sphere has density 1/(4π). In angles its density is ½ sin φ times 1/(2π). Conditioning on the great circle θ = 0 gives ½ sin φ, which is not the uniform 1/π one might expect.",
+"3.1": "A random variable X maps the sample space to the real numbers, such that for every x the set of outcomes with X(ω) ≤ x is an event in σ. Example: X(heads) = 1, X(tails) = 0.",
+"3.2": "The cumulative distribution of X at x is the probability that X is at most x. At minus infinity it is the measure of the empty set, 0; at plus infinity it is the measure of Ω, 1.",
+"3.3": "The cumulative distribution is the integral of the density from minus infinity up to x. The probability that X lies between a and b is the integral of the density from a to b, which is the difference of the cumulative distribution at b and at a.",
+"3.4": "The mean of j is the sum over all j of j times its probability; the mean of j² and of any f(j) are built the same way. The variance is the mean of j² minus the square of the mean.",
+"3.5": "The probability of the interval from a to b is the integral of the density ρ over it, and the integral over all of ℝ is 1. The mean of f(x) is the integral of f(x) times ρ(x). The variance is the mean of x² minus the square of the mean of x.",
+"3.6": "The probability that the first head comes on throw n is one half to the power n. The expected payout over n throws is a sum of n terms each equal to one half, so it is n/2, which grows without bound.",
+"3.7": "The probabilities of all values add up to one. The mean of a sum is the sum of the means, and a constant factor can be pulled out of the mean.",
+"3.8": "The mean deviation from the mean is zero. The variance is the mean squared deviation, which equals the mean of v² minus the square of the mean of v, and it is never negative. The standard deviation is its square root.",
+"4.1": "The total number of steps n is the number of right steps plus left steps. The net displacement m is right steps minus left steps, and the position x is m times the step length l.",
+"4.2": "One particular path with n_R steps to the right and n_L to the left has probability p multiplied n_R times and q multiplied n_L times, that is p to the n_R times q to the n_L.",
+"4.3": "The probability of ending with n_R right and n_L left steps is the number of such paths, Z, times the probability of each one.",
+"4.4": "The number of paths is n factorial divided by n_R factorial times n_L factorial, which is “n choose n_R”. The same numbers are the coefficients when (a + b)ⁿ is multiplied out.",
+"4.5": "The probability of n_R right steps out of n is “n choose n_R” times p to the n_R times q to the remaining steps. Written with the displacement m: n_R = (n + m)/2 and n_L = (n − m)/2.",
+"4.6": "Summing the binomial probabilities over every possible n_R gives (p + q)ⁿ by the binomial theorem, and since p + q = 1 this is 1.",
+"4.7": "Applying p times the derivative with respect to p to p to the n_R pulls down the exponent: the result is n_R times p to the n_R.",
+"4.8": "The mean number of right steps is p times the derivative of (p + q)ⁿ, which is n p (p + q)ⁿ⁻¹ = n p. Likewise the mean number of left steps is n q.",
+"4.9": "The mean of n_R² is obtained by applying “p times derivative by p” twice to (p + q)ⁿ, giving p [n + p n (n − 1)].",
+"4.10": "The variance of n_R is the mean of n_R² minus the square of the mean, which simplifies to n p q.",
+"4.11": "The standard deviation divided by the mean is √(npq)/(np) = √(q/p) times 1 over √n. For n around 10²⁴ this is about 10⁻¹²: relative fluctuations vanish.",
+"4.12": "The mean displacement is 2np − n. Its variance is 4npq; for p = q = ½ the standard deviation is √n, so relative to the number of steps it shrinks like 1/√n.",
+"4.13": "A particle is in volume 1 with probability p = V₁/V and in volume 2 with q = V₂/V. One arrangement with n₁ particles in volume 1 has probability p to the n₁ times q to the rest; the macrostate (n₁, n₂) multiplies this by the number of arrangements.",
+"4.14": "The probability that n_b receptors are bound and n_u unbound is the number of ways to choose which are bound, times p to the n_b, times q to the n_u.",
+"5.1": "n factorial is the exponential of the sum of ln k for k from 1 to n; so ln n! is that sum.",
+"5.2": "The sum of ln k is approximately the integral of ln x from 1 to n, which is n ln n − n + 1. Therefore ln n! is approximately n ln n − n.",
+"5.3": "n factorial is approximately (n/e) to the power n times √(2πn); the ratio of the two tends to 1 as n goes to infinity.",
+"5.4": "The entropy is minus Boltzmann's constant times the sum over all states of pᵢ times ln pᵢ.",
+"5.5": "Inside a macrostate every microstate has the same probability, one over the number of microstates, which is n₁! n₂! divided by n!.",
+"5.6": "A more precise Stirling: ln n! is approximately n ln n − n + ½ ln n + ½ ln(2π).",
+"6.1": "The binomial probability of k events in n trials, with mean pn. Let n go to infinity and p to zero so that the mean stays fixed at k₀; then p = k₀/n.",
+"6.2": "As n goes to infinity, (1 − x/n) to the power n tends to e⁻ˣ, (1 − x/n) to the power −k tends to 1, and n!/((n−k)! nᵏ) tends to 1.",
+"6.3": "The probability of exactly k events, when k₀ are expected, is k₀ to the k over k factorial, times e to the minus k₀.",
+"6.4": "The mean of k is e^(−k₀) times k₀ times the derivative by k₀ of the series Σ k₀ᵏ/k!, which is e^(−k₀) k₀ e^(k₀) = k₀.",
+"6.5": "The mean of k² is k₀ + k₀², so the variance equals the mean, k₀, and the standard deviation is √k₀.",
+"6.6": "The probability of an event in a short interval Δt is the rate λ times Δt. The expected number in time T is the number of intervals times that probability, λT; so the rate is the expected count per time.",
+"6.7": "The probability of exactly k events in time T at rate λ is (λT)ᵏ over k!, times e^(−λT). For T = 1 this is the Poisson distribution with mean λ.",
+"6.8": "The probability that the first event comes at time τ (within Δt) is the probability of no event up to τ, e^(−λτ), times the probability of an event in Δt, λΔt. So the waiting-time density is λ e^(−λτ).",
+"6.9": "With mean μ = pn and standard deviation σ = √(pqn), the standardized variable z = (k − μ)/σ has mean 0 and mean square 1, and for large n its density becomes 1/√(2π) times e to the minus z²/2.",
+"7.1": "A density is never negative and integrates to one. The n-th moment is the integral of xⁿ times p(x), and the mean of any f(x) is the integral of f(x) p(x).",
+"7.2": "The characteristic function at φ is the mean of e^(iφx): the integral of e^(iφx) times the density.",
+"7.3": "The characteristic function at zero is one, its first derivative at zero is i times the mean, and the n-th moment is the n-th derivative at zero divided by iⁿ.",
+"7.4": "For the exponential density the characteristic function is λ/(λ − iφ). From it: the mean is 1/λ, the mean square 2/λ², and the n-th moment n!/λⁿ.",
+"7.5": "The characteristic function is its own Taylor series around zero: the sum over n of (iφ)ⁿ over n! times the n-th moment.",
+"7.6": "The density is recovered as 1/(2π) times the integral of e^(−iφx) times the characteristic function over φ (the inverse Fourier transform).",
+"7.7": "If y = ax + b, then the characteristic function of y is e^(ibφ) times the characteristic function of x evaluated at aφ.",
+"7.8": "If y is the sum of two independent variables, its characteristic function is the product of their characteristic functions.",
+"8.1": "One mole contains 6.022 × 10²³ particles.",
+"8.2": "The rate of change of the state x in time is a fixed function f of the state, and the state at time zero is x₀: the future is fully determined.",
+"8.3": "The next value is λ times the current value times one minus it. At λ = 4, starting points that differ in the seventh decimal end up far apart after 500 steps.",
+"8.4": "The uncertainty in position times the uncertainty in momentum is at least ℏ/2.",
+"8.5": "Each step removes the fraction λ of the current value; for λ between 0 and 1 the value decays to zero.",
+"8.6": "The same relaxation, plus a random kick εₙ between −σ and σ at every step; after many more than 1/λ steps the values fluctuate around zero.",
+"8.7": "The fraction of trajectories found within Δx of x at time t estimates the density. In the limit of infinitely many trajectories and vanishing Δx it is the probability density p(x, t).",
+"8.8": "The change of Xᵢ in a short time is a deterministic drift f times dt plus a noise amplitude g times a random increment dW.",
+"8.9": "The density changes in time by minus the x-derivative of drift times density, plus the second x-derivative of diffusion times density; the diffusion coefficient is g²/2.",
+"8.10": "The density in phase space changes in time by minus the sum, over all coordinates and momenta, of its gradient times their velocities: probability flows along the trajectories.",
+"8.11": "The density changes in time by minus the sum over all components of the x-derivative of fᵢ times P: probability is conserved and carried along by the flow f.",
+"9.1": "One step has characteristic function q + p e^(iφ); n independent steps multiply, giving (q + p e^(iφ))ⁿ. Its first derivative at zero divided by i gives the mean, np.",
+"9.2": "The characteristic function of the binomial with p = k₀/n tends, as n goes to infinity, to exp(k₀ (e^(iφ) − 1)), the characteristic function of the Poisson distribution.",
+"9.3": "For the standardized number of right steps z, the characteristic function tends to e^(−φ²/2) as n grows: the characteristic function of the standard normal distribution.",
+"9.4": "With position x = ml and time t = nΔt, the mean square displacement l²n equals 2Dt with D = l²/(2Δt). The density then obeys the diffusion equation, whose solution is a Gaussian that spreads like √(4Dt).",
+"9.5": "The entropy of a macrostate is k_B times the log of its number of microstates, which is approximately −k_B n [x ln x + (1−x) ln(1−x)], where x is the fraction n₁/n.",
+"9.6": "The probability of drawing exactly k type-A items in n draws without replacement is (ways to choose k of the N_A) times (ways to choose n−k of the N_B), divided by (ways to choose n of all N).",
+"9.7": "Written as products of fractions, the hypergeometric probability tends, for a very large population with fraction p of type A, to the binomial “n choose k” pᵏ qⁿ⁻ᵏ.",
+"9.8": "Summing the Poisson probabilities over all n gives e^(−λ) times the series of λⁿ/n!, which is e^(−λ) times e^(λ) = 1.",
+"10.1": "The probability of the macrostate n₁ is the number of microstates Ω(n₁), “n choose n₁”, times the probability p^(n₁) q^(n−n₁) that every one of those microstates has.",
+"10.2": "The entropy is Boltzmann's constant times the logarithm of the number of microstates Ω.",
+"10.3": "For two independent systems the number of microstates is the product Ω₁Ω₂. The logarithm of a product is a sum, so the entropy is S₁ + S₂.",
+"10.4": "The number of positions per particle grows with the volume ratio. For N particles S = Nk ln Z, so the entropy change on expansion is Nk times ln(V₂/V₁), which for one mole is R ln(V₂/V₁).",
+"10.5": "Level i has energy ℏω(i + ½). The particle numbers nᵢ add up to the fixed N, and the nᵢ times the energies add up to the fixed total energy U.",
+"10.6": "The number of microstates is N factorial divided by the product of the factorials of all occupation numbers.",
+"10.7": "The log of Ω is ln N! minus the sum of ln nᵢ!; with Stirling it is approximately N ln N minus the sum of nᵢ ln nᵢ.",
+"11.1": "At the maximum, the derivative by nⱼ of ln Ω minus α times N minus β times U is zero. That gives −ln nⱼ − (1 + α) − βEⱼ = 0, so nⱼ = e^(−α′) e^(−βEⱼ).",
+"11.2": "The probability of state j is its occupation divided by N, which is e^(−βEⱼ) divided by the sum of e^(−βEᵢ) over all states. That sum is the partition function Z.",
+"11.3": "The total energy is the sum of occupation times energy; written out it is N times the Boltzmann-weighted average energy. This fixes β, but only implicitly.",
+"11.4": "Since N is fixed, d ln N = 0. This equals −dα′ plus the change of ln Σ e^(−βEᵢ), which is −(U/N) dβ. So dα′ = −(U/N) dβ.",
+"11.5": "At the maximum, ln Ω equals N ln N plus the sum of nᵢ (α′ + βEᵢ), which is N ln N + α′N + βU.",
+"11.6": "Changing ln Ω_max gives N dα′ + U dβ + β dU; the first two cancel, leaving β dU. So the statistical entropy changes by kβ dU.",
+"11.7": "Thermodynamics says the entropy change is the heat divided by T, here dU/T. Setting this equal to kβ dU gives β = 1/(kT), so pⱼ = e^(−Eⱼ/kT)/Z.",
+"11.8": "Without the energy constraint the condition is that the derivative of ln W − αN by nⱼ vanishes, so every nⱼ is the same constant, N/m: the uniform distribution.",
+"12.1": "The partition function is the sum, over all states i, of e to the minus Eᵢ over kT.",
+"12.2": "The derivative of ln Z by β is minus the Boltzmann-weighted average of the energies. So the internal energy is −N times that derivative, or N k T² times the derivative of ln Z by T.",
+"12.3": "The entropy is k ln W_max, which equals kN ln Z plus U/T, or kN ln Z plus NkT times the T-derivative of ln Z.",
+"12.4": "The free energy F = U − TS; inserting S, the U terms cancel and F = −kTN ln Z.",
+"12.5": "The mean energy is minus the first derivative of ln Z by β, and the mean squared deviation of the energy (its variance) is the second derivative.",
+"12.6": "If every energy is shifted by λ times a quantity Aⱼ, the mean of A is −1/β times the derivative of ln Z by λ, taken at λ = 0.",
+"13.1": "For continuous states the sum becomes an integral over q. The density of state q is e^(−E(q)/kT) divided by Z, and Z is the integral of e^(−βE(q)) over q.",
+"13.2": "The density of the velocity vector is the Boltzmann factor of the kinetic energy m(vₓ² + v_y² + v_z²)/2 divided by Z, the triple integral of that factor over all velocities.",
+"13.3": "The probability of energy Eⱼ is the number of states with that energy, gⱼ, times the Boltzmann factor, divided by the same sum over all levels l.",
+"13.4": "The density of states at E is the derivative by E of the volume of the region B_E, the set of all states with energy at most E.",
+"13.5": "For E = mv²/2 in 1D, the velocities with energy at most E fill an interval of length 2√(2E/m); its derivative by E is √(2/(mE)).",
+"13.6": "The density of energies is the Boltzmann factor times the density of states, divided by the integral of the same product over all energies.",
+"13.7": "The probability that the energy is at least E_c is the integral of the energy density from E_c to infinity.",
+"13.8": "The rate constant is a prefactor k₀ times the probability of an energy above the activation energy, and so it is proportional to e^(−E_act/kT).",
+"14.1": "The probability of a velocity in the small box is the density P at that velocity times the box volume Δvₓ Δv_y Δv_z. The probability of a region B is the integral of P over B.",
+"14.2": "The velocity density is the product of one density for each component: wₓ of vₓ times w_y of v_y times w_z of v_z.",
+"14.3": "The velocity density depends only on the speed v, the length √(vₓ² + v_y² + v_z²) of the velocity vector, not on its direction.",
+"14.4": "The quantity (1/P)(1/v) dP/dv equals (1/wₓ)(1/vₓ) dwₓ/dvₓ, and the same for y and z. Since each side depends on a different variable, all equal the same constant −2γ.",
+"14.5": "The derivative of ln wₓ by vₓ is −2γvₓ, so wₓ is a constant times e^(−γvₓ²). Multiplying the three components gives A e^(−γv²).",
+"14.6": "Requiring total probability one: A times the cube of the Gaussian integral √(π/γ) must equal 1, so A = (γ/π)^(3/2).",
+"14.7": "Comparing with the Boltzmann factor, E_kin/kT = γv², gives γ = m/(2kT). The Maxwell density is (m/(2πkT))^(3/2) times e^(−mv²/2kT).",
+"14.8": "The probability of a speed between v and v + dv is the velocity density times the volume 4πv² dv of the spherical shell. So the speed density is 4πv² times the Maxwell density.",
+"14.9": "Setting the derivative of the speed density to zero gives 2 − mv²/kT = 0, so the most probable speed is √(2kT/m). In 2D the density is proportional to v e^(−mv²/2kT) instead.",
+"15.1": "The energy is translational mv²/2 plus rotational Iω²/2, written Mv² + Lω². Its Boltzmann density is C e^(−(Mv² + Lω²)/kT), and 1/C is the product of the two Gaussian integrals.",
+"15.2": "The mean energy is the Boltzmann average of Mv² plus the Boltzmann average of Lω²; each is an integral of the term times its Gaussian, divided by the integral of the Gaussian.",
+"15.3": "The integral of Ax² e^(−Ax²) is −A times the A-derivative of the Gaussian integral √(π/A), which is ½ √(π/A). With kT in the exponent: inside the integral, Ax² can be replaced by kT/2.",
+"15.4": "If the energy is a sum of f terms Aᵢqᵢ², each quadratic in one coordinate, the mean energy is f times kT/2.",
+"15.5": "N particles with f quadratic degrees of freedom have mean energy NfkT/2, so the heat capacity at constant volume, the T-derivative, is Nfk/2: (3/2)Nk for a point-particle gas, (5/2)Nk for a diatomic gas.",
+"16.1": "The probability that n of N links point right is “N choose n” times one half to the power N. The end-to-end distance is (2n − N) times the link length l, and the contour length is N l.",
+"16.2": "For a long chain the end-to-end distance x is Gaussian, 1/√(2πσ²) e^(−x²/2σ²), with variance σ² = ⟨x²⟩ = N in units of l².",
+"16.3": "In 3D the end-to-end vector R has density (3/(2πσ_R²))^(3/2) e^(−3R²/2σ_R²), where σ_R² = ⟨R²⟩ = Nl². The root-mean-square distance is √N times l.",
+"16.4": "The entropy is −(3/2) k R²/(Nl²) plus a constant: it decreases as the chain is stretched. The free energy U − TS is (3/2) kT R²/(Nl²) plus a constant.",
+"16.5": "The force needed to hold the ends at distance R is the R-derivative of the free energy, 3kT/(Nl²) times R: a spring force proportional to R and to T."
+};
+
 const THREADS = [
   { name: "From counting to measure", desc: "The frequency becomes an axiom, then a distribution.", ids: ["1.1", "1.4", "2.4", "3.2", "3.3", "8.7"] },
   { name: "Independence means multiply", desc: "One definition behind paths, waiting times and CF products.", ids: ["2.9", "4.2", "3.6", "6.8", "7.8", "9.1"] },
@@ -883,6 +1017,7 @@ S.forEach(sec => {
           ${sec.ext ? '<span class="tag">not on the slides</span>' : ""}
           <h3>${f.title}</h3>
           <div class="tex" data-tex="${encodeURIComponent(f.tex)}"></div>
+          ${SAY[f.id] ? `<p class="say"><span>In words</span>${SAY[f.id]}</p>` : ""}
           <p class="ann">${f.note}</p>
           <div class="links">
             ${f.up.length ? `<span class="lbl">builds on</span>${f.up.map(d => chip(d.id, d.concept ? "c" : "up")).join("")}` : `<span class="lbl">root</span>`}
@@ -1119,6 +1254,7 @@ function openDrawer(id) {
     <div class="dno">${f.id} · ${sec.title} · ${f.src}</div>
     <h3>${f.title}</h3>
     <div class="dtex"></div>
+    ${SAY[f.id] ? `<p class="say"><span>In words</span>${SAY[f.id]}</p>` : ""}
     <p class="dnote">${f.note}</p>
     <p class="note">Hover any symbol in a formula for its meaning.</p>
     <h4 class="up">↑ Comes from</h4>

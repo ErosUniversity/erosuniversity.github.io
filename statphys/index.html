@@ -89,6 +89,7 @@ a{color:var(--car)}
 .tool a:hover{border-color:var(--car)}
 .tool .tt{font-size:15px;overflow-x:auto}
 .tool .tt .katex{font-size:1em}
+.tool .tsay{font-size:14px;color:var(--soft);margin:0 0 6px}
 .spacer{flex:1}
 .bar{position:sticky;bottom:0;margin:12px -28px 0 -88px;padding:12px 28px 14px 88px;background:color-mix(in srgb,var(--paper) 94%,transparent);backdrop-filter:blur(3px);border-top:1px solid var(--rule);display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;border-radius:0 0 4px 4px}
 .btn{border:1.5px solid var(--ink);background:var(--paper);border-radius:8px;min-height:44px;padding:8px 16px;cursor:pointer;font-size:16px;display:inline-flex;align-items:center;gap:8px}
@@ -642,7 +643,7 @@ function toolsHTML(t) {
   const f = FM[t.f]; if (!f || t.kind === "chain") return "";
   const ups = (f.deps || []).map(d => d.replace("~", "")).filter(d => FM[d]);
   if (!ups.length) return "";
-  return `<details class="tools"><summary>Stuck? The formulas this builds on (${ups.length})</summary>${ups.map(d => `<div class="tool"><a href="${anchorOf(d)}">${d}</a><span class="tt" data-t="${encodeURIComponent(FM[d].tex)}"></span></div>`).join("")}</details>`;
+  return `<details class="tools"><summary>Stuck? The formulas this builds on (${ups.length})</summary>${ups.map(d => `<div class="tool"><a href="${anchorOf(d)}">${d}</a><span class="tt" data-t="${encodeURIComponent(FM[d].tex)}"></span>${FM[d].say ? `<span></span><span class="tsay">${FM[d].say.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</span>` : ""}</div>`).join("")}</details>`;
 }
 function head(t) {
   const f = FM[t.f];
@@ -657,7 +658,7 @@ function render() {
   T = queue[pos]; SHOWN = [T.q || "", T.cue || ""].concat((T.inputs || []).map(x => x.label)); k = 0; hintShown = false; done = false; suggest = null;
   const t = T;
   let body = head(t);
-  if (t.kind === "recall") body += `<p class="q">${t.cue}</p><div class="paper">${PEN}<div><b>On your sheet:</b> write the formula from memory, with what each symbol means. Then reveal.</div></div><div class="lines" id="lines"></div>`;
+  if (t.kind === "recall") body += `<p class="q">${t.cue}</p><div class="paper">${PEN}<div><b>On your sheet:</b> write the formula from memory, then one sentence saying what it means in words. Then reveal.</div></div><div class="lines" id="lines"></div>`;
   if (t.kind === "derive") body += `<p class="q">${t.q}</p><div class="lines" id="lines"></div><div class="paper" id="pp">${PEN}<div id="ppt"></div></div>`;
   if (t.kind === "compute") body += `<p class="q">${t.q}</p><div class="paper">${PEN}<div><b>On your sheet:</b> write the formula you need, insert the numbers, then type the results.</div></div><form class="inputs" id="inp" autocomplete="off">${t.inputs.map((x, i) => `<div class="field"><label for="in-${t.id}-${i}">${x.label}</label><input id="in-${t.id}-${i}" inputmode="decimal" placeholder="your result"><span class="unit">${x.unit}</span><span class="mark" id="mk-${i}"></span></div>`).join("")}</form><div class="lines" id="lines"></div>`;
   if (t.kind === "explain") body += `<p class="q">${t.q}</p><div class="paper">${PEN}<div><b>On your sheet:</b> answer in two or three sentences, as if explaining it to a classmate. Then compare.</div></div><div id="lines"></div>`;
@@ -694,6 +695,7 @@ function reveal() {
   if (t.kind === "recall") {
     const f = FM[t.f];
     L.appendChild(lineEl(t.f, f.tex, "Compare symbol by symbol. Every sub- and superscript counts."));
+    if (f.say) { const w = document.createElement("div"); w.className = "reveal"; w.innerHTML = `<h3>In words</h3><p style="margin:0"></p>`; w.querySelector("p").textContent = f.say; L.appendChild(w); }
     const r = document.createElement("div"); r.className = "reveal"; r.innerHTML = `<h3>What it says</h3><div></div>`;
     r.lastChild.innerHTML = f.note; mathIn(r); L.appendChild(r);
   }
