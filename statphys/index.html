@@ -74,6 +74,7 @@ a{color:var(--car)}
 .field .unit{color:var(--soft);white-space:nowrap}
 .field .mark{font-size:15px;font-weight:600;white-space:nowrap}
 .mark.ok{color:var(--ok)}.mark.no{color:var(--car)}
+.katex [data-lab]:hover{color:var(--car)}.katex .frac-line[data-lab]{position:relative}.katex .frac-line[data-lab]::after{content:"";position:absolute;left:0;right:0;top:-5px;bottom:-5px}.katex .frac-line[data-lab]:hover{border-bottom-color:var(--car)}.katex .hide-tail[data-lab]:hover svg{fill:var(--car)}
 .signs{margin:12px 0 4px;border:1px solid var(--rule);border-radius:6px;background:color-mix(in srgb,var(--vio-bg) 55%,var(--paper));padding:4px 14px 8px}
 .signs summary{cursor:pointer;color:var(--vio);font-size:15px;font-weight:600;padding:6px 0}
 .signs dl{display:grid;grid-template-columns:minmax(4.5em,auto) minmax(0,1fr);gap:3px 14px;margin:2px 0 0;align-items:baseline}
@@ -718,19 +719,35 @@ function renderPath() {
 /* ================= symbol tooltips (from the Formelbaum glossary) ================= */
 const tipEl = document.getElementById("symtip");
 const clean = s => (s || "").replace(/[​\s]/g, "");
-function look(key, sec) { if (T.sym && T.sym[key]) return T.sym[key]; for (const sc of ["f:" + T.f, String(sec), "*"]) { const g = GLOSS[sc]; if (g && g[key]) return g[key]; } return null; }
+const WBX = { "ℏ": "reduced Planck constant, h/2π", "ω": "angular frequency of the oscillator", "ε": "energy of the upper level (two-level system)", "α": "Lagrange multiplier for the particle number (α′ = 1 + α)", "φ": "the variable of the characteristic function", "Φ": "characteristic function ⟨e^{iφX}⟩" };
+function look(key, sec) { if (T.sym && T.sym[key]) return T.sym[key]; for (const sc of ["f:" + T.f, String(sec), "*"]) { const g = GLOSS[sc]; if (g && g[key]) return g[key]; } return WBX[key] || null; }
+function lookOld(key, sec) { for (const sc of ["f:" + T.f, String(sec), "*"]) { const g = GLOSS[sc]; if (g && g[key]) return g[key]; } return null; }
 function annotateAll() {
   if (!window.GLOSS || !T) return;
   const sec = FM[T.f] ? FM[T.f].s : 0;
+  const ST = window.SIGNTIP || {};
+  sheet.querySelectorAll(".katex-html span").forEach(el => {
+    if (el.children.length || el.closest(".text") || el.closest(".mop") || el.dataset.split) return;
+    const t = el.textContent;
+    if ([...t].length > 1 && [...t].some(c => /\p{L}/u.test(c) || ST[c])) { el.textContent = ""; el.dataset.split = "1"; [...t].forEach(c => { const x = document.createElement("span"); x.textContent = c; el.appendChild(x); }); }
+  });
+  const signTip = (el, key, show) => { el.dataset.tip = ST[key]; el.dataset.lab = "sign:" + key; el.dataset.show = show; el.style.cursor = "help"; };
   sheet.querySelectorAll(".katex-html span").forEach(el => {
     if (el.children.length || el.closest(".text") || el.dataset.tip !== undefined) return;
-    const ch = clean(el.textContent); if (!/^(\p{L}|[∂ℏ⟨⟩∑∫])$/u.test(ch)) return;
+    const ch = clean(el.textContent); if (!ch) return;
+    if (!/^(\p{L}|[∂ℏ⟨⟩∑∫])$/u.test(ch) || !look(ch, sec)) {
+      if (ch === "{") { const o = el.closest(".mopen"), nx = o && o.nextElementSibling; if (nx && nx.classList.contains("mtable")) { signTip(el, "cases", "{"); return; } }
+      if (ST[ch]) { signTip(el, ch, ch); return; }
+      if (!/^(\p{L}|[∂ℏ⟨⟩∑∫])$/u.test(ch)) { el.dataset.tip = ""; return; }
+    }
     let key = ch, nx = el.nextElementSibling || (el.parentElement && el.parentElement.lastElementChild === el ? el.parentElement.nextElementSibling : null);
     if (nx && nx.classList.contains("msupsub")) { const sub = [...(nx.querySelector(".vlist") || nx).children].find(c => /top:\s*-2\.[0-6]/.test(c.getAttribute("style") || "")); if (sub && look(ch + "_" + clean(sub.textContent), sec)) key = ch + "_" + clean(sub.textContent); }
     const ms = el.closest(".msupsub"); if (ms && ms.previousElementSibling) { const base = clean(ms.previousElementSibling.textContent).slice(-1), sub = clean(ms.textContent); if (look(base + "_" + sub, sec)) key = base + "_" + sub; }
     const txt = look(key, sec); if (!txt) { el.dataset.tip = ""; return; }
     el.dataset.tip = txt; el.dataset.lab = key; el.style.cursor = "help";
   });
+  sheet.querySelectorAll(".katex-html .mfrac").forEach(fr => { const line = fr.querySelector(".frac-line"); if (line) { if (!line.dataset.lab) signTip(line, "frac", "—"); } else { const del = fr.parentElement && fr.parentElement.querySelector(".mopen"); if (del && !del.dataset.lab) signTip(del, "binom", "( )"); } });
+  sheet.querySelectorAll(".katex-html .sqrt .hide-tail").forEach(el => { if (!el.dataset.lab) signTip(el, "sqrt", "√"); });
   signs();
 }
 const SIGNS = [
@@ -772,7 +789,7 @@ function signs() {
   const rows = [], seen = new Set();
   const skip = new Set(["⟨", "⟩", "∑", "∫", "∏", "∂", "Δ", "d"]);
   sheet.querySelectorAll("[data-lab]").forEach(el => {
-    const key = el.dataset.lab; if (seen.has(key) || skip.has(key) || el.closest(".signs") || el.closest(".tools")) return; seen.add(key);
+    const key = el.dataset.lab; if (key.startsWith("sign:") || seen.has(key) || skip.has(key) || el.closest(".signs") || el.closest(".tools")) return; seen.add(key);
     const [b, sub] = key.split("_"); if (!b) return;
     rows.push([sub ? b + "_{" + sub + "}" : b, el.dataset.tip]);
   });
@@ -787,8 +804,9 @@ function signs() {
 document.addEventListener("mouseover", e => {
   const el = e.target.closest && e.target.closest("[data-lab]");
   if (!el) { tipEl.style.opacity = 0; return; }
-  const [b, s] = el.dataset.lab.split("_");
-  tipEl.innerHTML = `<b style="font-style:italic">${b}${s ? `<sub>${s}</sub>` : ""}</b> — `; tipEl.append(el.dataset.tip);
+  const [b, s] = el.dataset.show ? [el.dataset.show] : el.dataset.lab.split("_");
+  const esc = x => String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  tipEl.innerHTML = `<b style="font-style:italic">${esc(b)}${s ? `<sub>${esc(s)}</sub>` : ""}</b> — `; tipEl.append(el.dataset.tip);
   const r = el.getBoundingClientRect(); tipEl.style.opacity = 1;
   tipEl.style.left = Math.max(8, Math.min(r.left, innerWidth - tipEl.offsetWidth - 8)) + "px";
   tipEl.style.top = (r.top > 60 ? r.top - tipEl.offsetHeight - 6 : r.bottom + 6) + "px";

@@ -171,6 +171,8 @@
 
   /* symbol tooltips */
   .katex .sym { cursor: help; transition: color .1s; }
+  .katex .frac-line.sym { position: relative; } .katex .frac-line.sym::after { content: ""; position: absolute; left: 0; right: 0; top: -5px; bottom: -5px; }
+  .katex .frac-line.sym:hover, .katex .frac-line.sym.same { border-bottom-color: var(--carmine); } .katex .hide-tail.sym:hover svg, .katex .hide-tail.sym.same svg { fill: var(--carmine); }
   .katex .sym:hover, .katex .sym.same { color: var(--carmine); }
   #symtip { position: fixed; z-index: 50; max-width: min(320px, calc(100vw - 16px)); padding: 8px 12px; background: var(--ink); color: var(--bg);
     border-radius: 6px; font: 15px/1.4 var(--serif); pointer-events: none; opacity: 0; transform: translateY(3px); transition: opacity .12s, transform .12s;
@@ -1189,6 +1191,39 @@ const GLOSS = {
   "f:9.5": { "x": "fraction of particles in V₁", "n": "total number of particles" }
 };
 
+/* meanings of mathematical signs (fallback when no letter meaning applies) */
+const SIGNTIP = {
+  "=": "equals", "≠": "is not equal to", "≈": "is approximately equal to", "≡": "is identical to / is defined as", ":=": "is defined as",
+  "∼": "is distributed as, or: is of the order of", "∝": "is proportional to: equal up to a constant factor",
+  "<": "is less than", ">": "is greater than", "≤": "is less than or equal to", "≥": "is greater than or equal to", "≪": "is much smaller than", "≫": "is much larger than",
+  "+": "plus", "−": "minus", "±": "plus or minus: both signs are possible", "∓": "minus or plus (opposite sign to a ± nearby)",
+  "⋅": "times (multiplication)", "·": "times (multiplication)", "×": "times; between sets: all pairs (Cartesian product)", "/": "divided by",
+  "!": "factorial: n! = 1·2·…·n, with 0! = 1 (above an equals sign: “must equal”)",
+  "∪": "union: A ∪ B means A or B (or both) happens", "∩": "intersection: A ∩ B means A and B both happen",
+  "⋃": "union over all: the event that at least one of them happens", "⋂": "intersection over all: the event that all of them happen", "∅": "the empty set: the impossible event, it contains no outcome", "∖": "set difference: A ∖ B is everything in A that is not in B",
+  "⊂": "is a subset of: every element of the left set is also in the right one", "⊆": "is a subset of (or equal to)",
+  "∈": "is an element of: lies in this set or interval", "∉": "is not an element of",
+  "∀": "for all", "∃": "there exists", "¬": "not", "∧": "and", "∨": "or",
+  "⇒": "implies: from the left follows the right", "⟹": "implies: from the left follows the right", "⇐": "is implied by",
+  "⇔": "if and only if: both sides imply each other", "⟺": "if and only if: both sides imply each other",
+  "→": "tends to (in a limit), or: maps to / becomes", "⟶": "tends to, or: becomes", "↦": "is mapped to", "←": "comes from", "↔": "corresponds to",
+  "∞": "infinity: without end", "∑": "sum: add the expression for every value of the index (from the bottom limit to the top one)",
+  "∏": "product: multiply the expression for every value of the index", "∫": "integral: a continuous sum; dx names the variable that runs",
+  "∂": "partial derivative: rate of change with one variable while all others are held fixed", "∇": "nabla: the gradient (vector of partial derivatives)",
+  "Δ": "Delta: a difference or change, Δx = x₂ − x₁", "√": "square root",
+  "|": "vertical bar: in P(A|B) read “given”; around a number |x| means its absolute value", "∣": "“given”: the condition on the right is known to hold",
+  "‖": "norm (length) of a vector", "′": "prime: a derivative, or a second, modified quantity (α′)", "″": "second derivative",
+  "ˉ": "bar: the average of the quantity below", "˙": "dot: time derivative, ẋ = dx/dt", "¨": "two dots: second time derivative", "~": "tilde: a related, transformed or rescaled quantity", "^": "hat: an estimate, or an operator",
+  "✓": "check passed", "…": "and so on, following the same pattern", "⋯": "and so on, following the same pattern", "⋮": "and so on (vertically)",
+  "∘": "composition: apply the right function first, then the left", "⊗": "tensor (outer) product", "∗": "complex conjugate, or convolution", "†": "adjoint (conjugate transpose)",
+  "⟨": "angle brackets ⟨…⟩: the mean (expectation value) of what is inside", "⟩": "angle brackets ⟨…⟩: the mean (expectation value) of what is inside",
+  "{": "curly braces: a set, the collection of the elements listed inside", "}": "curly braces: a set, the collection of the elements listed inside",
+  "ln": "natural logarithm (base e); ln(ab) = ln a + ln b, ln(aⁿ) = n ln a", "log": "logarithm", "exp": "exponential function: exp(x) = eˣ",
+  "lim": "limit: the value the expression approaches", "max": "maximum: the largest value", "min": "minimum: the smallest value", "sup": "supremum: the least upper bound", "inf": "infimum: the greatest lower bound",
+  "sin": "sine", "cos": "cosine", "tan": "tangent", "Var": "variance: ⟨X²⟩ − ⟨X⟩², the spread around the mean (in units squared)", "Cov": "covariance: how two quantities vary together",
+  "det": "determinant", "Re": "real part", "Im": "imaginary part", "arg": "argument (angle) of a complex number",
+  "cases": "cases: one value per row, with its probability or condition on the right", "frac": "fraction bar: the top divided by the bottom", "sqrt": "square root", "binom": "binomial coefficient: the number of ways to choose the bottom number out of the top one"
+};
 const clean = t => (t || "").replace(/[​\s]/g, "");
 const lastLetter = t => { const m = clean(t).match(/[\p{L}∂]/gu); return m ? m[m.length - 1] : ""; };
 const topOf = n => { const m = /top:\s*(-?[\d.]+)em/.exec(n.getAttribute("style") || ""); return m ? parseFloat(m[1]) : null; };
@@ -1245,19 +1280,25 @@ function annotate(root, fid, s) {
   root.querySelectorAll(".katex-html").forEach(kh => {
     // KaTeX merges neighbouring letters ("pq"): split them so each letter can be hovered
     [...kh.querySelectorAll("span")].forEach(el => {
-      if (el.children.length || el.closest(".text") || /\bmop\b/.test(el.className)) return;
+      if (el.children.length || el.closest(".text") || el.closest(".mop")) return;
       const t = el.textContent;
-      if ([...t].length > 1 && /\p{L}/u.test(t)) { el.textContent = ""; [...t].forEach(c => { const x = document.createElement("span"); x.textContent = c; el.appendChild(x); }); }
+      if ([...t].length > 1 && (/\p{L}/u.test(t) || [...t].some(c => SIGNTIP[c]))) { el.textContent = ""; [...t].forEach(c => { const x = document.createElement("span"); x.textContent = c; el.appendChild(x); }); }
     });
     [...kh.querySelectorAll("span")].forEach(el => {
       if (el.children.length || el.closest(".text")) return;
       const ch = clean(el.textContent);
-      if (!ch || !/^(\p{L}+|[∂ℏ⟨⟩∑∫∏])$/u.test(ch)) return;
-      const d = describe(el, fid, s);
+      if (!ch) return;
+      let d = /^(\p{L}+|[∂ℏ⟨⟩∑∫∏])$/u.test(ch) ? describe(el, fid, s) : null;
+      if (!d && ch === "{") { const o = el.closest(".mopen"), nx = o && o.nextElementSibling; if (nx && nx.classList.contains("mtable")) d = { label: ["{"], text: SIGNTIP.cases, key: "sign:cases" }; }
+      if (!d && SIGNTIP[ch]) d = { label: [ch], text: SIGNTIP[ch], key: "sign:" + ch };
       if (!d) return;
       el.classList.add("sym"); el.dataset.key = d.key;
       el.dataset.label = JSON.stringify(d.label); el.dataset.tip = d.text;
     });
+    // signs drawn as lines or SVG: fraction bars, roots, binomial brackets
+    const mark = (el, key, label) => { if (!el || el.classList.contains("sym")) return; el.classList.add("sym"); el.dataset.key = "sign:" + key; el.dataset.label = JSON.stringify([label]); el.dataset.tip = SIGNTIP[key]; };
+    kh.querySelectorAll(".mfrac").forEach(fr => { const line = fr.querySelector(".frac-line"); if (line) mark(line, "frac", "—"); else { const del = fr.parentElement && fr.parentElement.querySelector(".mopen"); if (del) mark(del, "binom", "( )"); } });
+    kh.querySelectorAll(".sqrt .hide-tail").forEach(el => mark(el, "sqrt", "√"));
   });
 }
 /* tooltip */
@@ -1267,7 +1308,8 @@ let tipFor = null;
 function showTip(el) {
   tipFor = el;
   const [b, sub] = JSON.parse(el.dataset.label);
-  tip.innerHTML = `<b>${b}${sub ? `<sub>${sub}</sub>` : ""}</b><span>${el.dataset.tip}</span>`;
+  const esc = x => String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  tip.innerHTML = `<b>${esc(b)}${sub ? `<sub>${esc(sub)}</sub>` : ""}</b><span>${el.dataset.tip}</span>`;
   const kroot = el.closest(".katex") || el;
   kroot.querySelectorAll(".sym").forEach(x => x.classList.toggle("same", x.dataset.key === el.dataset.key));
   tip.classList.add("on");
