@@ -74,6 +74,13 @@ a{color:var(--car)}
 .field .unit{color:var(--soft);white-space:nowrap}
 .field .mark{font-size:15px;font-weight:600;white-space:nowrap}
 .mark.ok{color:var(--ok)}.mark.no{color:var(--car)}
+.signs{margin:12px 0 4px;border:1px solid var(--rule);border-radius:6px;background:color-mix(in srgb,var(--vio-bg) 55%,var(--paper));padding:4px 14px 8px}
+.signs summary{cursor:pointer;color:var(--vio);font-size:15px;font-weight:600;padding:6px 0}
+.signs dl{display:grid;grid-template-columns:minmax(4.5em,auto) minmax(0,1fr);gap:3px 14px;margin:2px 0 0;align-items:baseline}
+.signs dt{text-align:right;white-space:nowrap}
+.signs dd{margin:0;font-size:15px;line-height:1.4}
+.signs .katex{font-size:1.05em}
+@media (max-width:600px){.signs dl{grid-template-columns:minmax(3.5em,auto) minmax(0,1fr)}}
 .tools{margin:12px 0 8px;border-top:1px dashed var(--rule);padding-top:8px}
 .tools summary{cursor:pointer;color:var(--vio);font-size:15px;padding:6px 0;list-style-position:outside}
 .tool{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 12px;align-items:center;padding:2px 0}
@@ -482,6 +489,16 @@ const TASKS = [
     chain: [["11.7", "start: discrete Boltzmann"], ["13.1", "sum over states → integral over q"], ["13.3", "group states by energy: degeneracy"], ["13.4", "continuum: g(E) = dV(B_E)/dE"], ["13.6", "weight × number of states, normalize"], ["13.7", "tail above a threshold"], ["13.8", "rate ∝ tail above E_act"]] },
 ];
 
+/* symbols defined by the homework sheets (shown in the legend and used for tooltips) */
+const P1 = { "λ": "rate: average number of photons detected per second (here 4 per second)", "T": "length of the observation interval in seconds", "n": "number of photons counted in the interval", "P": "probability", "k": "Poisson parameter k₀ = λT, the mean count" };
+const W1 = { "τ": "waiting time between two consecutive photon detections", "λ": "rate: average number of photons per second", "p": "probability density of the waiting time", "t": "a time threshold", "t_0": "time already waited without a photon", "Δ": "Δt: the additional time interval", "P": "probability", "A": "an event (here: “waiting longer than t₀ + Δt”)", "B": "an event (here: “already waited longer than t₀”)" };
+const R2 = { "X_i": "displacement in step i: +a or −a", "i": "step number, 1 … N", "a": "step length", "N": "number of steps", "Y_N": "total displacement after N steps", "X": "a single step (any i)", "Y": "a sum of random variables", "c": "a constant factor", "σ": "standard deviation, √Var: the typical scatter, in the same units as the variable", "p": "probability density", "y": "a possible value of Y_N", "π": "pi = 3.14159…" };
+const T3 = { "T": "waiting time (random variable)", "t": "a value of T", "Y": "the measured quantity Y = √T", "y": "a value of Y", "g": "the transformation y = g(t) = √t; g⁻¹ is its inverse", "p_T": "probability density of T", "p_Y": "probability density of Y", "λ": "decay rate of the exponential distribution", "u": "substitution variable u = y²" };
+const E4 = { "N": "number of molecules", "n": "number of molecules in state A (N − n are in B)", "W": "multiplicity: number of microstates (arrangements) with n molecules in A", "S": "Boltzmann entropy S = k_B ln W", "k_B": "Boltzmann constant, 1.381·10⁻²³ J/K", "p": "fraction of molecules in A, p = n/N", "s": "entropy per molecule, S/N", "P": "probability of a macrostate" };
+const C5 = { "N": "number of photons detected in time T (Poisson, mean λT)", "X_i": "detector signal of photon i (exponential, mean a)", "X": "signal of a single photon", "S": "total signal S(T) = X₁ + … + X_N", "a": "mean signal of one photon", "λ": "photon rate", "T": "observation time; T₁, T₂ two disjoint intervals", "Φ": "characteristic function Φ(φ) = ⟨e^{iφX}⟩: the Fourier transform of the density", "Φ_X": "characteristic function of one photon signal", "φ": "the variable of the characteristic function (like a frequency)", "i": "imaginary unit, i² = −1", "n": "a fixed number of photons", "x": "a value of the signal", "c": "a constant in the exponent, c = 1/a − iφ", "P": "probability", "p": "probability density" };
+const HSYM = { h1a: P1, h1b: P1, h1c: P1, h1d: W1, h1e: W1, h2ab: R2, h2c: R2, h2d: R2, h3: T3, h4a: E4, h4bc: E4, h4d: E4, h5a: C5, h5bc: C5, h5d: C5, h5e: C5 };
+for (const t of TASKS) if (HSYM[t.id]) t.sym = HSYM[t.id];
+
 /* ================= state ================= */
 const FM = Object.fromEntries(FORMULAS.map(f => [f.id, f]));
 const KEY = "werkbank-statphys-v1", INTERVAL = [0, 1, 2, 4, 8, 16];
@@ -528,7 +545,9 @@ const shortOf = f => (f.short || f.tex);
 function tex(el, t, display = true) { if (window.katex) katex.render(t, el, { displayMode: display, throwOnError: false }); else el.textContent = t; }
 function mathIn(el) { if (window.renderMathInElement) renderMathInElement(el, { delimiters: [{ left: "$", right: "$", display: false }], throwOnError: false }); }
 const PEN = `<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.2-4.6L15.8 4.8a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.6 18.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M13.8 6.8l3.4 3.4M4 20h7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+let SHOWN = [];
 function lineEl(no, t, why, cls = "") {
+  SHOWN.push(t);
   const d = document.createElement("div"); d.className = "line " + cls;
   d.innerHTML = `<span class="no">${no}</span><div class="m"></div>${why ? `<div class="why"></div>` : ""}`;
   tex(d.querySelector(".m"), t); if (why) d.querySelector(".why").textContent = why;
@@ -550,7 +569,7 @@ let T = null, k = 0, hintShown = false, done = false, suggest = null;
 function render() {
   updateRail();
   if (pos >= queue.length) return renderEnd();
-  T = queue[pos]; k = 0; hintShown = false; done = false; suggest = null;
+  T = queue[pos]; SHOWN = [T.q || "", T.cue || ""].concat((T.inputs || []).map(x => x.label)); k = 0; hintShown = false; done = false; suggest = null;
   const t = T;
   let body = head(t);
   if (t.kind === "recall") body += `<p class="q">${t.cue}</p><div class="paper">${PEN}<div><b>On your sheet:</b> write the formula from memory, with what each symbol means. Then reveal.</div></div><div class="lines" id="lines"></div>`;
@@ -558,7 +577,7 @@ function render() {
   if (t.kind === "compute") body += `<p class="q">${t.q}</p><div class="paper">${PEN}<div><b>On your sheet:</b> write the formula you need, insert the numbers, then type the results.</div></div><form class="inputs" id="inp" autocomplete="off">${t.inputs.map((x, i) => `<div class="field"><label for="in-${t.id}-${i}">${x.label}</label><input id="in-${t.id}-${i}" inputmode="decimal" placeholder="your result"><span class="unit">${x.unit}</span><span class="mark" id="mk-${i}"></span></div>`).join("")}</form><div class="lines" id="lines"></div>`;
   if (t.kind === "explain") body += `<p class="q">${t.q}</p><div class="paper">${PEN}<div><b>On your sheet:</b> answer in two or three sentences, as if explaining it to a classmate. Then compare.</div></div><div id="lines"></div>`;
   if (t.kind === "chain") body += `<p class="q">${t.q}</p><div class="paper">${PEN}<div><b>Blank sheet, no peeking:</b> ${t.chain.length} stations. Formulas first, arrows and tricks second. Then reveal and mark what was missing.</div></div><div class="lines" id="lines"></div>`;
-  body += toolsHTML(t) + `<div class="spacer"></div><div class="bar" id="bar"></div>`;
+  body += `<details class="signs" id="signs" open hidden><summary>Signs and symbols on this sheet</summary><dl id="signs-dl"></dl></details>` + toolsHTML(t) + `<div class="spacer"></div><div class="bar" id="bar"></div>`;
   sheet.innerHTML = body;
   mathIn(sheet);
   sheet.querySelectorAll(".tt[data-t]").forEach(el => tex(el, decodeURIComponent(el.dataset.t), false));
@@ -627,7 +646,7 @@ function hint() {
   const s = t.steps[k]; if (!s.hint || hintShown) return;
   const L = document.getElementById("lines"), d = document.createElement("div");
   d.className = "line hintline"; d.innerHTML = `<span class="no">hint</span><div></div>`;
-  d.lastChild.innerHTML = s.hint; mathIn(d);
+  d.lastChild.innerHTML = s.hint; SHOWN.push(s.hint); mathIn(d);
   L.insertBefore(d, L.querySelector(".goal"));
   hintShown = true; if (suggest === null || suggest === 2) suggest = 1; bar();
 }
@@ -699,7 +718,7 @@ function renderPath() {
 /* ================= symbol tooltips (from the Formelbaum glossary) ================= */
 const tipEl = document.getElementById("symtip");
 const clean = s => (s || "").replace(/[​\s]/g, "");
-function look(key, sec) { for (const sc of ["f:" + T.f, String(sec), "*"]) { const g = GLOSS[sc]; if (g && g[key]) return g[key]; } return null; }
+function look(key, sec) { if (T.sym && T.sym[key]) return T.sym[key]; for (const sc of ["f:" + T.f, String(sec), "*"]) { const g = GLOSS[sc]; if (g && g[key]) return g[key]; } return null; }
 function annotateAll() {
   if (!window.GLOSS || !T) return;
   const sec = FM[T.f] ? FM[T.f].s : 0;
@@ -712,6 +731,58 @@ function annotateAll() {
     const txt = look(key, sec); if (!txt) { el.dataset.tip = ""; return; }
     el.dataset.tip = txt; el.dataset.lab = key; el.style.cursor = "help";
   });
+  signs();
+}
+const SIGNS = [
+  [/\\langle/, R`\langle X\rangle`, "mean (expectation value): the average of X over many repetitions"],
+  [/\\operatorname\{Var\}/, R`\operatorname{Var}`, "variance: ⟨X²⟩ − ⟨X⟩², how strongly a quantity scatters around its mean (in units squared)"],
+  [/\\sum/, R`\textstyle\sum_{i=1}^{N}`, "sum: add the expression for i = 1, 2, …, N"],
+  [/\\prod/, R`\textstyle\prod_{i}`, "product: multiply the expression for every i"],
+  [/\\int/, R`\textstyle\int_a^b\!\dots dx`, "integral: a continuous sum over x from a to b; dx names the variable"],
+  [/\\partial/, R`\frac{\partial}{\partial x}`, "partial derivative: rate of change with x, all other variables held fixed"],
+  [/\\frac\{d/, R`\frac{d}{dx}`, "derivative: rate of change with x"],
+  [/\\ln/, R`\ln`, "natural logarithm, the inverse of eˣ; ln(ab) = ln a + ln b, ln(aⁿ) = n ln a"],
+  [/e\^|\\exp/, R`e^{x}=\exp(x)`, "exponential function, e ≈ 2.718; e⁰ = 1, eᵃ·eᵇ = eᵃ⁺ᵇ"],
+  [/[0-9A-Za-z)}]!/, R`n!`, "factorial: 1·2·3·…·n; by definition 0! = 1"],
+  [/\\binom/, R`\binom{n}{k}`, "binomial coefficient n!/(k!(n−k)!): the number of ways to choose k out of n"],
+  [/\\sqrt/, R`\sqrt{x}`, "square root"],
+  [/\\bar/, R`\bar X`, "a bar on top: the average of several values"],
+  [/\\begin\{cases\}/, R`\begin{cases}\cdot\\\cdot\end{cases}`, "cases: the value on the left of each row, with the probability or condition on the right"],
+  [/\\,\|\\,|\\mid/, R`P(A\,|\,B)`, "conditional probability: probability of A given that B is known to have happened"],
+  [/\\left\||\|\\frac/, R`|x|`, "absolute value: x without its sign"],
+  [/\\cap/, R`A\cap B`, "intersection: A and B both happen"],
+  [/\\cup/, R`A\cup B`, "union: A or B (or both) happens"],
+  [/\\in\b|\\in[^a-z]/, R`x\in[a,b]`, "“is in”: x lies in the set or interval"],
+  [/\\propto/, R`\propto`, "proportional to: equal up to a constant factor"],
+  [/\\approx/, R`\approx`, "approximately equal"],
+  [/\\Rightarrow/, R`\Rightarrow`, "it follows that"],
+  [/\\Leftrightarrow|\\Longleftrightarrow/, R`\Leftrightarrow`, "if and only if: both directions hold"],
+  [/\\to\b|\\to[^a-z]|\\xrightarrow/, R`\to`, "tends to (a limit), or: becomes"],
+  [/\\infty/, R`\infty`, "infinity: the sum or integral runs without end"],
+  [/\\ge|\\le/, R`\ge,\ \le`, "greater than or equal / less than or equal"],
+  [/\\ne\b|\\neq/, R`\ne`, "not equal"],
+  [/\\overset\{!\}/, R`\overset{!}{=}`, "“must equal”: we demand this equality and solve for the unknown"],
+  [/\\Delta/, R`\Delta`, "Delta: a difference or change, Δx = x₂ − x₁ (⟨ΔE²⟩: the squared deviation)"],
+  [/\\dots|\\cdots/, R`\dots`, "and so on, following the same pattern"],
+  [/\\mathrm\{Re\}/, R`\mathrm{Re}`, "real part of a complex number"],
+  [/\\checkmark/, R`\checkmark`, "check passed"],
+];
+function signs() {
+  const box = document.getElementById("signs"), dl = document.getElementById("signs-dl"); if (!box || !dl) return;
+  const rows = [], seen = new Set();
+  const skip = new Set(["⟨", "⟩", "∑", "∫", "∏", "∂", "Δ", "d"]);
+  sheet.querySelectorAll("[data-lab]").forEach(el => {
+    const key = el.dataset.lab; if (seen.has(key) || skip.has(key) || el.closest(".signs") || el.closest(".tools")) return; seen.add(key);
+    const [b, sub] = key.split("_"); if (!b) return;
+    rows.push([sub ? b + "_{" + sub + "}" : b, el.dataset.tip]);
+  });
+  const src = SHOWN.join(" ");
+  for (const [re, lab, txt] of SIGNS) if (re.test(src)) rows.push([lab, txt]);
+  if (!rows.length) { box.hidden = true; return; }
+  box.hidden = false;
+  dl.innerHTML = rows.map(() => `<dt></dt><dd></dd>`).join("");
+  const dts = dl.querySelectorAll("dt"), dds = dl.querySelectorAll("dd");
+  rows.forEach(([lab, txt], i) => { tex(dts[i], lab, false); dds[i].textContent = String(txt).replace(/\{s\}/g, ""); });
 }
 document.addEventListener("mouseover", e => {
   const el = e.target.closest && e.target.closest("[data-lab]");
