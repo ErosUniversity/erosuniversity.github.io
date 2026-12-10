@@ -4,7 +4,7 @@
 // x = false friends: look like the root, are not from it. Typing one shows the note instead of a tile.
 window.LOGOS_ROOTS = [
 {
-  id: "logos", root: "λόγος", lang: "Greek", forms: ["log", "logy", "logue", "lex", "lect"],
+  id: "logos", tr: "lógos", root: "λόγος", lang: "Greek", forms: ["log", "logy", "logue", "lex", "lect"],
   mean: "word, speech, reason", before: "and before that: to gather, to pick out",
   story: "Before it meant word, λέγειν meant to gather, like grain from a field. To speak was to gather thoughts into order. So an anthology is a bunch of picked flowers, and Heraclitus called the order of the world itself logos.",
   words: [
@@ -64,7 +64,7 @@ window.LOGOS_ROOTS = [
   ]
 },
 {
-  id: "graph", root: "γράφω", lang: "Greek", forms: ["graph", "graphy", "gram"],
+  id: "graph", tr: "gráphō", root: "γράφω", lang: "Greek", forms: ["graph", "graphy", "gram"],
   mean: "to write, to draw", before: "and before that: to scratch",
   story: "The first writing was scratching: a point dragged through clay, wax or stone. γράφειν kept that scratch in it. Graphite is the writing stone, graffiti is scratches on a wall, and a gram was once a small weight marked on a scale.",
   words: [
@@ -110,7 +110,7 @@ window.LOGOS_ROOTS = [
   ]
 },
 {
-  id: "phil", root: "φίλος", lang: "Greek", forms: ["phil", "philo", "phile", "philia"],
+  id: "phil", tr: "phílos", root: "φίλος", lang: "Greek", forms: ["phil", "philo", "phile", "philia"],
   mean: "loving, friend", before: "dear, one's own",
   story: "Greek had many loves. ἔρως was desire, ἀγάπη was care, and φιλία was the love of friends, of things you choose again and again. A philosopher is not a wise man, only a friend of wisdom, who keeps coming back to it.",
   words: [
@@ -209,7 +209,7 @@ window.LOGOS_ROOTS = [
   ]
 },
 {
-  id: "bio", root: "βίος", lang: "Greek", forms: ["bio", "be"],
+  id: "bio", tr: "bíos", root: "βίος", lang: "Greek", forms: ["bio", "be"], also: "-be, as in microbe",
   mean: "life", before: "a way of living, a lifetime",
   story: "Greek had two words for life. ζωή was life in any creature, the plain fact of being alive. βίος was a life as lived, with a shape and a story. That is why a biography is βίος and not ζωή.",
   words: [
@@ -242,7 +242,7 @@ window.LOGOS_ROOTS = [
   ]
 },
 {
-  id: "chron", root: "χρόνος", lang: "Greek", forms: ["chron", "chrono"],
+  id: "chron", tr: "chrónos", root: "χρόνος", lang: "Greek", forms: ["chron", "chrono"],
   mean: "time", before: "time as a measured line",
   story: "The Greeks had two times. χρόνος was the clock: hours, years, the line you can count. καιρός was the right moment, the time that is ripe. Chronos is not Kronos the Titan who ate his children, though artists have mixed them up for centuries.",
   words: [
@@ -265,7 +265,7 @@ window.LOGOS_ROOTS = [
   ]
 },
 {
-  id: "scop", root: "σκοπέω", lang: "Greek", forms: ["scope", "scopy", "skep"],
+  id: "scop", tr: "skopéō", root: "σκοπέω", lang: "Greek", forms: ["scope", "scopy", "skep"],
   mean: "to look at, to examine", before: "to watch from a height",
   story: "A σκοπός was a lookout on a hill. The overseer of a church was an ἐπίσκοπος, and English wore that word down to bishop. A skeptic is the same look, turned on every claim.",
   words: [
@@ -320,7 +320,7 @@ window.LOGOS_ROOTS = [
   ]
 },
 {
-  id: "tele", root: "τῆλε", lang: "Greek", forms: ["tele"],
+  id: "tele", tr: "tēle", root: "τῆλε", lang: "Greek", forms: ["tele"],
   mean: "far off", before: "at a distance",
   story: "τῆλε was an old poet's word: Homer uses it for things far away, a home across the sea. It slept for two thousand years and woke up in the 1800s, when people suddenly needed words for writing, speaking and seeing over distance.",
   words: [

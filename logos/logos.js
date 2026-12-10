@@ -17,6 +17,7 @@
   const day = testDay > 0 ? testDay : Math.max(1, dayOf(new Date()));
   const saving = !(testDay > 0);
   const R = ROOTS[(day - 1) % ROOTS.length];
+  const HEAD = R.forms[0];
   const fieldsHere = FIELDS.map(f => f[0]).filter(k => R.words.some(w => w.f === k));
 
   // ---- matching
@@ -124,9 +125,10 @@
 
   // ---- start screen
   $("no").textContent = `No. ${day}`;
-  $("lang").textContent = R.lang;
-  $("root").textContent = R.root;
-  $("forms").textContent = R.forms.join(" · ");
+  $("lang").innerHTML = `${esc(R.lang)}${R.root !== HEAD ? ` · <span class="gr">${esc(R.root)}</span>` : ""}${R.tr ? ` · <span class="tr">${esc(R.tr)}</span>` : ""}`;
+  $("root").textContent = HEAD;
+  const also = R.also || R.forms.filter(f => f !== HEAD).join(" · ");
+  $("forms").textContent = also ? `also ${also}` : "";
   $("mean").innerHTML = esc(R.mean) + (R.before ? `<small>${esc(R.before)}</small>` : "");
   const s = streakNow();
   $("streak").textContent = s ? `Streak · ${s} day${s > 1 ? "s" : ""}` : "Come back tomorrow for the next root";
@@ -241,8 +243,8 @@
     $("final").textContent = found.length;
     $("finalSub").textContent = `of ${total()} words · ${on.size} of ${fieldsHere.length} fields` + (played ? ` · ${fmt(played)}` : "");
     const squares = fieldsHere.map(k => on.has(k) ? FIELD[k].sq : "⬛").join("");
-    const shareText = `Logos #${day} · ${R.root}\n${found.length} words · ${on.size}/${fieldsHere.length} fields${played ? ` · ${fmt(played)}` : ""}\n${squares}\nerosuniversity.eu/logos`;
-    $("share").innerHTML = `${esc(`Logos #${day} · ${R.root} · ${found.length}${played ? ` · ${fmt(played)}` : ""}`)}<br>${squares}<small>Share</small>`;
+    const shareText = `Logos #${day} · ${HEAD}\n${found.length} words · ${on.size}/${fieldsHere.length} fields${played ? ` · ${fmt(played)}` : ""}\n${squares}\nerosuniversity.eu/logos`;
+    $("share").innerHTML = `${esc(`Logos #${day} · ${HEAD} · ${found.length}${played ? ` · ${fmt(played)}` : ""}`)}<br>${squares}<small>Share</small>`;
     $("share").onclick = async () => {
       try {
         if (navigator.share && matchMedia("(pointer: coarse)").matches) await navigator.share({ text: shareText });
