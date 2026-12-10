@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Logos · Eros University</title>
+<meta name="description" content="One Greek or Latin root a day. One minute to find every word that grows from it.">
+<meta name="theme-color" content="#0c0a0b">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://erosuniversity.eu/logos/">
+<meta property="og:site_name" content="Eros University">
+<meta property="og:title" content="Logos">
+<meta property="og:description" content="One root a day. One minute to find every word that grows from it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Cinzel:wght@500;600&display=swap">
+<style>
+  :root {
+    --night: #0c0a0b; --bone: #E8E0D0; --ash: #9A9185; --gold: #C9B47E; --gold-dim: #8C7C55; --line: #2a2420;
+    --display: "Cormorant Garamond", Garamond, Georgia, serif; --body: "EB Garamond", Garamond, Georgia, serif; --caps: "Cinzel", Georgia, serif;
+    --sci: #8FA58A; --body-c: #B9735F; --thought: #C9B47E; --art: #A68FB5; --craft: #7F98AE; --day: #D8CDB8;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; background: radial-gradient(ellipse 90% 50% at 50% 18%, #1f1915, var(--night) 75%) fixed var(--night);
+    color: var(--bone); font: 400 17px/1.5 var(--body); -webkit-font-smoothing: antialiased; }
+  button { font: inherit; color: inherit; }
+  .app { max-width: 440px; margin: 0 auto; min-height: 100dvh; padding: max(22px, env(safe-area-inset-top)) 24px max(22px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; }
+  .top { display: flex; justify-content: space-between; align-items: center; font: 500 10px/1 var(--caps); letter-spacing: .28em; text-transform: uppercase; color: var(--ash); }
+  .top a { color: var(--ash); text-decoration: none; }
+  .top a:hover { color: var(--gold); }
+  .top b { color: var(--gold); font-weight: 500; }
+  [hidden] { display: none !important; }
+  .screen { flex: 1; display: flex; flex-direction: column; }
+
+  /* start */
+  .s-start .center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 30px 0; }
+  .lang { font: 500 10px/1 var(--caps); letter-spacing: .34em; text-transform: uppercase; color: var(--ash); margin-bottom: 18px; }
+  .greek { font: italic 600 clamp(72px, 24vw, 104px)/1 var(--display); color: var(--gold); }
+  .forms { margin-top: 14px; font: 500 12px/1.6 var(--caps); letter-spacing: .32em; text-transform: uppercase; color: var(--ash); }
+  .mean { margin-top: 24px; font: italic 500 26px/1.3 var(--display); }
+  .mean small { display: block; margin-top: 6px; font: italic 400 17px/1.4 var(--display); color: var(--ash); }
+  .rule { width: 40px; height: 1px; background: var(--gold-dim); margin: 28px auto; }
+  .how { font-size: 16px; color: var(--ash); max-width: 270px; }
+  .btn { display: block; width: 100%; text-align: center; padding: 16px; background: none; border: 1px solid var(--gold); border-radius: 40px; cursor: pointer;
+    font: 600 12px/1 var(--caps); letter-spacing: .34em; text-transform: uppercase; color: var(--gold); transition: background .2s; }
+  .btn:hover, .btn:focus-visible { background: rgba(201,180,126,.12); outline: none; }
+  .btn:disabled { opacity: .4; cursor: wait; }
+  .btn.ghost { border-color: var(--line); color: var(--ash); }
+  .streak { text-align: center; margin-top: 14px; font: italic 400 15px var(--display); color: var(--ash); }
+
+  /* play */
+  .bar { height: 2px; background: var(--line); margin-top: 16px; position: relative; overflow: hidden; }
+  .bar i { position: absolute; inset: 0; background: var(--gold); transform-origin: left; }
+  .bar.low i { background: #c27a63; }
+  .clock { display: flex; justify-content: space-between; align-items: baseline; margin-top: 12px; }
+  .clock .t { font: 500 44px/1 var(--display); font-variant-numeric: lining-nums tabular-nums; }
+  .clock { position: relative; }
+  .plus { position: absolute; left: 92px; top: -2px; font: 600 20px var(--body); color: var(--gold); font-variant-numeric: lining-nums; pointer-events: none; animation: rise 1.2s ease-out forwards; }
+  .plus.field { color: #e6d39c; text-shadow: 0 0 12px rgba(201,180,126,.6); }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } 20% { opacity: 1; } to { opacity: 0; transform: translateY(-26px); } }
+  .clock .n { font: italic 500 20px var(--display); color: var(--ash); }
+  .clock .n b { color: var(--bone); font: 600 28px var(--body); font-style: normal; font-variant-numeric: lining-nums; }
+  .fields { display: flex; gap: 6px; margin-top: 12px; }
+  .fields span { flex: 1; height: 4px; border-radius: 2px; background: var(--line); transition: background .4s; }
+  .fields span.on { background: var(--c); }
+  form.entry { margin-top: 18px; position: relative; }
+  .entry input { width: 100%; background: none; border: 0; border-bottom: 1px solid var(--gold); padding: 8px 2px; color: var(--bone); outline: none;
+    font: italic 500 30px/1 var(--display); caret-color: var(--gold); border-radius: 0; }
+  .entry input::placeholder { color: #4d453d; }
+  .entry.shake { animation: shake .35s; }
+  @keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+  .hint { min-height: 22px; margin-top: 6px; font: italic 400 15px/1.3 var(--display); color: var(--ash); }
+  .tiles { flex: 1; margin-top: 8px; display: flex; flex-direction: column; gap: 8px; }
+  .tile { display: grid; grid-template-columns: 8px 1fr; gap: 0 12px; align-items: baseline; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px;
+    background: rgba(255,255,255,.015); animation: pop .35s cubic-bezier(.3,1.4,.5,1); }
+  .tile:first-child { border-color: var(--gold-dim); box-shadow: 0 0 18px rgba(201,180,126,.12); }
+  @keyframes pop { from { opacity: 0; transform: translateY(-8px) scale(.97); } }
+  .tile .d { width: 8px; height: 8px; border-radius: 50%; background: var(--c); align-self: center; }
+  .tile .w { font: 500 21px/1.1 var(--display); }
+  .tile .w em { font-style: normal; color: var(--gold); }
+  .tile .g { grid-column: 2; font: italic 400 14px/1.3 var(--display); color: var(--ash); }
+  .tile .g.fix { color: var(--gold-dim); font-size: 13px; }
+  .tile .g.fix::before { content: "✎ "; font-style: normal; }
+  .tile.nope { display: block; border-style: dashed; border-color: #5b4a44; box-shadow: none; font: italic 400 14px/1.35 var(--display); color: var(--ash); }
+  .tile.nope b { font: 500 17px var(--display); color: #c79a8a; text-decoration: line-through; text-decoration-thickness: 1px; font-style: normal; margin-right: 6px; }
+  .tile.maybe { display: block; border-style: dashed; box-shadow: none; font: italic 400 14px/1.35 var(--display); color: var(--ash); }
+  .tile.maybe b { font: 500 17px var(--display); color: var(--bone); font-style: normal; margin-right: 6px; }
+  .stop { margin-top: 14px; background: none; border: 0; cursor: pointer; font: italic 400 15px var(--display); color: var(--ash); align-self: center; }
+
+  /* end */
+  .score { text-align: center; margin-top: 26px; }
+  .score .big { font: 600 64px/1 var(--body); font-variant-numeric: lining-nums; }
+  .score .sub { font: italic 500 18px var(--display); color: var(--ash); }
+  .share { margin: 16px auto 0; display: block; text-align: center; font: 500 14px/1.5 var(--body); color: var(--bone); padding: 8px 16px; background: none;
+    border: 1px solid var(--line); border-radius: 8px; cursor: pointer; white-space: pre-line; }
+  .share:hover { border-color: var(--gold-dim); }
+  .share small { display: block; font: 500 9px/1.8 var(--caps); letter-spacing: .3em; text-transform: uppercase; color: var(--gold); }
+  .h { margin: 24px 0 10px; font: 500 10px/1 var(--caps); letter-spacing: .3em; text-transform: uppercase; color: var(--ash); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+  .chips span { font: 500 17px/1.3 var(--display); }
+  .chips i, .missed i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--c); margin-right: 7px; vertical-align: 2px; }
+  .group { margin-top: 12px; }
+  .group .gh { font: 500 9px/1 var(--caps); letter-spacing: .3em; text-transform: uppercase; color: var(--c); margin-bottom: 6px; }
+  .missed div { font: 500 17px/1.35 var(--display); margin-bottom: 4px; }
+  .missed div span { font: italic 400 14px var(--display); color: var(--ash); }
+  .story { margin-top: 24px; padding: 16px 16px 14px; border: 1px solid var(--gold-dim); border-radius: 12px; background: rgba(201,180,126,.05); }
+  .story .k { font: 500 10px/1 var(--caps); letter-spacing: .3em; text-transform: uppercase; color: var(--gold); }
+  .story p { margin: 8px 0 0; font: italic 500 18px/1.4 var(--display); }
+  .contested { font: italic 400 15px/1.4 var(--display); color: var(--ash); }
+  .contested b { font: 500 17px var(--display); font-style: normal; color: var(--bone); }
+  .next { margin: 26px 0 6px; text-align: center; font: italic 400 15px var(--display); color: var(--ash); }
+  .toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); padding: 8px 16px; border: 1px solid var(--gold-dim); border-radius: 20px; background: #15110f;
+    font: italic 400 15px var(--display); opacity: 0; transition: opacity .3s; pointer-events: none; }
+  .toast.on { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { .tile, .entry.shake { animation: none; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top"><a href="/">Eros University</a><b id="no">Logos</b></div>
+
+  <section class="screen s-start" id="start">
+    <div class="center">
+      <div class="lang" id="lang"></div>
+      <div class="greek" id="root"></div>
+      <div class="forms" id="forms"></div>
+      <div class="mean" id="mean"></div>
+      <div class="rule"></div>
+      <div class="how">One minute. Write every word you know that grows from this root. Each word buys you time.</div>
+    </div>
+    <button class="btn" id="begin">Begin · 60 s</button>
+    <div class="streak" id="streak"></div>
+  </section>
+
+  <section class="screen" id="play" hidden>
+    <div class="bar" id="bar"><i></i></div>
+    <div class="clock"><span class="t" id="time">1:00</span><span class="n"><b id="count">0</b> words</span></div>
+    <div class="fields" id="fields"></div>
+    <form class="entry" id="entry" autocomplete="off">
+      <input id="input" type="text" inputmode="text" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="type a word" aria-label="Your word">
+    </form>
+    <div class="hint" id="hint" aria-live="polite"></div>
+    <div class="tiles" id="tiles"></div>
+    <button class="stop" id="stop" type="button">I'm done</button>
+  </section>
+
+  <section class="screen" id="end" hidden>
+    <div class="score"><div class="big" id="final"></div><div class="sub" id="finalSub"></div></div>
+    <button class="share" id="share" type="button"></button>
+    <div id="yours"></div>
+    <div id="missed"></div>
+    <div id="contested"></div>
+    <div class="story"><div class="k">The root</div><p id="story"></p></div>
+    <div class="next" id="next"></div>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+<script src="roots.js"></script>
+<script src="logos.js"></script>
+</body>
+</html>
