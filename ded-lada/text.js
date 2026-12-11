@@ -52,3 +52,63 @@ export const PICS = {
   doroga: { head: "Дорога", t: { en: "The Road", de: "Der Weg", hu: "Az út" } },
   molodica: { head: "Молодица", t: { en: "The Girl", de: "Das Mädchen", hu: "A lány" } },
 };
+
+// --- chapter two: Ded Lada and the Stone ------------------------------------------------------------
+export const CH = {
+  en: ["Chapter I · The Kind Face in the Water", "Chapter II · Ded Lada and the Stone"],
+  de: ["Kapitel I · Das freundliche Gesicht im Wasser", "Kapitel II · Ded Lada und der Stein"],
+  hu: ["I. fejezet · A kedves arc a vízben", "II. fejezet · Ded Lada és a kő"],
+  ru: ["Глава первая · Доброе лицо в воде", "Глава вторая · Дедъ Лада и камень"],
+};
+export const CH_SHORT = { en: ["Chapter I", "Chapter II"], de: ["Kapitel I", "Kapitel II"], hu: ["I. fejezet", "II. fejezet"], ru: ["Глава I", "Глава II"] };
+export const CH2 = { sub: { en: "Ded Lada and the Stone", de: "Ded Lada und der Stein", hu: "Ded Lada és a kő", ru: "Сказка из леса" } };
+export const PAGES2 = [
+  { head: "Мёд", t: {"en": "The Honey", "de": "Der Honig", "hu": "A méz"}, body: {
+    en: "Two people were carrying a jar of honey to the town. Whether they were brother and sister, friends or husband and wife, nobody remembers. It does not matter. The jar held the honey of a whole summer. Deep in the forest a fallen tree lay across the path. One wanted to climb over, the other to go around. “Give it here,” said one, and reached out. The jar was let go a little too early and caught a little too late. It fell right between their hands.",
+    de: "Zwei trugen einen Krug Honig in die Stadt. Ob sie Geschwister waren, Freunde oder Mann und Frau, weiß keiner mehr. Es ist auch egal. In dem Krug war der Honig eines ganzen Sommers. Mitten im Wald lag ein umgestürzter Baum quer über dem Weg. Der eine wollte drüber, der andere drumherum. „Gib her“, sagte der eine und streckte die Hand aus. Der Krug wurde ein bisschen zu früh losgelassen und ein bisschen zu spät gefasst. Er fiel genau zwischen ihre Hände.",
+    hu: "Ketten egy korsó mézet vittek a városba. Hogy testvérek voltak-e, barátok vagy férj és feleség, azt már senki sem tudja. Nem is számít. A korsóban egy egész nyár méze volt. Az erdő közepén egy kidőlt fa feküdt keresztben az úton. Az egyik át akart mászni rajta, a másik meg akarta kerülni. „Add ide”, mondta az egyik, és kinyújtotta a kezét. A korsót egy kicsit túl korán engedték el, és egy kicsit túl későn kapták el. Pont a kezeik közé esett.",
+    ru: "Двое несли в город кувшин мёда. Кем они были друг другу, братом и сестрой, друзьями или мужем и женой, никто уже не помнит. Да это и неважно. В кувшине был мёд целого лета. Посреди леса поперёк дороги лежало упавшее дерево. Один хотел перелезть, другой обойти. «Дай сюда», сказал один и протянул руку. Кувшин отпустили чуть рано и подхватили чуть поздно. Он упал прямо между их руками." } },
+  { head: "Ссора", t: {"en": "The Quarrel", "de": "Der Streit", "hu": "A veszekedés"}, body: {
+    en: "“You let go too early,” said one. “You took hold too late,” said the other. Both were right. Both had honey on their hands, but each looked only at the other's hands. After that they walked on in silence, one step apart.",
+    de: "„Du hast zu früh losgelassen“, sagte der eine. „Du hast zu spät zugegriffen“, sagte der andere. Beide hatten recht. Beide hatten Honig an den Händen, aber jeder sah nur die Hände des anderen. Danach gingen sie schweigend weiter, einen Schritt auseinander.",
+    hu: "„Túl korán engedted el”, mondta az egyik. „Túl későn kaptál utána”, mondta a másik. Mindkettőjüknek igaza volt. Mindkettőjük keze mézes volt, de mindegyik csak a másik kezét nézte. Azután némán mentek tovább, egy lépésnyire egymástól.",
+    ru: "«Из твоих рук он выпал», сказал один. «А в твои так и не попал», сказал другой. Оба были правы. У обоих руки были в мёде, но каждый смотрел только на руки другого. Дальше они шли молча, на шаг друг от друга." } },
+  { head: "Ручей", t: {"en": "The Stream", "de": "Der Bach", "hu": "A patak"}, body: {
+    en: "An old man stood in the stream, in a white shirt with red stitching. He smiled as if he had been expecting them. “A quarrel?” said Ded Lada. “Come, sit down. By tomorrow nobody will remember who started it.”",
+    de: "Am Bach stand ein alter Mann im Wasser, in einem weißen Hemd mit roter Stickerei. Er lächelte, als hätte er sie erwartet. „Streit?“, sagte Ded Lada. „Kommt mit, setzt euch. Morgen weiß keiner mehr, wer angefangen hat.“",
+    hu: "A patakban egy öregember állt, fehér ingben, piros hímzéssel. Úgy mosolygott, mintha már várta volna őket. Ded Lada így szólt: „Összevesztetek? Gyertek, üljetek le. Holnapra senki sem emlékszik, ki kezdte.”",
+    ru: "У ручья в воде стоял старик в белой рубахе с красной вышивкой. Он улыбался так, будто давно их ждал. Дед Лада сказал: «Поссорились? Идёмте, садитесь. Завтра никто и не вспомнит, кто начал»." } },
+  { head: "Изба", t: {"en": "The Hut", "de": "Die Hütte", "hu": "A kunyhó"}, body: {
+    en: "In the hut the soup was warm. Between the two of them a stone lay on the table, grey and heavy. “Not today,” said one, and the other nodded. That was all right. They were tired, and some things take time. But each of them thought: the other should start. The old man ladled more soup and smiled: “Of course. Tomorrow.”",
+    de: "In der Hütte war die Suppe warm. Zwischen den beiden lag ein Stein auf dem Tisch, grau und schwer. „Nicht heute“, sagte der eine, und der andere nickte. Das war in Ordnung. Sie waren müde, und manches braucht Zeit. Aber jeder dachte: Der andere soll anfangen. Der Alte schöpfte Suppe nach und lächelte: „Natürlich. Morgen.“",
+    hu: "A kunyhóban meleg volt a leves. Kettejük között egy kő feküdt az asztalon, szürke és nehéz. „Ma ne”, mondta az egyik, és a másik bólintott. Ez rendben volt. Fáradtak voltak, és bizonyos dolgoknak idő kell. De mindegyik azt gondolta: kezdje a másik. Az öreg levest merített nekik, és elmosolyodott: „Persze. Holnap.”",
+    ru: "В избе суп был тёплым. Между ними на столе лежал камень, серый и тяжёлый. «Не сегодня», сказал один, и другой кивнул. Так было можно. Они устали, а чему-то нужно время. Но каждый думал: пусть начнёт другой. Старик подлил им супа и улыбнулся: «Конечно. Завтра»." } },
+  { head: "Забвение", t: {"en": "The Forgetting", "de": "Das Vergessen", "hu": "A felejtés"}, body: {
+    en: "Every morning one waited for the other to start, and the other waited too. And every morning the old man said: “Tomorrow.” The soup was warm, the days were light, and at some point nobody knew any more what they had wanted to talk about. The stone stayed on the table and grew a little bigger every morning. They bumped into it and flinched away from each other without knowing why.",
+    de: "Jeden Morgen wartete der eine darauf, dass der andere anfängt, und der andere wartete auch. Und jeden Morgen sagte der Alte: „Morgen.“ Die Suppe war warm, die Tage waren leicht, und irgendwann wusste keiner mehr, worüber sie reden wollten. Der Stein blieb liegen und wurde jeden Morgen ein bisschen größer. Sie stießen sich daran und zuckten voreinander zurück, ohne zu wissen, warum.",
+    hu: "Minden reggel az egyik arra várt, hogy a másik kezdje, és a másik is várt. És minden reggel az öreg azt mondta: „Holnap.” A leves meleg volt, a napok könnyűek, és egyszer csak senki sem tudta már, miről akartak beszélni. A kő az asztalon maradt, és minden reggel egy kicsit nagyobb lett. Nekiütköztek, és összerezzentek egymás előtt, maguk sem tudták, miért.",
+    ru: "Каждое утро один ждал, что начнёт другой, и другой ждал тоже. И каждое утро старик говорил: «Завтра». Суп был тёплым, дни были лёгкими, и однажды никто уже не помнил, о чём они хотели поговорить. Камень оставался на столе и каждое утро становился чуть больше. Они ударялись о него и отшатывались друг от друга, не зная почему." } },
+  { head: "Камень", t: {"en": "The Stone", "de": "Der Stein", "hu": "A kő"}, body: {
+    en: "One night one of them said: “We said: not yet. We never said: never.” The other said: “Every morning I waited for you to start.” “And I for you.” Then they both said: “I'm sorry for my part in it.” They laid their hands on the stone. The honey still clung to both. Neither of them had been able to lift it alone. Together it was light.",
+    de: "Eines Nachts sagte der eine: „Wir haben gesagt: noch nicht. Wir haben nie gesagt: nie.“ Der andere sagte: „Jeden Morgen habe ich gewartet, dass du anfängst.“ „Und ich auf dich.“ Dann sagten beide: „Es tut mir leid, was ich dazu getan habe.“ Sie legten ihre Hände auf den Stein. An beiden klebte noch der Honig. Allein hatte ihn keiner heben können. Zu zweit war er leicht.",
+    hu: "Egy éjjel az egyik azt mondta: „Azt mondtuk: még ne. Sosem mondtuk: soha.” A másik azt felelte: „Minden reggel arra vártam, hogy te kezdd.” „Én meg rád.” Aztán mindketten azt mondták: „Sajnálom a magam részét.” Rátették a kezüket a kőre. Mindkettőjükén ott ragadt még a méz. Egyedül egyikük sem tudta felemelni. Ketten könnyű volt.",
+    ru: "Однажды ночью один сказал: «Мы говорили: ещё не время. Мы никогда не говорили: никогда». Другой ответил: «Каждое утро я жду, что начнёшь ты». «А я жду, что ты». Потом оба сказали: «Прости меня за мою часть». Они положили руки на камень. На руках у обоих ещё был мёд. В одиночку его никто не мог поднять. Вдвоём он был лёгким." } },
+  { head: "Дорога", t: { en: "The Road", de: "Der Weg", hu: "Az út" }, body: {
+    en: "In the morning they carried the stone out and laid it in the stream. The old man watched them and did not stop them. The road to the town had not grown over. They walked it side by side, without the step between them, and they remembered everything.",
+    de: "Am Morgen trugen sie den Stein hinaus und legten ihn in den Bach. Der Alte sah ihnen zu und hielt sie nicht auf. Der Weg in die Stadt war nicht zugewachsen. Sie gingen ihn nebeneinander, ohne den Schritt Abstand, und sie erinnerten sich an alles.",
+    hu: "Reggel kivitték a követ, és beletették a patakba. Az öreg nézte őket, és nem tartotta vissza őket. A városba vezető utat nem nőtte be a gaz. Egymás mellett mentek rajta, a lépésnyi távolság nélkül, és mindenre emlékeztek.",
+    ru: "Утром они вынесли камень и опустили его в ручей. Старик смотрел на них и не удерживал. Дорога в город не заросла. Они шли по ней рядом, без шага между ними, и помнили всё." } },
+  { head: "Дедъ Лада", t: { en: "Ded Lada", de: "Ded Lada", hu: "Ded Lada" }, last: true, body: {
+    en: "Ded Lada never forbade them to talk about it. He only said: tomorrow.",
+    de: "Ded Lada hat nie verboten, darüber zu reden. Er hat nur gesagt: morgen.",
+    hu: "Ded Lada sosem tiltotta meg, hogy beszéljenek róla. Csak annyit mondott: holnap.",
+    ru: "Дед Лада никогда не запрещал говорить об этом. Он только говорил: завтра." } },
+];
+export const PICS2 = {
+  krug: { head: "Кувшинъ", t: { en: "The Jar", de: "Der Krug", hu: "A korsó" } },
+  tisch: { head: "Столъ", t: { en: "The Table", de: "Der Tisch", hu: "Az asztal" } },
+  stone: { head: "Завтра", t: { en: "Tomorrow", de: "Morgen", hu: "Holnap" } },
+  haende: { head: "Руки", t: { en: "Hands", de: "Hände", hu: "Kezek" } },
+  bach: { head: "Ручей", t: { en: "The Stream", de: "Der Bach", hu: "A patak" } },
+  kerben: { head: "Зарубки", t: { en: "Notches", de: "Kerben", hu: "Rovások" } },
+};

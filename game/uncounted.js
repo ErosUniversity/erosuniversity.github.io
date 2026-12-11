@@ -193,6 +193,7 @@ function sheetHtml() {
 }
 let capWord = null;
 function paintSheet() {
+  if (!mapEl.querySelector(".slots")) return;          // the sheet is not built yet
   mapEl.querySelector(".slots").innerHTML = WORDS.map((w) => `<span class="${state.words[w] ? "" : "off"}">${state.words[w] ? w : "· · ·"}</span>`).join("");
   mapEl.querySelector(".code").textContent = toCode();
   const n = game.stories(), cap = mapEl.querySelector(".cap"), row = mapEl.querySelector(".row");

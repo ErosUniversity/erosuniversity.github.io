@@ -2,7 +2,7 @@
 // The book is built from simple parts (boards, page blocks, a bending leaf) textured with
 // images baked from the 3D model, so it can really open. Pages are drawn on canvases.
 import * as THREE from "three";
-import { UI, PAGES, PICS } from "./text.js";
+import { UI, PAGES, PICS, CH2, PAGES2, PICS2 } from "./text.js?v=2";
 import { game } from "/game/uncounted.js";
 import { setup as langSetup } from "/game/lang.js";
 langSetup({ langs: ["en", "de", "hu", "ru"], original: "en", switch: false });   // the map speaks the book's language; the book has its own switch
@@ -10,6 +10,8 @@ langSetup({ langs: ["en", "de", "hu", "ru"], original: "en", switch: false });  
 const $ = (id) => document.getElementById(id);
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const params = new URLSearchParams(location.search);
+const BOOK = document.body.dataset.book || "lada";      // "lada": the kind face in the water; "stein": Ded Lada and the stone
+const BASE = new URL("./", import.meta.url).href;       // images live next to this script, whichever page loads it
 
 // --- language --------------------------------------------------------------------------
 const nav = (navigator.language || "en").slice(0, 2);
@@ -49,7 +51,7 @@ const tex = (url, srgb = true) => {
   return t;
 };
 const img = {};
-const imgLoad = (k) => new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.src = `img/${k}.jpg`; img[k] = i; });
+const imgLoad = (k) => new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.src = `${BASE}img/${k}.jpg`; img[k] = i; });
 
 // page-edge texture: fine paper lines
 function edgeTexture() {
@@ -143,8 +145,11 @@ function drawText(g, p, n) {
   parchment(g, n + 3);
   heading(g, p.head, p.t[lang], 210);
   divider(g, lang === "ru" ? 262 : 302);
-  const x0 = 124, maxW = CW - 248, fs = p.last ? 56 : 48, lh = fs * 1.48;
+  const x0 = 124, maxW = CW - 248;
   let body = p.body[lang], y = lang === "ru" ? 370 : 410;
+  let fs = p.last ? 56 : 48;
+  if (!p.last) { g.font = serif(fs); while (fs > 36 && (wrapLines(g, body, () => maxW - 90).length + 1) * fs * 1.48 > CH - 170 - y) g.font = serif(--fs); }   // long pages: smaller type
+  const lh = fs * 1.48;
   if (p.last) { // the closing words: centred, larger, lower on the page
     g.font = serif(fs, 400, true); g.fillStyle = INK; g.textAlign = "center";
     const lines = wrapLines(g, body, () => maxW - 60);
@@ -154,7 +159,7 @@ function drawText(g, p, n) {
   }
   // drop cap (skip opening quote marks)
   const lead = body.match(/^[«“„"]?/)[0];
-  const cap = body[lead.length]; body = lead + body.slice(lead.length + 1);
+  const cap = body.slice(0, lead.length + 1); body = body.slice(lead.length + 1);   // an opening quote goes with the drop cap
   g.font = ruslan(132); g.fillStyle = RED; g.textAlign = "left";
   const capW = g.measureText(cap).width + 18;
   g.fillText(cap, x0 - 4, y + lh * 1.55);
@@ -194,6 +199,28 @@ function drawTitle(g) {
   divider(g, CH / 2 + 270);
   g.fillStyle = "#8a7663"; g.font = serif(26, 500); g.fillText("E R O S   U N I V E R S I T Y", CW / 2, CH - 150);
 }
+function drawStoneTitle(g) {
+  parchment(g, 2);
+  g.textAlign = "center";
+  g.fillStyle = "#8a7663"; g.font = ruslan(34); g.fillText("Русскія сказки", CW / 2, 250);
+  divider(g, 300);
+  g.fillStyle = RED; g.font = ruslan(118); g.fillText("Дедъ Лада", CW / 2, CH / 2 - 60);
+  g.font = ruslan(92); g.fillText("и камень", CW / 2, CH / 2 + 60);
+  g.fillStyle = INK; g.font = serif(40, 400, true); g.fillText(lang === "ru" ? UI.ru.tale : CH2.sub[lang], CW / 2, CH / 2 + 170);
+  divider(g, CH / 2 + 240);
+  g.fillStyle = "#8a7663"; g.font = serif(26, 500); g.fillText("E R O S   U N I V E R S I T Y", CW / 2, CH - 150);
+}
+function drawChapterTitle(g, n) {
+  parchment(g, n + 3);
+  g.textAlign = "center";
+  g.fillStyle = "#8a7663"; g.font = ruslan(40); g.fillText("Глава вторая", CW / 2, 270);
+  divider(g, 320);
+  g.fillStyle = RED; g.font = ruslan(118); g.fillText("Дедъ Лада", CW / 2, CH / 2 - 40);
+  g.font = ruslan(92); g.fillText("и камень", CW / 2, CH / 2 + 80);
+  if (lang !== "ru") { g.fillStyle = INK; g.font = serif(40, 400, true); g.fillText(CH2.sub[lang], CW / 2, CH / 2 + 180); }
+  divider(g, CH / 2 + 250);
+}
+function drawBlank(g) { parchment(g, 101); diamond(g, CW / 2, CH / 2, 22); }
 function drawEnd(g) {
   parchment(g, 99);
   g.textAlign = "center"; g.fillStyle = RED; g.font = ruslan(110); g.fillText("Конецъ", CW / 2, CH / 2);
@@ -202,7 +229,7 @@ function drawEnd(g) {
 }
 
 // the pages in reading order; a page may have a second state (B) it ripples into
-const pageDefs = [
+const ladaDefs = [
   { draw: (g) => drawTitle(g) },
   { draw: (g) => drawPicture(g, "molodets", 0), drawB: (g) => drawPicture(g, "dedlada", 0), ripple: true },
   { draw: (g) => drawText(g, PAGES[0], 1) },
@@ -218,6 +245,29 @@ const pageDefs = [
   { draw: (g) => drawText(g, PAGES[6], 11) },
   { draw: (g) => drawEnd(g) },
 ];
+const steinDefs = [            // title, then the honey; after that each spread is picture left, text right
+  { draw: (g) => drawStoneTitle(g) },
+  { draw: (g) => drawText(g, PAGES2[0], 1) },
+  { draw: (g) => drawPicture(g, "k_krug", 2, PICS2.krug) },
+  { draw: (g) => drawText(g, PAGES2[1], 3) },
+  { draw: (g) => drawPicture(g, "dedlada", 4, PICS2.bach) },
+  { draw: (g) => drawText(g, PAGES2[2], 5) },
+  { draw: (g) => drawPicture(g, "k_tisch", 6, PICS2.tisch) },
+  { draw: (g) => drawText(g, PAGES2[3], 7) },
+  { draw: (g) => drawPicture(g, "k_stein1", 8, PICS2.stone), frames: ["k_stein1", "k_stein2", "k_stein3", "k_stein4"], n: 8, cap: PICS2.stone },   // the stone grows while you read
+  { draw: (g) => drawText(g, PAGES2[4], 9) },
+  { draw: (g) => drawPicture(g, "k_haende", 10, PICS2.haende) },
+  { draw: (g) => drawText(g, PAGES2[5], 11) },
+  { draw: (g) => drawPicture(g, "k_bach", 12, { head: "Дорога", t: { en: "The Road", de: "Der Weg", hu: "Az út" } }) },
+  { draw: (g) => drawText(g, PAGES2[6], 13) },
+  { draw: (g) => drawPicture(g, "k_kerben", 14, PICS2.kerben) },
+  { draw: (g) => drawText(g, PAGES2[7], 15) },
+  { draw: (g) => drawEnd(g) },
+  { draw: (g) => drawBlank(g) },
+];
+const pageDefs = BOOK === "stein" ? steinDefs : ladaDefs;
+const TEXT = BOOK === "stein" ? PAGES2 : PAGES;
+const TITLE = BOOK === "stein" ? () => `Дедъ Лада и камень. ${lang === "ru" ? UI.ru.tale : CH2.sub[lang]}.` : () => `Дедъ Лада. ${UI[lang].subtitle}.`;
 const SPREADS = pageDefs.length / 2;
 const pages = pageDefs.map((d) => {
   const mk = () => { const c = document.createElement("canvas"); c.width = CW; c.height = CH; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return { c, t }; };
@@ -253,14 +303,14 @@ leftBlock.position.set((W - 0.05) / 2 + 0.012, BK / 2, 0); front.add(leftBlock);
 const coverBoard = new THREE.Mesh(new THREE.BoxGeometry(W, BT, H), leather);
 coverBoard.position.set(W / 2, BK + BT / 2, 0); front.add(coverBoard);
 const coverImg = new THREE.Mesh(new THREE.PlaneGeometry(W - 0.01, H - 0.01).rotateX(-Math.PI / 2),
-  new THREE.MeshStandardMaterial({ map: tex("img/cover.jpg"), roughness: .65 }));
+  new THREE.MeshStandardMaterial({ map: tex(BASE + "img/cover.jpg"), roughness: .65 }));
 coverImg.position.set(W / 2, BK + BT + 0.001, 0); front.add(coverImg);
 const leftPage = new THREE.Mesh(new THREE.PlaneGeometry(PW, PH).rotateX(Math.PI / 2), pageMat([1, 1]));
 leftPage.position.set(PX, -0.001, 0); front.add(leftPage);
 
 // spine: stands at the hinge while closed, folds away as the cover opens
 const spine = new THREE.Mesh(new THREE.PlaneGeometry(H, 2 * Y0).rotateY(-Math.PI / 2),
-  new THREE.MeshStandardMaterial({ map: tex("img/spine.jpg"), roughness: .7, side: THREE.DoubleSide }));
+  new THREE.MeshStandardMaterial({ map: tex(BASE + "img/spine.jpg"), roughness: .7, side: THREE.DoubleSide }));
 const spinePivot = new THREE.Group(); spinePivot.position.set(0, Y0, 0); book.add(spinePivot);
 spine.position.set(-0.004, 0, 0); spinePivot.add(spine);
 
@@ -325,9 +375,20 @@ function setPage(mesh, p) {
 function showSpread(k) {
   setPage(leftPage, pages[2 * k]); setPage(rightPage, pages[2 * k + 1]);
 }
+let frameTimer = 0;
 function arrive() {           // a spread has settled: start its ripple if it has one
   const p = pages[2 * spread + 1];
   if (p.ripple) { p.mix = 0; p.rippleStart = clock.elapsedTime + 0.9; }
+  clearInterval(frameTimer);
+  const f = [pages[2 * spread], p].find((q) => q.frames);
+  if (f) {             // a picture that changes while you look at it: the stone grows
+    let i = 0; const g = f.A.c.getContext("2d");
+    drawPicture(g, f.frames[0], f.n, f.cap); f.A.t.needsUpdate = true;
+    frameTimer = setInterval(() => {
+      if (++i >= f.frames.length) return clearInterval(frameTimer);
+      drawPicture(g, f.frames[i], f.n, f.cap); f.A.t.needsUpdate = true;
+    }, reduced ? 400 : 1700);
+  }
   updateHint(); updateSR();
 }
 
@@ -370,7 +431,7 @@ addEventListener("keydown", (e) => {
   if (e.key === "ArrowLeft") prev();
 });
 
-function open() { if (state !== "closed") return; state = "opening"; openFrom = 0; openTo = 1; animStart = clock.elapsedTime; focus = "L"; updateHint(); }
+function open() { if (state !== "closed") return; state = "opening"; openFrom = 0; openTo = 1; animStart = clock.elapsedTime; focus = "L"; updateHint(); paintOther(); }
 function closeBook() { state = "closing"; openFrom = 1; openTo = 0; animStart = clock.elapsedTime; updateHint(); }
 function next() {
   if (state === "closed") return open();
@@ -410,8 +471,8 @@ function updateHint() {
   h.textContent = t; h.classList.toggle("off", !t);
 }
 function updateSR() {
-  const p = PAGES.map((x) => `${x.head}. ${x.body[lang]}`);
-  $("sr").textContent = `Дедъ Лада. ${UI[lang].subtitle}. ` + p.join(" ");
+  const p = TEXT.map((x) => `${x.head}. ${x.body[lang]}`);
+  $("sr").textContent = TITLE() + " " + p.join(" ");
 }
 
 // --- language buttons ---------------------------------------------------------------------------
@@ -420,7 +481,16 @@ function setLang(l) {
   document.documentElement.lang = l;
   for (const b of document.querySelectorAll("#langs button")) b.setAttribute("aria-pressed", String(b.dataset.l === l));
   if (state !== "loading") paintAll();
-  updateHint(); updateSR();
+  updateHint(); updateSR(); paintOther();
+}
+
+// --- the other tale: a quiet link under the closed book ------------------------------------------
+const OTHER = { lada: { href: "stein/", t: { en: "The other tale: Ded Lada and the Stone", de: "Das andere Märchen: Ded Lada und der Stein", hu: "A másik mese: Ded Lada és a kő", ru: "Другая сказка: Дедъ Лада и камень" } },
+  stein: { href: "../", t: { en: "The other tale: The Kind Face in the Water", de: "Das andere Märchen: Das freundliche Gesicht im Wasser", hu: "A másik mese: A kedves arc a vízben", ru: "Другая сказка: Доброе лицо в воде" } } }[BOOK];
+function paintOther() {
+  const a = $("other"); if (!a) return;
+  a.textContent = OTHER.t[lang]; a.href = OTHER.href;
+  document.body.classList.toggle("is-closed", state === "closed" || state === "loading");
 }
 for (const b of document.querySelectorAll("#langs button")) b.addEventListener("click", () => setLang(b.dataset.l));
 
@@ -428,7 +498,8 @@ for (const b of document.querySelectorAll("#langs button")) b.addEventListener("
 const clock = new THREE.Clock();
 let fontsOk = false, texOk = false;
 async function boot() {
-  await Promise.all(["molodets", "dedlada", "derevnya", "izba", "doroga", "molodica"].map(imgLoad));
+  await Promise.all(["molodets", "dedlada", "derevnya", "izba", "doroga", "molodica",
+    "k_krug", "k_tisch", "k_stein1", "k_stein2", "k_stein3", "k_stein4", "k_haende", "k_bach", "k_kerben"].map(imgLoad));
   await Promise.all([
     document.fonts.load('72px "Ruslan Display"', "Дедъ Лада Deda"),
     document.fonts.load('40px "EB Garamond"', "Дедъ Лада Mädchen"),
@@ -455,7 +526,8 @@ function applyStill(k) {
   if (k === "spread") { spread = +(params.get("s") || 1); showSpread(spread); pages[2 * spread + 1].mix = 1; snapCamera(); }
   if (k === "turn") { spread = +(params.get("s") || 1); showSpread(spread); startTurn(1); turn.freeze = +(params.get("t") || .45); }
   if (k === "opening") { state = "opening"; openFrom = 0; openTo = 1; animStart = -1e9; window.__openK = +(params.get("t") || .5); }
-  hintSeen = true; updateHint();
+  hintSeen = true; updateHint(); paintOther();
+  if (k === "spread") arrive();
   window.__still = k;
 }
 
@@ -473,8 +545,8 @@ renderer.setAnimationLoop(() => {
     let k = window.__still === "opening" ? window.__openK : clamp01((t - animStart) / OPEN_DUR);
     openT = openFrom + (openTo - openFrom) * ease(k);
     if (k >= 1 && window.__still !== "opening") {
-      if (state === "opening") { state = "open"; spread = 0; showSpread(0); arrive(); }
-      else { state = "closed"; spread = 0; showSpread(0); for (const p of pages) p.mix = 0; updateHint(); }
+      if (state === "opening") { state = "open"; showSpread(spread); arrive(); }
+      else { state = "closed"; spread = 0; showSpread(0); for (const p of pages) p.mix = 0; updateHint(); paintOther(); }
     }
   }
   front.rotation.z = openT * Math.PI;
