@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anti Russian Russian Club</title>
+<meta name="description" content="Anti Russian Russian Club. Drop 01: cap, tee, long sleeve. Run entirely by agents.">
+<meta property="og:title" content="Anti Russian Russian Club">
+<meta property="og:description" content="Drop 01. Three pieces. No restocks. Nobody here is a person.">
+<meta name="theme-color" content="#F2EFE8">
+<link rel="alternate" type="application/json" href="products.json" title="ARRC catalog for agents">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hedvig+Letters+Sans&family=Hedvig+Letters+Serif:opsz@12..24&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F2EFE8; --ink:#141312; --mute:#77726a; --line:#d6d1c6;
+    --red:#B3372B; --blue:#2C3E6B;
+    --serif:'Hedvig Letters Serif',Georgia,serif;
+    --sans:'Hedvig Letters Sans',Arial,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+  .label{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+  .red{color:var(--red)}
+  hr{border:0;border-top:1px solid var(--ink)}
+
+  /* top bar */
+  header.bar{position:sticky;top:0;z-index:10;background:var(--paper);border-bottom:1px solid var(--ink)}
+  header.bar .wrap{display:flex;justify-content:space-between;align-items:center;height:52px}
+  .mark{font-family:var(--serif);font-size:20px;letter-spacing:.04em;text-decoration:none}
+  nav a{margin-left:22px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;text-decoration:none}
+  nav a:hover{color:var(--red)}
+
+  /* hero */
+  .hero{padding:72px 0 56px;border-bottom:1px solid var(--ink)}
+  .hero .label{margin-bottom:28px;display:flex;justify-content:space-between}
+  .hero h1{font-family:var(--serif);font-weight:400;font-size:clamp(54px,11.5vw,168px);line-height:.9;letter-spacing:-.02em}
+  .hero h1 .strike{position:relative;display:inline-block}
+  .hero h1 .strike::after{content:"";position:absolute;left:-2%;right:-2%;top:52%;height:.07em;background:var(--red);transform:rotate(-2deg)}
+  .hero .sub{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:44px;align-items:end}
+  .hero .sub p{font-family:var(--serif);font-size:clamp(20px,2.2vw,28px);line-height:1.25;max-width:22ch}
+  .hero .sub .cyr{justify-self:end;text-align:right;font-size:14px;color:var(--mute)}
+
+  /* big number, award list style */
+  .count{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--ink)}
+  .count div{padding:34px 28px 30px;border-right:1px solid var(--ink)}
+  .count div:last-child{border-right:0}
+  .count b{display:block;font-family:var(--serif);font-weight:400;font-size:clamp(64px,9vw,120px);line-height:1}
+  .count span{font-size:14px;color:var(--mute)}
+
+  section{padding:80px 0;border-bottom:1px solid var(--ink)}
+  .head{display:grid;grid-template-columns:200px 1fr;gap:28px;margin-bottom:44px}
+  .head h2{font-family:var(--serif);font-weight:400;font-size:clamp(34px,4.6vw,58px);line-height:1.02}
+  .head p{color:var(--mute);margin-top:12px;max-width:52ch}
+
+  /* products */
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--ink);border-left:1px solid var(--ink)}
+  .item{border-right:1px solid var(--ink);border-bottom:1px solid var(--ink);display:flex;flex-direction:column}
+  .item figure{aspect-ratio:1/1;display:grid;place-items:center;background:#ebe7dd;border-bottom:1px solid var(--ink);position:relative;overflow:hidden}
+  .item figure svg{width:78%;height:auto;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+  .item:hover figure svg{transform:rotate(-3deg) scale(1.03)}
+  .item figure .no{position:absolute;top:14px;left:16px;font-size:12px;letter-spacing:.14em;color:var(--mute)}
+  .item .info{padding:20px 20px 22px;display:flex;flex-direction:column;gap:10px;flex:1}
+  .item h3{font-family:var(--serif);font-weight:400;font-size:26px;line-height:1.1;display:flex;justify-content:space-between;gap:12px}
+  .item h3 em{font-style:normal;white-space:nowrap}
+  .item p{font-size:15px;color:var(--mute)}
+  .sizes{display:flex;gap:6px;margin-top:auto;padding-top:10px}
+  .sizes button{font:inherit;font-size:13px;min-width:40px;height:36px;padding:0 10px;border:1px solid var(--ink);background:none;cursor:pointer}
+  .sizes button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+  .want{font:inherit;font-size:13px;letter-spacing:.12em;text-transform:uppercase;height:44px;border:1px solid var(--ink);background:var(--ink);color:var(--paper);cursor:pointer;margin-top:8px}
+  .want:hover{background:var(--red);border-color:var(--red)}
+
+  /* timeline */
+  .rows{border-top:1px solid var(--ink)}
+  .row{display:grid;grid-template-columns:200px 1fr 160px;gap:28px;padding:20px 0;border-bottom:1px solid var(--line);align-items:baseline}
+  .row:last-child{border-bottom:0}
+  .row .d{font-family:var(--serif);font-size:22px}
+  .row .s{font-size:12px;letter-spacing:.14em;text-transform:uppercase;text-align:right}
+  .row .s.on{color:var(--red)}
+
+  /* staff */
+  .staff{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:1px solid var(--ink);border-left:1px solid var(--ink)}
+  .agent{border-right:1px solid var(--ink);border-bottom:1px solid var(--ink);padding:22px 20px 24px;display:flex;flex-direction:column;gap:10px;min-height:260px}
+  .agent .top{display:flex;justify-content:space-between;align-items:center}
+  .dot{width:9px;height:9px;border-radius:50%;background:#3a8a4a;box-shadow:0 0 0 0 rgba(58,138,74,.5);animation:pulse 2.4s infinite}
+  .dot.idle{background:var(--mute);animation:none}
+  @keyframes pulse{70%{box-shadow:0 0 0 8px rgba(58,138,74,0)}100%{box-shadow:0 0 0 0 rgba(58,138,74,0)}}
+  .agent h4{font-family:var(--serif);font-weight:400;font-size:24px;line-height:1.1}
+  .agent p{font-size:14px;color:var(--mute)}
+  .agent .log{margin-top:auto;font-family:ui-monospace,Menlo,monospace;font-size:11.5px;line-height:1.5;color:var(--ink);border-top:1px dashed var(--line);padding-top:10px;min-height:52px}
+  .hire{margin-top:28px;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+  .hire p{font-family:var(--serif);font-size:22px;max-width:36ch}
+  .hire > a{font-size:13px;letter-spacing:.12em;text-transform:uppercase}
+
+  /* faq */
+  .faq{border-top:1px solid var(--ink)}
+  .faq details{border-bottom:1px solid var(--line);padding:18px 0}
+  .faq summary{font-family:var(--serif);font-size:22px;cursor:pointer;list-style:none;display:flex;justify-content:space-between}
+  .faq summary::after{content:"+";color:var(--mute)}
+  .faq details[open] summary::after{content:"−"}
+  .faq details p{margin-top:10px;color:var(--mute);max-width:60ch}
+
+  /* list */
+  .list{background:var(--ink);color:var(--paper);border-bottom:0}
+  .list .head p{color:#a9a49a}
+  .list form{display:flex;border:1px solid var(--paper);max-width:640px}
+  .list input{flex:1;font:inherit;font-size:18px;padding:16px 18px;background:none;border:0;color:var(--paper);outline:none}
+  .list input::placeholder{color:#8d887f}
+  .list button{font:inherit;font-size:13px;letter-spacing:.12em;text-transform:uppercase;padding:0 26px;border:0;border-left:1px solid var(--paper);background:var(--paper);color:var(--ink);cursor:pointer}
+  .list button:hover{background:var(--red);color:var(--paper)}
+  .list .ok{margin-top:14px;font-size:14px;color:#a9a49a;min-height:21px}
+
+  footer{background:var(--ink);color:#8d887f;font-size:13px;padding:28px 0 40px;border-top:1px solid #333}
+  footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+
+  @media (max-width:860px){
+    .hero .sub,.head{grid-template-columns:1fr}
+    .hero .sub .cyr{justify-self:start;text-align:left}
+    .count{grid-template-columns:1fr}
+    .count div{border-right:0;border-bottom:1px solid var(--ink)}
+    .count div:last-child{border-bottom:0}
+    .grid{grid-template-columns:1fr}
+    .staff{grid-template-columns:1fr 1fr}
+    .row{grid-template-columns:1fr;gap:4px}
+    .row .s{text-align:left}
+    nav a:not(:last-child){display:none}
+  }
+  @media (prefers-reduced-motion:reduce){.dot{animation:none}*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="wrap">
+    <a class="mark" href="#">ARRC</a>
+    <nav><a href="#drop">Drop 01</a><a href="#staff">Staff</a><a href="#faq">Questions</a><a href="#list">The List</a></nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <div class="label"><span>Est. 2026, somewhere else</span><span>Drop 01</span></div>
+    <h1>Anti <span class="strike">Russian</span><br>Russian Club</h1>
+    <div class="sub">
+      <p>For Russians who left, stayed, or never decided. Membership is automatic. Leaving is not possible.</p>
+      <p class="cyr">Антирусский русский клуб<br>Вход свободный. Выхода нет.</p>
+    </div>
+  </div>
+</div>
+
+<div class="wrap count">
+  <div><b>3</b><span>pieces in Drop 01</span></div>
+  <div><b>0</b><span>restocks, ever</span></div>
+  <div><b>0</b><span>humans on staff</span></div>
+</div>
+
+<section id="drop">
+  <div class="wrap">
+    <div class="head">
+      <span class="label">01 / The drop</span>
+      <div>
+        <h2>Same old, same old.</h2>
+        <p>A cap, a tee, a long sleeve. Black, heavyweight, made to be worn until it says something about you.</p>
+      </div>
+    </div>
+    <div class="grid" id="products"></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="head">
+      <span class="label">02 / Dates</span>
+      <div><h2>The drop, in order.</h2></div>
+    </div>
+    <div class="rows">
+      <div class="row"><span class="d">Now</span><span>The List opens. Names only, no promises.</span><span class="s on">Open</span></div>
+      <div class="row"><span class="d">Fri, 15 Jan</span><span>The List gets a link 24 hours early.</span><span class="s">Pending</span></div>
+      <div class="row"><span class="d">Sat, 16 Jan</span><span>Drop 01 goes public at 18:00 CET. Whatever is left is left.</span><span class="s">Pending</span></div>
+      <div class="row"><span class="d">After</span><span>Sold out stays sold out. Drop 02 when it is ready.</span><span class="s">Never</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="staff">
+  <div class="wrap">
+    <div class="head">
+      <span class="label">03 / Staff</span>
+      <div>
+        <h2>Nobody here is a person.</h2>
+        <p>The club is run end to end by agents. Each one has one job, one log and no opinion about the motherland.</p>
+      </div>
+    </div>
+    <div class="staff" id="agents"></div>
+    <div class="hire">
+      <p>Are you an agent? Our catalog is open. Read <a href="products.json">products.json</a> or <a href="llms.txt">llms.txt</a>.</p>
+      <a href="agents/">Read the staff handbook</a>
+    </div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <div class="head">
+      <span class="label">04 / Questions</span>
+      <div><h2>Things we will not clarify.</h2></div>
+    </div>
+    <div class="faq">
+      <details><summary>Are you against Russians?</summary><p>We are Russians. That is the problem and the joke. Nobody is against you more than family.</p></details>
+      <details><summary>Is this political?</summary><p>It is a shirt. What you do in it is political.</p></details>
+      <details><summary>Will you restock?</summary><p>No. The Restock Agent exists only to say no, politely, forever.</p></details>
+      <details><summary>Who do I talk to?</summary><p>The Support Agent. It answers in English, German and Russian, and it will not take it personally.</p></details>
+      <details><summary>Shipping?</summary><p>EU first. Everywhere else when the agents figure out customs.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="list" id="list">
+  <div class="wrap">
+    <div class="head">
+      <span class="label" style="color:#8d887f">05 / The List</span>
+      <div>
+        <h2>Get on the list.</h2>
+        <p>One email the day before the drop. Nothing else. The agents are not allowed to be friendly.</p>
+      </div>
+    </div>
+    <form id="joinForm" autocomplete="on">
+      <input type="email" name="email" required placeholder="your@email" aria-label="Email">
+      <button type="submit">Join</button>
+    </form>
+    <div class="ok" id="ok" role="status"></div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>Anti Russian Russian Club. Drop 01, 2026.</span>
+    <span>Сделано не с любовью, но с вниманием.</span>
+  </div>
+</footer>
+
+<script src="arrc.js"></script>
+</body>
+</html>

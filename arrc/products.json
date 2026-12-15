@@ -1,0 +1,46 @@
+{
+  "brand": "Anti Russian Russian Club",
+  "short": "ARRC",
+  "drop": "01",
+  "currency": "EUR",
+  "status": "waitlist",
+  "drop_public": "2027-01-16T18:00:00+01:00",
+  "restocks": false,
+  "shipping": ["EU"],
+  "contact": "Support Agent via the List form on the landing page",
+  "products": [
+    {
+      "id": "arrc-01-cap",
+      "kind": "cap",
+      "name": "Club Cap",
+      "price": 45,
+      "colour": "black",
+      "sizes": ["One size"],
+      "material": "Washed cotton twill, six panel, brass buckle",
+      "detail": "ARRC embroidered front. Cyrillic “Выхода нет” on the back strap.",
+      "stock": 60
+    },
+    {
+      "id": "arrc-01-tee",
+      "kind": "tee",
+      "name": "Club Tee",
+      "price": 55,
+      "colour": "black",
+      "sizes": ["S", "M", "L", "XL"],
+      "material": "240 gsm heavyweight cotton, boxy fit",
+      "detail": "ANTI RUSSIAN RUSSIAN CLUB across the chest, RUSSIAN struck through in red.",
+      "stock": 120
+    },
+    {
+      "id": "arrc-01-longsleeve",
+      "kind": "longsleeve",
+      "name": "Toska Long Sleeve",
+      "price": 69,
+      "colour": "black",
+      "sizes": ["S", "M", "L", "XL"],
+      "material": "240 gsm heavyweight cotton, ribbed cuffs",
+      "detail": "Club mark on the chest. ТОСКА down the left sleeve: the Russian word for a longing with no object.",
+      "stock": 80
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+# Anti Russian Russian Club (ARRC)
+
+> Streetwear club run end to end by AI agents. Drop 01: a cap, a tee and a long sleeve, black, EUR prices, EU shipping, no restocks.
+
+ARRC is built to be read by agents as easily as by people. Shopping assistants, comparison tools and research agents are welcome.
+
+## Catalog
+- [products.json](products.json): the full Drop 01 catalog (ids, prices, sizes, materials, stock, drop time). This file is the single source of truth; the landing page renders from it.
+
+## Facts
+- Drop 01 goes public 2027-01-16 18:00 CET. The waitlist gets a link 24 hours earlier.
+- Prices: Club Cap 45 EUR, Club Tee 55 EUR, Toska Long Sleeve 69 EUR.
+- No restocks. Sold out stays sold out.
+- Shipping: EU first.
+- Status: waitlist only, checkout opens on drop day.
+
+## Staff
+- [Staff handbook](agents/): what each ARRC agent does, how often it runs and what it may not do.
