@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Head Count · Eros University</title>
+<meta name="description" content="Your year in faces. Pick your photos, see who kept showing up. Nothing leaves your device.">
+<meta name="theme-color" content="#0c0a0b">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://erosuniversity.eu/wrapped/">
+<meta property="og:site_name" content="Eros University">
+<meta property="og:title" content="Head Count">
+<meta property="og:description" content="Your year in faces. Nothing leaves your device.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Cinzel:wght@500;600&display=swap">
+<style>
+  :root {
+    --night: #0c0a0b; --bone: #E8E0D0; --ash: #9A9185; --gold: #C9B47E; --gold-dim: #8C7C55; --line: #2a2420; --red: #c27a63;
+    --display: "Cormorant Garamond", Garamond, Georgia, serif; --body: "EB Garamond", Garamond, Georgia, serif; --caps: "Cinzel", Georgia, serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; background: radial-gradient(ellipse 90% 50% at 50% 18%, #1f1915, var(--night) 75%) fixed var(--night);
+    color: var(--bone); font: 400 17px/1.5 var(--body); -webkit-font-smoothing: antialiased; }
+  button { font: inherit; color: inherit; }
+  [hidden] { display: none !important; }
+  .app { max-width: 460px; margin: 0 auto; min-height: 100dvh; padding: max(22px, env(safe-area-inset-top)) 24px max(22px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; }
+  .top { display: flex; justify-content: space-between; align-items: center; font: 500 10px/1 var(--caps); letter-spacing: .28em; text-transform: uppercase; color: var(--ash); padding-right: 64px; }
+  .top a { color: var(--ash); text-decoration: none; }
+  .top a:hover { color: var(--gold); }
+  .screen { flex: 1; display: flex; flex-direction: column; }
+  .center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 28px 0; }
+  .kicker { font: 500 10px/1 var(--caps); letter-spacing: .34em; text-transform: uppercase; color: var(--ash); }
+  h1 { margin: 16px 0 0; font: italic 600 clamp(60px, 19vw, 92px)/.95 var(--display); color: var(--gold); }
+  .sub { margin-top: 14px; font: italic 500 24px/1.3 var(--display); }
+  .rule { width: 40px; height: 1px; background: var(--gold-dim); margin: 26px auto; }
+  .note { font-size: 16px; color: var(--ash); max-width: 320px; }
+  .note b { color: var(--bone); font-weight: 500; }
+  .btn { display: block; width: 100%; text-align: center; padding: 16px; background: none; border: 1px solid var(--gold); border-radius: 40px; cursor: pointer;
+    font: 600 12px/1 var(--caps); letter-spacing: .3em; text-transform: uppercase; color: var(--gold); transition: background .2s; text-decoration: none; }
+  .btn:hover, .btn:focus-visible { background: rgba(201,180,126,.12); outline: none; }
+  .btn:disabled { opacity: .4; cursor: wait; }
+  .btn.ghost { border-color: var(--line); color: var(--ash); }
+  .btns { display: grid; gap: 10px; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  details.tips { margin-top: 18px; font-size: 15px; color: var(--ash); }
+  details.tips summary { cursor: pointer; text-align: center; font: italic 400 16px var(--display); list-style: none; }
+  details.tips summary::-webkit-details-marker { display: none; }
+  details.tips summary:hover { color: var(--bone); }
+  details.tips p { margin: 10px 0 0; }
+  details.tips b { color: var(--bone); font-weight: 500; }
+  .drop.over { outline: 1px dashed var(--gold); outline-offset: 10px; border-radius: 12px; }
+
+  /* reading */
+  .big { font: 500 64px/1 var(--display); font-variant-numeric: lining-nums tabular-nums; color: var(--bone); }
+  .bar { width: 100%; height: 2px; background: var(--line); margin: 22px 0 12px; position: relative; overflow: hidden; }
+  .bar i { position: absolute; inset: 0; background: var(--gold); transform-origin: left; transform: scaleX(0); transition: transform .3s; }
+  .status { font: italic 400 17px/1.4 var(--display); color: var(--ash); min-height: 2.8em; }
+  .peek { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 22px; min-height: 52px; max-width: 340px; }
+  .peek img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; filter: grayscale(.3); animation: pop .4s cubic-bezier(.3,1.4,.5,1); }
+  @keyframes pop { from { opacity: 0; transform: scale(.6); } }
+  .years { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 18px; }
+  .years button { background: none; border: 1px solid var(--line); border-radius: 30px; padding: 8px 16px; cursor: pointer; font: 500 20px var(--display); color: var(--ash); font-variant-numeric: lining-nums; }
+  .years button small { font: 400 13px var(--body); margin-left: 6px; }
+  .years button[aria-pressed="true"] { border-color: var(--gold); color: var(--gold); }
+
+  /* review */
+  .head { text-align: center; padding: 26px 0 10px; }
+  .head h2 { margin: 10px 0 0; font: italic 600 34px/1.1 var(--display); color: var(--gold); }
+  .head p { margin: 8px auto 0; max-width: 330px; font-size: 15px; color: var(--ash); }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 10px; margin: 14px 0 18px; }
+  .face { background: none; border: 0; padding: 0; cursor: pointer; text-align: center; position: relative; }
+  .face img, .face .ph { width: 100%; aspect-ratio: 1; border-radius: 50%; object-fit: cover; display: block; border: 2px solid transparent; transition: border-color .15s, opacity .15s; }
+  .face span { display: block; margin-top: 4px; font: 400 13px/1.2 var(--body); color: var(--ash); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .face span b { color: var(--bone); font-weight: 500; }
+  .face.sel img { border-color: var(--gold); }
+  .face.me img { border-color: var(--bone); }
+  .face.me::after { content: attr(data-me); position: absolute; top: -4px; left: 50%; transform: translateX(-50%); background: var(--bone); color: var(--night);
+    font: 600 8px/1 var(--caps); letter-spacing: .2em; padding: 3px 6px 2px; border-radius: 8px; }
+  .face.off img { opacity: .2; }
+  .face.off span { text-decoration: line-through; }
+  .tools { position: sticky; bottom: max(14px, env(safe-area-inset-bottom)); display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin-bottom: 14px;
+    background: rgba(16,12,10,.94); border: 1px solid rgba(201,180,126,.3); border-radius: 30px; padding: 6px; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+  .tools button { background: none; border: 0; border-radius: 24px; padding: 9px 13px; cursor: pointer; font: 500 10px/1 var(--caps); letter-spacing: .2em; text-transform: uppercase; color: var(--bone); }
+  .tools button:hover, .tools button:focus-visible { background: rgba(201,180,126,.14); outline: none; }
+  .tools button:disabled { opacity: .3; cursor: default; background: none; }
+
+  /* story */
+  .story { position: fixed; inset: 0; z-index: 60; background: var(--night); display: flex; justify-content: center; user-select: none; -webkit-user-select: none; }
+  .frame { position: relative; width: 100%; max-width: 460px; height: 100%; overflow: hidden; }
+  .segs { position: absolute; z-index: 3; top: max(12px, env(safe-area-inset-top)); left: 14px; right: 14px; display: flex; gap: 4px; }
+  .segs i { flex: 1; height: 2px; background: rgba(232,224,208,.2); border-radius: 1px; overflow: hidden; }
+  .segs i b { display: block; height: 100%; background: var(--bone); transform-origin: left; transform: scaleX(0); }
+  .segs i.done b { transform: scaleX(1); }
+  .x { position: absolute; z-index: 4; top: max(22px, env(safe-area-inset-top)); right: 10px; background: none; border: 0; padding: 10px; cursor: pointer; color: var(--ash); font: 400 24px/1 var(--body); }
+  .card { position: absolute; inset: 0; padding: max(64px, calc(env(safe-area-inset-top) + 52px)) 28px max(40px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; justify-content: center; text-align: center; }
+  .card.in > * { animation: up .7s cubic-bezier(.2,.8,.2,1) both; }
+  .card.in > *:nth-child(2) { animation-delay: .12s; } .card.in > *:nth-child(3) { animation-delay: .24s; } .card.in > *:nth-child(4) { animation-delay: .36s; }
+  .card.in > *:nth-child(5) { animation-delay: .48s; } .card.in > *:nth-child(6) { animation-delay: .6s; }
+  @keyframes up { from { opacity: 0; transform: translateY(16px); } }
+  .card .k { font: 500 10px/1 var(--caps); letter-spacing: .34em; text-transform: uppercase; color: var(--ash); }
+  .card .n { font: 500 clamp(80px, 26vw, 120px)/1 var(--display); color: var(--gold); font-variant-numeric: lining-nums; margin: 14px 0 4px; }
+  .card .l { font: italic 500 27px/1.25 var(--display); }
+  .card .l b { color: var(--gold); font-weight: 600; }
+  .card .s { margin-top: 14px; font-size: 16px; color: var(--ash); }
+  .card .s b { color: var(--bone); font-weight: 500; }
+  .card .hero { width: 62%; max-width: 230px; aspect-ratio: 1; border-radius: 50%; object-fit: cover; margin: 18px auto 16px; display: block; box-shadow: 0 0 0 1px var(--gold-dim), 0 0 60px rgba(201,180,126,.18); }
+  .card .pair { display: flex; justify-content: center; margin: 22px 0 18px; }
+  .card .pair img { width: 42%; max-width: 170px; aspect-ratio: 1; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1px var(--gold-dim); }
+  .card .pair img + img { margin-left: -9%; }
+  .top5 { list-style: none; margin: 22px 0 0; padding: 0; display: grid; gap: 10px; text-align: left; }
+  .top5 li { display: grid; grid-template-columns: 22px 52px 1fr auto; gap: 12px; align-items: center; }
+  .top5 i { font: 600 18px var(--display); font-style: normal; color: var(--gold); font-variant-numeric: lining-nums; }
+  .top5 img { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; }
+  .top5 span { font: italic 500 21px var(--display); }
+  .top5 em { font-style: normal; color: var(--ash); font-size: 15px; font-variant-numeric: lining-nums; }
+  .top5 li:first-child img { box-shadow: 0 0 0 2px var(--gold); }
+  .rowf { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 20px auto 6px; max-width: 320px; }
+  .rowf img { width: 58px; height: 58px; border-radius: 50%; object-fit: cover; }
+  .hours { display: flex; align-items: flex-end; gap: 2px; height: 120px; margin: 24px 0 6px; }
+  .hours i { flex: 1; background: var(--line); border-radius: 2px 2px 0 0; min-height: 2px; }
+  .hours i.pk { background: var(--gold); }
+  .hours i.sf { background: var(--gold-dim); }
+  .hlab { display: flex; justify-content: space-between; font: 500 9px var(--caps); letter-spacing: .15em; color: var(--ash); }
+  .sky { width: 100%; aspect-ratio: 1.3; margin: 18px 0 6px; }
+  .share img { width: 74%; max-width: 280px; border-radius: 12px; display: block; margin: 0 auto 20px; box-shadow: 0 10px 40px rgba(0,0,0,.6); }
+  .tap { position: absolute; z-index: 2; top: 0; bottom: 0; }
+  .tap.l { left: 0; width: 32%; } .tap.r { right: 0; width: 68%; }
+  .card .btns { position: relative; z-index: 5; margin-top: 4px; }
+  .foot { margin-top: 30px; text-align: center; font: italic 400 14px var(--display); color: var(--ash); }
+  .err { color: var(--red); }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top"><a href="/">Eros University</a><span>Head Count</span></div>
+
+  <!-- start -->
+  <section class="screen" id="s-start">
+    <div class="center drop" id="drop">
+      <div class="kicker"><span data-l="en">Your year in faces</span><span data-l="de">Dein Jahr in Gesichtern</span></div>
+      <h1>Head Count</h1>
+      <div class="sub" data-l="en">Who kept showing up?</div>
+      <div class="sub" data-l="de">Wer war immer wieder da?</div>
+      <div class="rule"></div>
+      <p class="note" data-l="en">Pick your photos from this year. Faces get found and grouped <b>right here in your browser</b>. Nothing is uploaded. Close the tab and it is gone.</p>
+      <p class="note" data-l="de">Wähl deine Fotos aus diesem Jahr. Gesichter werden <b>direkt hier in deinem Browser</b> gefunden und sortiert. Nichts wird hochgeladen. Tab zu, alles weg.</p>
+    </div>
+    <div class="btns">
+      <button class="btn" id="pick"><span data-l="en">Choose photos</span><span data-l="de">Fotos wählen</span></button>
+      <div class="row2">
+        <button class="btn ghost" id="pickdir"><span data-l="en">A folder</span><span data-l="de">Ein Ordner</span></button>
+        <button class="btn ghost" id="demo"><span data-l="en">Example</span><span data-l="de">Beispiel</span></button>
+      </div>
+    </div>
+    <details class="tips">
+      <summary><span data-l="en">How to pick a whole year</span><span data-l="de">So wählst du ein ganzes Jahr</span></summary>
+      <div data-l="en">
+        <p><b>iPhone:</b> tap Choose photos, then Select, and drag across the grid to grab many at once. Tap Options at the top and switch on location if you want places.</p>
+        <p><b>Mac:</b> in Photos, click this year in Library > Years, select all, then File > Export > Export Photos (JPEG, size Medium, include location). Choose that folder here. Safari reads Apple's HEIC files fastest.</p>
+        <p><b>Speed:</b> about a minute or two per thousand photos on a laptop. Phones take longer. Keep the screen on.</p>
+      </div>
+      <div data-l="de">
+        <p><b>iPhone:</b> Fotos wählen, dann Auswählen, und mit dem Finger übers Raster ziehen, um viele auf einmal zu nehmen. Oben bei Optionen den Ort einschalten, wenn du Orte willst.</p>
+        <p><b>Mac:</b> in Fotos unter Mediathek > Jahre dieses Jahr anklicken, alles auswählen, dann Ablage > Exportieren > Fotos exportieren (JPEG, Größe Mittel, mit Ortsinformationen). Den Ordner hier wählen. Safari liest Apples HEIC am schnellsten.</p>
+        <p><b>Tempo:</b> etwa ein, zwei Minuten pro tausend Fotos am Laptop. Handys brauchen länger. Bildschirm anlassen.</p>
+      </div>
+    </details>
+    <input type="file" id="files" accept="image/*,.heic,.heif" multiple hidden>
+    <input type="file" id="dir" webkitdirectory multiple hidden>
+  </section>
+
+  <!-- year -->
+  <section class="screen" id="s-year" hidden>
+    <div class="center">
+      <div class="kicker"><span data-l="en">Which year?</span><span data-l="de">Welches Jahr?</span></div>
+      <div class="years" id="years"></div>
+      <div class="rule"></div>
+      <p class="note" id="yearnote"></p>
+    </div>
+    <button class="btn" id="go"><span data-l="en">Count the heads</span><span data-l="de">Köpfe zählen</span></button>
+  </section>
+
+  <!-- reading -->
+  <section class="screen" id="s-read" hidden>
+    <div class="center">
+      <div class="kicker" id="phase"></div>
+      <div class="big" id="count">0</div>
+      <div class="bar"><i id="bar"></i></div>
+      <div class="status" id="status"></div>
+      <div class="peek" id="peek"></div>
+    </div>
+    <button class="btn ghost" id="stop" hidden><span data-l="en">Stop here, show what you have</span><span data-l="de">Hier stoppen, zeig was da ist</span></button>
+  </section>
+
+  <!-- review -->
+  <section class="screen" id="s-review" hidden>
+    <div class="head">
+      <div class="kicker"><span data-l="en">Before the show</span><span data-l="de">Vor der Show</span></div>
+      <h2 data-l="en">Who's who</h2><h2 data-l="de">Wer ist wer</h2>
+      <p data-l="en">Tap faces to fix them. Mark yourself, hide strangers, join two that are the same person. Names stay on this device.</p>
+      <p data-l="de">Tipp Gesichter an, um sie zu korrigieren. Markier dich selbst, blende Fremde aus, leg zwei zusammen, die dieselbe Person sind. Namen bleiben auf diesem Gerät.</p>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="tools" id="tools">
+      <button id="t-me"></button><button id="t-name"></button><button id="t-hide"></button><button id="t-merge"></button>
+    </div>
+    <button class="btn" id="play"><span data-l="en">Play my year</span><span data-l="de">Mein Jahr abspielen</span></button>
+    <p class="foot" id="more"></p>
+  </section>
+</div>
+
+<!-- story -->
+<div class="story" id="story" hidden>
+  <div class="frame" id="frame">
+    <div class="segs" id="segs"></div>
+    <button class="x" id="close" aria-label="Close">×</button>
+    <div id="cards"></div>
+    <div class="tap l" id="tapl"></div><div class="tap r" id="tapr"></div>
+  </div>
+</div>
+
+<script type="module" src="wrapped.js"></script>
+</body>
+</html>
