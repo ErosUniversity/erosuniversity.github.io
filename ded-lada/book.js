@@ -2,9 +2,9 @@
 // The book is built from simple parts (boards, page blocks, a bending leaf) textured with
 // images baked from the 3D model, so it can really open. Pages are drawn on canvases.
 import * as THREE from "three";
-import { UI, PAGES, PICS, CH2, PAGES2, PICS2 } from "./text.js?v=2";
+import { UI, PAGES, PICS, CH2, PAGES2, PICS2 } from "./text.js?v=3";
 import { game } from "/game/uncounted.js";
-import { setup as langSetup } from "/game/lang.js";
+import { setup as langSetup, setLang as gameLang } from "/game/lang.js";
 langSetup({ langs: ["en", "de", "hu", "ru"], original: "en", switch: false });   // the map speaks the book's language; the book has its own switch
 
 const $ = (id) => document.getElementById(id);
@@ -478,8 +478,9 @@ function updateSR() {
 // --- language buttons ---------------------------------------------------------------------------
 function setLang(l) {
   lang = l; try { localStorage.setItem("eros.lang", l); } catch {}
+  gameLang(l, false);          // the gate link and the map follow the book
   document.documentElement.lang = l;
-  for (const b of document.querySelectorAll("#langs button")) b.setAttribute("aria-pressed", String(b.dataset.l === l));
+  for (const b of document.querySelectorAll("#langs button")) b.setAttribute("aria-pressed", String(b.dataset.lang === l));
   if (state !== "loading") paintAll();
   updateHint(); updateSR(); paintOther();
 }
@@ -492,7 +493,7 @@ function paintOther() {
   a.textContent = OTHER.t[lang]; a.href = OTHER.href;
   document.body.classList.toggle("is-closed", state === "closed" || state === "loading");
 }
-for (const b of document.querySelectorAll("#langs button")) b.addEventListener("click", () => setLang(b.dataset.l));
+for (const b of document.querySelectorAll("#langs button")) b.addEventListener("click", () => setLang(b.dataset.lang));
 
 // --- start ------------------------------------------------------------------------------------
 const clock = new THREE.Clock();
