@@ -1,0 +1,114 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Award-Liste 2027 · Trusted Shops und #trstd</title><link href="https://fonts.googleapis.com/css2?family=Hedvig+Letters+Serif&family=Hedvig+Letters+Sans&display=swap" rel="stylesheet"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#281d3a;overflow:hidden}
+#stage{position:absolute;left:50%;top:calc(50% - 20px);width:1920px;height:1080px;transform-origin:center}
+section{position:absolute;inset:0;background:#fbfbfb;color:#281d3a;font-family:'Hedvig Letters Sans',Arial,sans-serif;padding:112px 128px 160px;display:none;flex-direction:column;gap:48px}
+section.on{display:flex;animation:fade .35s ease}
+@keyframes fade{from{opacity:0}}
+section.dark{background:#281d3a;color:#fbfbfb}
+section.full{justify-content:space-between;padding:128px}
+h1{font-family:'Hedvig Letters Serif',Georgia,serif;font-size:200px;font-weight:400;line-height:1;letter-spacing:-3px}
+h2{font-family:'Hedvig Letters Serif',Georgia,serif;font-size:96px;font-weight:400;line-height:1.1;letter-spacing:-1px}
+h3{font-family:'Hedvig Letters Serif',Georgia,serif;font-size:44px;font-weight:400;line-height:1.2}
+p,li{font-size:32px;line-height:1.35}
+a{color:inherit}
+.head{display:flex;flex-direction:column;gap:16px}
+.pill{align-self:flex-start;font-size:24px;line-height:1.2;background:#ffa48b;color:#281d3a;padding:8px 24px;border-radius:32px}
+.lead{font-size:48px;line-height:1.3;margin-top:24px;max-width:1300px}
+.accent{color:#ffa48b}
+.small{font-size:24px;line-height:1.4;opacity:.8}
+.footer{position:absolute;left:128px;right:128px;bottom:56px;display:flex;justify-content:space-between}
+.footer p{font-size:24px;opacity:.7}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:80px;margin-top:40px}
+.kpis div{border-top:2px solid #281d3a;padding-top:32px}
+.kpis .k{font-family:'Hedvig Letters Serif',Georgia,serif;font-size:220px;line-height:1;margin-bottom:24px}
+.kpis div:first-child .k{color:#ff7c58}
+.bars{display:flex;flex-direction:column;gap:14px}
+.brow{display:grid;grid-template-columns:300px 1fr 80px;align-items:center;gap:32px}
+.bl{font-size:32px}.bn{font-family:'Hedvig Letters Serif',Georgia,serif;font-size:40px;text-align:right}
+.bt{height:36px;background:#efecf2}.bf{display:block;height:100%;background:#ffa48b}
+.brow:last-child .bf{background:#281d3a}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{text-align:left;font-size:22px;font-weight:400;text-transform:uppercase;letter-spacing:1px;border-bottom:2px solid #281d3a;padding:10px 16px}
+.tbl td{font-size:27px;border-bottom:1px solid #c9c2d4;padding:9px 16px}
+.tbl td.d{font-family:'Hedvig Letters Serif',Georgia,serif;white-space:nowrap}
+.tbl td.est{color:#b0563c}
+.tbl a{text-decoration-color:#ffa48b;text-decoration-thickness:3px;text-underline-offset:6px}
+.tcards{display:grid;grid-template-columns:repeat(4,1fr);gap:40px 48px}
+.tc{display:flex;flex-direction:column;gap:12px;border-top:2px solid #281d3a;padding-top:20px;text-decoration:none;transition:background .2s}
+.tc:hover{background:#fffb80}
+.tc .tl{font-size:22px;text-transform:uppercase;letter-spacing:1px;color:#6b6478}
+.tc h3{font-size:40px}
+.tc .fr{font-size:24px;background:#fffb80;align-self:flex-start;padding:6px 14px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:64px}
+.cards.four{grid-template-columns:repeat(4,1fr);gap:48px}
+.card{display:flex;flex-direction:column;gap:20px;border-top:2px solid #281d3a;padding-top:24px}
+.dark .card{border-top-color:#ffa48b}
+.cal{display:grid;grid-template-columns:repeat(6,1fr);gap:24px 32px}
+.cm{border-top:2px solid #281d3a;padding-top:12px;min-height:200px}
+.cmh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.cmh span{font-family:'Hedvig Letters Serif',Georgia,serif;font-size:34px}
+.cmh .cn{background:#ffa48b;border-radius:24px;font-family:inherit;font-size:22px;padding:2px 14px}
+.cm p{font-size:21px;line-height:1.3;margin-top:6px}
+.agenda{display:grid;grid-template-columns:1fr 1fr;gap:32px 96px}
+.item{display:flex;gap:32px;align-items:baseline;border-top:1px solid #c9c2d4;padding-top:20px}
+.item .num{font-family:'Hedvig Letters Serif',Georgia,serif;font-size:44px;width:64px;color:#ff7c58}
+.item .label{font-family:'Hedvig Letters Serif',Georgia,serif;font-size:44px;line-height:1.2}
+.files{display:grid;grid-template-columns:repeat(4,1fr);gap:40px}
+.files a{display:flex;flex-direction:column;gap:16px;border-top:2px solid #ffa48b;padding-top:24px;text-decoration:none;transition:transform .2s}
+.files a:hover{transform:translateY(-8px)}
+.ft{align-self:flex-start;font-size:22px;background:#fffb80;color:#281d3a;padding:6px 16px}
+.fn{font-family:'Hedvig Letters Serif',Georgia,serif;font-size:44px;line-height:1.15}
+.fd{font-size:24px;opacity:.8;line-height:1.4}
+#nav{position:fixed;right:20px;bottom:16px;font:14px Arial;color:#c9c2d4;opacity:.6}
+@page{size:1920px 1080px;margin:0}
+@media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}section{animation:none!important}html,body{overflow:visible;background:#fff}#stage{position:static;transform:none!important}section{position:relative;display:flex!important;page-break-after:always;width:1920px;height:1080px}#nav{display:none}}
+</style></head>
+<body><div id="stage"><section id="cover" class="dark full"><p class="pill">Frau Wenk · Stand 14. Dezember 2026</p>
+<div><h1>Award-Liste<br><span class="accent">2027</span></h1><p class="lead">Für Trusted Shops und #trstd: 10 Länder plus international.</p></div>
+<p class="small">Pfeiltasten oder Klick zum Blättern · Excel-Liste und alle Links im Ordner „Dateien“</p></section><section id="zahlen" class=""><div class="head"><p class="pill">Überblick</p><h2>124 Chancen für 2027</h2></div>
+<div class="kpis"><div><p class="k">124</p><p>Awards, bei denen 2027 die Einreichung offen ist oder noch kommt</p></div>
+<div><p class="k">17</p><p>davon mit 4 oder 5 Sternen, also klar empfehlenswert</p></div>
+<div><p class="k">31</p><p>Fristen schon bestätigt, 93 aus dem Vorjahr geschätzt</p></div></div><div class="footer"><p>Award-Liste 2027 · Trusted Shops und #trstd</p><p>2</p></div></section><section id="laender" class=""><div class="head"><p class="pill">Abdeckung</p><h2>Awards je Land</h2></div><div class="bars"><div class="brow"><span class="bl">Deutschland</span><span class="bt"><span class="bf" style="width:52%"></span></span><span class="bn">14</span></div><div class="brow"><span class="bl">Österreich</span><span class="bt"><span class="bf" style="width:22%"></span></span><span class="bn">6</span></div><div class="brow"><span class="bl">Schweiz</span><span class="bt"><span class="bf" style="width:33%"></span></span><span class="bn">9</span></div><div class="brow"><span class="bl">Niederlande</span><span class="bt"><span class="bf" style="width:30%"></span></span><span class="bn">8</span></div><div class="brow"><span class="bl">Belgien</span><span class="bt"><span class="bf" style="width:26%"></span></span><span class="bn">7</span></div><div class="brow"><span class="bl">Luxemburg</span><span class="bt"><span class="bf" style="width:15%"></span></span><span class="bn">4</span></div><div class="brow"><span class="bl">Frankreich</span><span class="bt"><span class="bf" style="width:56%"></span></span><span class="bn">15</span></div><div class="brow"><span class="bl">Spanien</span><span class="bt"><span class="bf" style="width:41%"></span></span><span class="bn">11</span></div><div class="brow"><span class="bl">Italien</span><span class="bt"><span class="bf" style="width:44%"></span></span><span class="bn">12</span></div><div class="brow"><span class="bl">Polen</span><span class="bt"><span class="bf" style="width:41%"></span></span><span class="bn">11</span></div><div class="brow"><span class="bl">International</span><span class="bt"><span class="bf" style="width:100%"></span></span><span class="bn">27</span></div></div><div class="footer"><p>Award-Liste 2027 · Trusted Shops und #trstd</p><p>3</p></div></section><section id="dringend" class=""><div class="head"><p class="pill">Jetzt handeln</p><h2>Die ersten Fristen bis Ende Februar</h2></div>
+<table class="tbl"><tr><th>Frist</th><th>Award</th><th>Land</th><th>Status</th></tr><tr><td class="d">ca. Anfang Jan.</td><td><a href="https://favori.fevad.com/" target="_blank">Favor&#x27;i (FEVAD), Zulassung klären</a></td><td>Frankreich</td><td class="est">geschätzt</td></tr><tr><td class="d">29.01.</td><td><a href="https://lescommunicants.fr/fr/page/grands-prix-de-la-communication" target="_blank">Grands Prix de la Communication</a></td><td>Frankreich</td><td class="">bestätigt</td></tr><tr><td class="d">29.01.</td><td><a href="https://digiday.com/awards/marketing-and-advertising-europe/" target="_blank">Digiday Marketing &amp; Advertising Awards Europe</a></td><td>International</td><td class="">bestätigt</td></tr><tr><td class="d">29.01.</td><td><a href="https://sabre.provokemedia.com/emea/key-dates" target="_blank">SABRE Awards EMEA</a></td><td>International</td><td class="">bestätigt</td></tr><tr><td class="d">02.02.</td><td><a href="https://www.merchantpaymentsecosystem.com/awards" target="_blank">MPE Awards</a></td><td>International</td><td class="est">geschätzt</td></tr><tr><td class="d">05.02.</td><td><a href="https://www.german-innovation-award.de/en/" target="_blank">German Innovation Award</a></td><td>Deutschland</td><td class="">bestätigt</td></tr><tr><td class="d">ca. Anfang Feb.</td><td><a href="https://www.netzwoche.ch/bestofswissweb" target="_blank">Best of Swiss Web, mit CH-Partner</a></td><td>Schweiz</td><td class="est">geschätzt</td></tr><tr><td class="d">11.02.</td><td><a href="https://awards.thedrum.com/b2b-awards-entry/" target="_blank">The Drum B2B Awards</a></td><td>International</td><td class="est">geschätzt</td></tr><tr><td class="d">12.02.</td><td><a href="https://www.esprix.nl/" target="_blank">Esprix</a></td><td>Niederlande</td><td class="">bestätigt</td></tr></table><div class="footer"><p>Award-Liste 2027 · Trusted Shops und #trstd</p><p>4</p></div></section><section id="ts" class=""><div class="head"><p class="pill">Top-Empfehlungen</p><h2>Für Trusted Shops</h2></div><div class="tcards"><a class="tc" href="https://konferenz.k5.de/commerce-award" target="_blank"><div class="tl">Deutschland · ★★★★★</div>
+<h3>K5 Commerce Award</h3><p class="fr">Frist: 09.04.2027</p></a><a class="tc" href="https://sabre.provokemedia.com/emea/key-dates" target="_blank"><div class="tl">International · ★★★★</div>
+<h3>SABRE Awards EMEA</h3><p class="fr">Frist: 29.01.2027</p></a><a class="tc" href="https://www.merchantpaymentsecosystem.com/awards" target="_blank"><div class="tl">International · ★★★★</div>
+<h3>MPE Awards</h3><p class="fr">Frist: 02.02.2027 (geschätzt)</p></a><a class="tc" href="https://www.prreportawards.de/" target="_blank"><div class="tl">Deutschland · ★★★★</div>
+<h3>PR Report Awards</h3><p class="fr">Frist: vermutlich Mai/Juni 2027 (Call ab März 2027)</p></a><a class="tc" href="https://ecpawards.pl" target="_blank"><div class="tl">Polen · ★★★★★</div>
+<h3>e-Commerce Polska Awards</h3><p class="fr">Frist: ca. Anfang/Mitte Juli 2027</p></a><a class="tc" href="https://www.fintechawardseurope.com/" target="_blank"><div class="tl">International · ★★★</div>
+<h3>Europe FinTech Awards</h3><p class="fr">Frist: 05.03.2027</p></a><a class="tc" href="https://favori.fevad.com/" target="_blank"><div class="tl">Frankreich · ★★★★</div>
+<h3>Grand Prix Favor&#x27;i</h3><p class="fr">Frist: vermutlich Ende Dez. 2026 bzw. Anfang Jan. 2027 (dringend prüfen)</p></a><a class="tc" href="https://asociaciondec.org/premios-2026/" target="_blank"><div class="tl">Spanien · ★★★★</div>
+<h3>Premios DEC</h3><p class="fr">Frist: ca. Frühjahr 2027</p></a></div><div class="footer"><p>Award-Liste 2027 · Trusted Shops und #trstd</p><p>5</p></div></section><section id="trstd" class=""><div class="head"><p class="pill">Top-Empfehlungen</p><h2>Für #trstd</h2></div><div class="tcards"><a class="tc" href="https://www.german-innovation-award.de/en/" target="_blank"><div class="tl">Deutschland · ★★★★</div>
+<h3>German Innovation Award</h3><p class="fr">Frist: 05.02.2027</p></a><a class="tc" href="https://www.deutscherdigitalaward.de/" target="_blank"><div class="tl">Deutschland · ★★★★</div>
+<h3>Deutscher Digital Award (DDA)</h3><p class="fr">Frist: 15.03.2027</p></a><a class="tc" href="https://www.dpok.de/" target="_blank"><div class="tl">Deutschland · ★★★★</div>
+<h3>Deutscher Preis für Onlinekommunikation (DPOK)</h3><p class="fr">Frist: 18.03.2027</p></a><a class="tc" href="https://www.netzwoche.ch/bestofswissweb" target="_blank"><div class="tl">Schweiz · ★★★★</div>
+<h3>Best of Swiss Web</h3><p class="fr">Frist: ca. Anfang/Mitte Februar 2027</p></a><a class="tc" href="https://www.zhaw.ch/de/sml/institute-zentren/imm/swiss-martech-summit-2027/swiss-martech-award-2027" target="_blank"><div class="tl">Schweiz · ★★★★</div>
+<h3>Swiss MarTech Award</h3><p class="fr">Frist: 30.04.2027</p></a><a class="tc" href="https://www.red-dot.org/bcd/dates-fees" target="_blank"><div class="tl">International · ★★★★</div>
+<h3>Red Dot Award: Brands &amp; Communication Design</h3><p class="fr">Frist: 14.05.2027</p></a><a class="tc" href="https://www.strategies.fr/nos-evenements" target="_blank"><div class="tl">Frankreich · ★★★★</div>
+<h3>Grand Prix Stratégies de l&#x27;IA</h3><p class="fr">Frist: ca. Mitte März 2027</p></a><a class="tc" href="https://www.republik-retail.fr" target="_blank"><div class="tl">Frankreich · ★★★★★</div>
+<h3>La Nuit du Commerce Connecté</h3><p class="fr">Frist: ca. Ende September 2027</p></a></div><div class="footer"><p>Award-Liste 2027 · Trusted Shops und #trstd</p><p>6</p></div></section><section id="k5" class="dark"><div class="head"><p class="pill">Unser Favorit</p><h2>K5 Commerce Award</h2></div>
+<div class="cards"><div class="card"><h3>Warum</h3><p>Einziger deutscher Award, der E-Commerce-Dienstleister ausdrücklich zulässt, mit Kategorien für Payment, CX und AI.</p></div>
+<div class="card"><h3>Kosten</h3><p>Einreichung kostenlos. 449 EUR nur, wenn man in die Top 5 kommt.</p></div>
+<div class="card"><h3>Termine</h3><p>Einreichung 22.02. bis 09.04.2027, Verleihung 22.06.2027 in Berlin.</p></div></div>
+<p class="small"><a href="https://konferenz.k5.de/commerce-award" target="_blank">konferenz.k5.de/commerce-award</a></p><div class="footer"><p>Award-Liste 2027 · Trusted Shops und #trstd</p><p>7</p></div></section><section id="kalender" class=""><div class="head"><p class="pill">Fristen-Kalender</p><h2>Das Award-Jahr 2027</h2></div>
+<div class="cal"><div class="cm"><div class="cmh"><span>Januar</span><span class="cn">5</span></div><p>Grand Prix Favor&#x27;i</p><p>Grands Prix de la Communication</p><p>SABRE Awards EMEA</p></div><div class="cm"><div class="cmh"><span>Februar</span><span class="cn">5</span></div><p>MPE Awards</p><p>Best of Swiss Web</p><p>German Innovation Award</p></div><div class="cm"><div class="cmh"><span>März</span><span class="cn">13</span></div><p>Grand Prix Stratégies de l&#x27;IA</p><p>Deutscher Digital Award</p><p>Deutscher Preis für Onlinekommunikation</p></div><div class="cm"><div class="cmh"><span>April</span><span class="cn">7</span></div><p>K5 Commerce Award</p><p>Premios DEC</p><p>Swiss MarTech Award</p></div><div class="cm"><div class="cmh"><span>Mai</span><span class="cn">5</span></div><p>Red Dot Award: Brands &amp; Communication Design</p><p>PR Report Awards</p></div><div class="cm"><div class="cmh"><span>Juni</span><span class="cn">6</span></div></div><div class="cm"><div class="cmh"><span>Juli</span><span class="cn">4</span></div><p>e-Commerce Polska Awards</p></div><div class="cm"><div class="cmh"><span>August</span><span class="cn">2</span></div></div><div class="cm"><div class="cmh"><span>September</span><span class="cn">8</span></div><p>La Nuit du Commerce Connecté</p><p>Złote Spinacze</p></div><div class="cm"><div class="cmh"><span>Oktober</span><span class="cn">4</span></div></div></div><p class="small">Zahl = Awards ab 3 Sternen mit finaler Frist im Monat. Genannt sind die mit 4 oder 5 Sternen.</p><div class="footer"><p>Award-Liste 2027 · Trusted Shops und #trstd</p><p>8</p></div></section><section id="achtung" class=""><div class="head"><p class="pill">Worauf achten</p><h2>Vier Stolpersteine</h2></div>
+<div class="cards four"><div class="card"><h3>Konkurrenz-Siegel</h3><p>Thuiswinkel (NL), Becom (BE) und Handelsverband (AT) haben eigene Gütesiegel. Ihre Awards stehen nicht auf der Hauptliste.</p></div>
+<div class="card"><h3>Gesellschaft vor Ort</h3><p>Viele Awards in AT, CH, PL und NL verlangen Sitz oder Kampagne im Land.</p></div>
+<div class="card"><h3>Pay-to-win</h3><p>Stevie, German Brand Award und Red Dot kosten nach dem Sieg extra. Reine Award-Mühlen sind gestrichen.</p></div>
+<div class="card"><h3>Schätzungen</h3><p>Nur ein Viertel der Fristen ist bestätigt. Vor jeder Einreichung die offizielle Seite prüfen.</p></div></div><div class="footer"><p>Award-Liste 2027 · Trusted Shops und #trstd</p><p>9</p></div></section><section id="fragen" class=""><div class="head"><p class="pill">Nächste Schritte</p><h2>Was wir klären müssen</h2></div>
+<div class="agenda">
+<div class="item"><span class="num">1</span><span class="label">Welche Awards bis Ende Januar?</span></div>
+<div class="item"><span class="num">2</span><span class="label">Budget für Gebühren und Siegerpakete</span></div>
+<div class="item"><span class="num">3</span><span class="label">Gesellschaften in AT, CH, PL, NL</span></div>
+<div class="item"><span class="num">4</span><span class="label">Welche Kampagnen und Cases gibt es?</span></div>
+<div class="item"><span class="num">5</span><span class="label">Einreichen mit Agentur oder inhouse?</span></div>
+<div class="item"><span class="num">6</span><span class="label">Händler-Kunden als Mit-Einreicher</span></div></div><div class="footer"><p>Award-Liste 2027 · Trusted Shops und #trstd</p><p>10</p></div></section><section id="dateien" class="dark full"><div class="head"><p class="pill">Alles zum Nachlesen</p><h2>Die Dateien</h2></div><div class="files"><a href="Dateien/Award_Liste_Trusted_Shops_2027.xlsx"><span class="ft">Excel</span><span class="fn">Award-Liste mit Filtern</span><span class="fd">124 Awards, Top-Empfehlungen, Kalender, geschlossene Awards</span></a><a href="Dateien/Alle_Awards.html" target="_blank"><span class="ft">Browser</span><span class="fn">Alle Awards durchsuchen</span><span class="fd">Filter nach Land, Marke und Sternen, mit Links</span></a><a href="Dateien/Kurzbericht.html" target="_blank"><span class="ft">Bericht</span><span class="fn">Kurzbericht mit Quellen</span><span class="fd">Methode, Prioritäten, Grenzen der Recherche</span></a><a href="Dateien/Recherche-Notizen/index.html" target="_blank"><span class="ft">Ordner</span><span class="fn">Recherche-Notizen</span><span class="fd">Länderdossiers mit allen Quellen-Links</span></a></div></section></div><div id="nav"></div><script>
+const S=[...document.querySelectorAll('section')];let i=0;const nav=document.getElementById('nav');
+function go(n){i=Math.max(0,Math.min(S.length-1,n));S.forEach((s,k)=>s.classList.toggle('on',k===i));nav.textContent=(i+1)+' / '+S.length;history.replaceState(null,'','#'+(i+1));}
+function fit(){const st=document.getElementById('stage');const s=Math.min(innerWidth/1920,(innerHeight-40)/1080);st.style.transform='translate(-50%,-50%) scale('+s+')';}
+addEventListener('resize',fit);fit();
+addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();go(i+1)}if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();go(i-1)}if(e.key==='Home')go(0);if(e.key==='End')go(S.length-1)});
+document.addEventListener('click',e=>{if(e.target.closest('a'))return;go(e.clientX>innerWidth/3?i+1:i-1)});
+go((parseInt(location.hash.slice(1))||1)-1);
+</script><script src="../taskbar.js"></script></body></html>

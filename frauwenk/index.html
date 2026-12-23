@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leos Projekte bei Frau Wenk</title>
+<meta name="claude:search" content="Desktop im Stil von Windows 95 mit Leos Projekten bei Frau Wenk. Man öffnet Ordner-Icons als Fenster, verschiebt sie und startet Dateien wie Präsentation, PDF und Excel der Award-Liste 2027 für Trusted Shops. Kobaltblauer Hintergrund mit großer Wortmarke, graue Fenster mit Relief-Kanten, Taskleiste mit Startmenü und Uhr.">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#2340d8;--navy:#14208a;--pink:#ff5c7a;--g:#c0c0c0;--hi:#fff;--sh:#808080;--dk:#000;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--blue);color:#000;font:13px/1.35 Tahoma,'Segoe UI',Geneva,Verdana,sans-serif;overflow:hidden;user-select:none}
+button{font:inherit;color:inherit}
+#desk{position:fixed;inset:0 0 40px 0;overflow:hidden}
+.mark{position:absolute;right:4vw;bottom:5vh;font:400 clamp(64px,13vw,190px)/.86 'DM Serif Display',Georgia,serif;color:rgba(255,255,255,.95);text-align:right;letter-spacing:-.02em;pointer-events:none}
+.mark span{color:var(--pink)}
+.mark small{display:block;font:15px Tahoma,sans-serif;letter-spacing:0;color:#cdd4ff;margin-top:14px}
+.icons{position:absolute;top:16px;left:12px;display:grid;gap:10px;grid-auto-flow:row}
+.ic{width:92px;display:grid;justify-items:center;gap:4px;padding:6px 2px;background:none;border:1px dotted transparent;cursor:pointer;color:#fff;text-align:center}
+.ic span{padding:1px 3px;text-shadow:1px 1px 0 rgba(0,0,0,.35)}
+.ic:focus-visible,.ic.sel{border-color:#fff;outline:none}
+.ic:focus-visible span,.ic.sel span{background:var(--navy)}
+.ic svg{width:40px;height:40px}
+.win{position:absolute;background:var(--g);border:2px solid;border-color:var(--hi) var(--dk) var(--dk) var(--hi);box-shadow:inset -1px -1px var(--sh),inset 1px 1px #dfdfdf;padding:3px;display:flex;flex-direction:column;max-width:calc(100vw - 16px);max-height:calc(100% - 16px)}
+.win[hidden]{display:none}
+.bar{display:flex;align-items:center;gap:6px;background:linear-gradient(90deg,var(--navy),var(--blue));color:#fff;font-weight:700;padding:3px 3px 3px 6px;cursor:move;touch-action:none}
+.win:not(.on) .bar{background:linear-gradient(90deg,#808080,#a8a8a8);color:#d4d4d4}
+.bar b{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar svg{width:16px;height:16px;flex:none}
+.tb{width:22px;height:20px;background:var(--g);border:2px solid;border-color:var(--hi) var(--dk) var(--dk) var(--hi);display:grid;place-items:center;padding:0;cursor:pointer;font-weight:700;font-size:12px;line-height:1}
+.tb:active{border-color:var(--dk) var(--hi) var(--hi) var(--dk)}
+.tb:focus-visible,.bt:focus-visible,.row:focus-visible{outline:1px dotted #000;outline-offset:-4px}
+.menu{display:flex;gap:14px;padding:3px 6px;font-size:13px}
+.menu u{text-decoration:none}
+.menu u::first-letter{text-decoration:underline}
+.inset{background:#fff;border:2px solid;border-color:var(--sh) var(--hi) var(--hi) var(--sh);box-shadow:inset 1px 1px var(--dk);overflow:auto;flex:1}
+.status{display:flex;gap:4px;margin-top:3px}
+.status span{flex:1;border:1px solid;border-color:var(--sh) var(--hi) var(--hi) var(--sh);padding:2px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+table{border-collapse:collapse;width:100%}
+th{background:var(--g);font-weight:400;text-align:left;padding:3px 8px;border:1px solid;border-color:var(--hi) var(--sh) var(--sh) var(--hi);white-space:nowrap;position:sticky;top:0}
+td{padding:4px 8px;white-space:nowrap}
+td:first-child{white-space:normal}
+.row{cursor:pointer}
+.row td:first-child a{display:flex;align-items:center;gap:8px;color:#000;text-decoration:none;min-height:28px}
+.row td:first-child svg{width:22px;height:22px;flex:none}
+.row:hover td,.row.sel td{background:var(--navy);color:#fff}
+.row:hover a,.row.sel a{color:#fff}
+.note{padding:16px 20px;font:15px/1.6 'Courier New',Courier,monospace;white-space:pre-wrap;user-select:text;margin:0}
+.note a{color:var(--blue)}
+.bt{background:var(--g);border:2px solid;border-color:var(--hi) var(--dk) var(--dk) var(--hi);box-shadow:inset -1px -1px var(--sh);padding:4px 14px;cursor:pointer;min-height:30px}
+.bt:active,.bt.down{border-color:var(--dk) var(--hi) var(--hi) var(--dk);box-shadow:inset 1px 1px var(--sh)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:8px}
+.kpis div{background:#fff;border:2px solid;border-color:var(--sh) var(--hi) var(--hi) var(--sh);padding:8px 10px}
+.kpis b{display:block;font:400 30px/1 'DM Serif Display',Georgia,serif;color:var(--blue)}
+.kpis span{font-size:12px}
+#task{position:fixed;left:0;right:0;bottom:0;height:40px;background:var(--g);border-top:2px solid var(--hi);display:flex;align-items:center;gap:4px;padding:4px}
+#start{display:flex;align-items:center;gap:6px;font-weight:700;height:30px}
+#start i{width:16px;height:16px;background:var(--pink);border:2px solid var(--navy);border-radius:50%}
+#tasks{flex:1;display:flex;gap:4px;overflow:hidden}
+#tasks .bt{max-width:200px;flex:0 1 200px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:30px;padding:2px 8px}
+#clock{border:1px solid;border-color:var(--sh) var(--hi) var(--hi) var(--sh);padding:5px 12px;white-space:nowrap}
+#smenu{position:fixed;left:4px;bottom:40px;width:250px;display:flex;background:var(--g);border:2px solid;border-color:var(--hi) var(--dk) var(--dk) var(--hi);z-index:9999}
+#smenu[hidden]{display:none}
+#smenu .side{width:30px;background:linear-gradient(0deg,var(--navy),var(--blue));color:#fff;writing-mode:vertical-rl;transform:rotate(180deg);font-weight:700;padding:8px 6px;font-size:15px}
+#smenu .side span{color:var(--pink)}
+#smenu nav{flex:1;padding:3px 0;display:grid}
+#smenu a,#smenu button{display:flex;align-items:center;gap:10px;padding:8px 12px;text-decoration:none;color:#000;background:none;border:0;text-align:left;cursor:pointer;min-height:40px}
+#smenu a:hover,#smenu button:hover,#smenu a:focus-visible,#smenu button:focus-visible{background:var(--navy);color:#fff;outline:none}
+#smenu svg{width:24px;height:24px}
+#smenu hr{border:0;border-top:1px solid var(--sh);border-bottom:1px solid var(--hi);margin:3px 4px}
+@media(max-width:700px){
+ body{overflow:auto}
+ #desk{position:relative;inset:auto;min-height:calc(100vh - 40px);padding:12px 8px 56px}
+ .icons{position:static;grid-template-columns:repeat(auto-fill,92px);margin-bottom:12px}
+ .win{position:relative!important;left:auto!important;top:auto!important;width:auto!important;height:auto!important;max-height:none;margin-bottom:12px}
+ .inset{max-height:60vh}
+ .bar{cursor:default}
+ .mark{position:static;text-align:left;font-size:64px;margin:16px 4px 0}
+ .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+ td:nth-child(3){display:none}th:nth-child(3){display:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="desk">
+<div class="icons" id="icons"></div>
+<div class="mark">Frau<br>Wenk<span>.</span><small>Leos Projekte bei Frau Wenk</small></div>
+</div>
+
+<div id="smenu" hidden><div class="side">Frau <span>Wenk</span></div><nav id="snav"></nav></div>
+<div id="task"><button class="bt" id="start" aria-expanded="false" aria-controls="smenu"><i></i>Start</button><div id="tasks"></div><div id="clock"></div></div>
+
+<script>
+{
+const SVG={
+ folder:'<svg viewBox="0 0 32 32"><path d="M2 7h10l3 3h15v17H2z" fill="#e8c34a" stroke="#000" stroke-width="1.4"/><path d="M2 12h28v15H2z" fill="#ffdf6e" stroke="#000" stroke-width="1.4"/></svg>',
+ txt:'<svg viewBox="0 0 32 32"><path d="M6 2h14l6 6v22H6z" fill="#fff" stroke="#000" stroke-width="1.4"/><path d="M20 2v6h6" fill="none" stroke="#000" stroke-width="1.4"/><path d="M10 13h12M10 17h12M10 21h12M10 25h8" stroke="#2340d8" stroke-width="1.6"/></svg>',
+ pdf:'<svg viewBox="0 0 32 32"><path d="M6 2h14l6 6v22H6z" fill="#fff" stroke="#000" stroke-width="1.4"/><rect x="3" y="15" width="20" height="9" fill="#ff5c7a" stroke="#000" stroke-width="1.2"/><text x="13" y="22.5" font-size="7" font-family="Tahoma" font-weight="700" text-anchor="middle" fill="#fff">PDF</text></svg>',
+ xls:'<svg viewBox="0 0 32 32"><path d="M6 2h14l6 6v22H6z" fill="#fff" stroke="#000" stroke-width="1.4"/><path d="M9 12h14v13H9zM9 16.3h14M9 20.6h14M13.7 12v13M18.4 12v13" fill="none" stroke="#1d7a3a" stroke-width="1.3"/></svg>',
+ web:'<svg viewBox="0 0 32 32"><rect x="2" y="4" width="28" height="22" fill="#fff" stroke="#000" stroke-width="1.4"/><rect x="2" y="4" width="28" height="5" fill="#2340d8" stroke="#000" stroke-width="1.4"/><circle cx="16" cy="18" r="5.5" fill="none" stroke="#2340d8" stroke-width="1.5"/><path d="M10.5 18h11M16 12.5c-3 3.5-3 7.5 0 11M16 12.5c3 3.5 3 7.5 0 11" fill="none" stroke="#2340d8" stroke-width="1.2"/></svg>',
+ slides:'<svg viewBox="0 0 32 32"><rect x="3" y="5" width="26" height="18" fill="#fff" stroke="#000" stroke-width="1.4"/><rect x="7" y="9" width="10" height="2.5" fill="#2340d8"/><rect x="7" y="14" width="18" height="2" fill="#ff5c7a"/><rect x="7" y="18" width="14" height="2" fill="#aaa"/><path d="M16 23v5M11 28h10" stroke="#000" stroke-width="1.6"/></svg>',
+ rocket:'<svg viewBox="0 0 32 32"><path d="M16 3c5 4 7 10 5 17h-10c-2-7 0-13 5-17z" fill="#fff" stroke="#000" stroke-width="1.4"/><circle cx="16" cy="12" r="2.6" fill="#2340d8" stroke="#000"/><path d="M11 17l-4 5h5M21 17l4 5h-5" fill="#ff5c7a" stroke="#000" stroke-width="1.3"/><path d="M13 22l3 6 3-6" fill="#ffdf6e" stroke="#000" stroke-width="1.3"/></svg>',
+ cal:'<svg viewBox="0 0 32 32"><rect x="3" y="6" width="26" height="23" fill="#fff" stroke="#000" stroke-width="1.4"/><rect x="3" y="6" width="26" height="6" fill="#ff5c7a" stroke="#000" stroke-width="1.4"/><path d="M9 3v6M23 3v6" stroke="#000" stroke-width="2"/><path d="M7 16h4v4H7zM14 16h4v4h-4zM21 16h4v4h-4zM7 23h4v3H7zM14 23h4v3h-4z" fill="#2340d8"/></svg>',
+ news:'<svg viewBox="0 0 32 32"><rect x="3" y="5" width="24" height="23" fill="#fff" stroke="#000" stroke-width="1.4"/><path d="M27 10h3v16a2 2 0 0 1-4 0" fill="#fff" stroke="#000" stroke-width="1.4"/><rect x="7" y="9" width="16" height="4" fill="#2340d8"/><rect x="7" y="16" width="7" height="7" fill="#ff5c7a"/><path d="M16 17h7M16 20h7M16 23h7" stroke="#000" stroke-width="1.2"/></svg>',
+ trophy:'<svg viewBox="0 0 32 32"><path d="M9 4h14v7a7 7 0 0 1-14 0z" fill="#ffdf6e" stroke="#000" stroke-width="1.4"/><path d="M9 7H4c0 5 3 7 6 7M23 7h5c0 5-3 7-6 7" fill="none" stroke="#000" stroke-width="1.4"/><path d="M14 18h4v5h-4zM10 23h12v4H10z" fill="#ff5c7a" stroke="#000" stroke-width="1.4"/></svg>'
+};
+const A='Award%20Liste%202027/',D=A+'Dateien/';
+const kb=n=>Math.round(n/1024).toLocaleString('de-DE')+' KB';
+const files=[
+ ['Präsentation Award-Liste 2027',A+'Praesentation_Award_Liste_2027.html','slides','Präsentation',20166],
+ ['Für Trusted Shops (Kundenversion)',A+'Fuer_Trusted_Shops_Award_Liste_2027.pdf','pdf','PDF-Dokument',132742],
+ ['Award-Liste Trusted Shops 2027',D+'Award_Liste_Trusted_Shops_2027.xlsx','xls','Excel-Tabelle',63768],
+ ['Alle Awards',D+'Alle_Awards.html','web','Webseite',89245],
+ ['Kurzbericht',D+'Kurzbericht.html','web','Webseite',15094],
+ ['Recherche-Notizen',D+'Recherche-Notizen/index.html','folder','Dateiordner',327680],
+ ['Präsentation als PDF',A+'Praesentation_Award_Liste_2027.pdf','pdf','PDF-Dokument',146086]
+];
+const P=[
+ ['merantix','Merantix Startups','rocket','Merantix%20Startups/','Merantix_Startups',[['15','aktive Startups'],['8','4 bis 5 Sterne'],['3','Exits'],['5','Stealth']]],
+ ['events','Events 2027','cal','Events%202027/','Events_Frau_Wenk_2027',[['30','Events'],['15','bestätigt'],['11','4 bis 5 Sterne'],['9','in Berlin']]],
+ ['sudan','Medienliste Sudan','news','Medienliste%20Sudan/','Medienliste_Sudan',[['120','Kontakte'],['41','Priorität A'],['46','neu mit Sudan-Bezug'],['16','warm']]]
+];
+const readme=`Leos Projekte bei Frau Wenk
+===========================
+
+Hallo! Auf diesem Desktop liegen Projekte,
+die ich bei Frau Wenk umgesetzt habe.
+
+Doppelklick auf ein Icon öffnet es.
+Fenster lassen sich an der Titelleiste verschieben.
+
+Neu (Stand 22.12.2026):
+- Merantix Startups: PR-Potenzial aller
+  Portfolio-Firmen, bewertet von 1 bis 5.
+- Events 2027: Eventkalender nach Monat,
+  mit bestätigten und geschätzten Terminen.
+- Medienliste Sudan: drei Avaaz-Listen
+  zusammengeführt plus neue Sudan-Recherche.
+
+Außerdem:
+- Award-Liste 2027 für Trusted Shops und #trstd
+  124 Awards in 10 Ländern plus international,
+  bewertet und mit Fristen. Stand 14.12.2026.
+
+Geschätzte Fristen bitte vor jeder Einreichung
+auf der offiziellen Seite prüfen.
+
+Mehr von mir: <a href="https://leonardzirk.github.io" target="_blank" rel="noopener">leonardzirk.github.io</a>`;
+
+const wins={
+ awards:{title:'Award-Liste 2027',icon:'folder',x:130,y:24,w:640,h:470,body:()=>`
+  <div class="menu"><u>Datei</u><u>Bearbeiten</u><u>Ansicht</u><u>Hilfe</u></div>
+  <div class="kpis"><div><b>124</b><span>Awards</span></div><div><b>17</b><span>Bewertung 4–5</span></div><div><b>11</b><span>Länder, Regionen</span></div><div><b>31</b><span>Fristen bestätigt</span></div></div>
+  <div class="inset"><table><thead><tr><th>Name</th><th>Typ</th><th>Größe</th></tr></thead><tbody>${files.map(f=>`<tr class="row"><td><a href="${f[1]}">${SVG[f[2]]}${f[0]}</a></td><td>${f[3]}</td><td>${kb(f[4])}</td></tr>`).join('')}</tbody></table></div>
+  <div class="status"><span>${files.length} Objekt(e)</span><span>Trusted Shops und #trstd · Stand 14.12.2026</span></div>`},
+ ...Object.fromEntries(P.map((p,i)=>[p[0],{title:p[1],icon:'folder',x:180+i*40,y:60+i*40,w:600,h:340,body:()=>`
+  <div class="menu"><u>Datei</u><u>Bearbeiten</u><u>Ansicht</u><u>Hilfe</u></div>
+  <div class="kpis">${p[5].map(k=>`<div><b>${k[0].split(' ')[0]}</b><span>${k[1]}</span></div>`).join('')}</div>
+  <div class="inset"><table><thead><tr><th>Name</th><th>Typ</th></tr></thead><tbody><tr class="row"><td><a href="${p[3]+p[4]}.html">${SVG.web}${p[1]}</a></td><td>Webseite</td></tr><tr class="row"><td><a href="${p[3]+p[4]}.xlsx">${SVG.xls}${p[4]}.xlsx</a></td><td>Excel-Tabelle</td></tr></tbody></table></div>
+  <div class="status"><span>2 Objekt(e)</span><span>Stand 22.12.2026</span></div>`}])),
+ readme:{title:'read me.txt – Editor',icon:'txt',x:760,y:60,w:440,h:430,body:()=>`
+  <div class="menu"><u>Datei</u><u>Bearbeiten</u><u>Suchen</u><u>Hilfe</u></div>
+  <div class="inset"><p class="note">${readme}</p></div>`}
+};
+if(innerWidth<1240)Object.assign(wins.readme,{x:150,y:Math.min(520,innerHeight-360),h:300});
+const icons=[['awards','Award-Liste 2027','trophy'],...P.map(p=>[p[0],p[1],p[2]]),['readme','read me.txt','txt']];
+
+const desk=document.getElementById('desk'),tasks=document.getElementById('tasks');
+let z=10;
+document.getElementById('icons').innerHTML=icons.map(i=>`<button class="ic" data-w="${i[0]}">${SVG[i[2]]}<span>${i[1]}</span></button>`).join('');
+
+const el={};
+const focus=id=>{for(const k in el){el[k].classList.toggle('on',k===id);const t=tasks.querySelector(`[data-t="${k}"]`);t&&t.classList.toggle('down',k===id&&!el[k].hidden)}if(el[id])el[id].style.zIndex=++z};
+const open=id=>{
+ const w=wins[id];
+ if(!el[id]){
+  const d=document.createElement('section');d.className='win';d.setAttribute('aria-label',w.title);
+  const vw=innerWidth,vh=innerHeight-40;
+  const W=Math.min(w.w,vw-24),H=Math.min(w.h,vh-24);
+  const X=Math.max(8,Math.min(w.x,vw-W-8)),Y=Math.max(8,Math.min(w.y,vh-H-8));
+  Object.assign(d.style,{left:X+'px',top:Y+'px',width:W+'px',height:H+'px'});
+  d.innerHTML=`<div class="bar">${SVG[w.icon]}<b>${w.title}</b><button class="tb" data-a="min" aria-label="Minimieren">_</button><button class="tb" data-a="max" aria-label="Maximieren">□</button><button class="tb" data-a="x" aria-label="Schließen">×</button></div>${w.body()}`;
+  desk.appendChild(d);el[id]=d;
+  d.addEventListener('pointerdown',()=>focus(id));
+  d.querySelector('.bar').addEventListener('pointerdown',e=>drag(e,d));
+  d.querySelectorAll('.tb').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();act(id,b.dataset.a)}));
+  const t=document.createElement('button');t.className='bt';t.dataset.t=id;t.innerHTML=w.title;t.addEventListener('click',()=>{if(!el[id].hidden&&el[id].classList.contains('on')){el[id].hidden=true;focus(null)}else{el[id].hidden=false;focus(id)}});tasks.appendChild(t);
+ }
+ el[id].hidden=false;focus(id);
+};
+const act=(id,a)=>{
+ const d=el[id];
+ if(a==='x'){d.remove();delete el[id];tasks.querySelector(`[data-t="${id}"]`)?.remove();return}
+ if(a==='min'){d.hidden=true;focus(null);return}
+ if(a==='max'){if(d.dataset.old){Object.assign(d.style,JSON.parse(d.dataset.old));delete d.dataset.old}else{d.dataset.old=JSON.stringify({left:d.style.left,top:d.style.top,width:d.style.width,height:d.style.height});Object.assign(d.style,{left:'0px',top:'0px',width:'100%',height:'100%'})}}
+};
+const drag=(e,d)=>{
+ if(e.target.closest('.tb')||innerWidth<=700)return;
+ const sx=e.clientX-d.offsetLeft,sy=e.clientY-d.offsetTop;
+ const mv=m=>{d.style.left=Math.max(-d.offsetWidth+80,Math.min(innerWidth-80,m.clientX-sx))+'px';d.style.top=Math.max(0,Math.min(innerHeight-80,m.clientY-sy))+'px'};
+ const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up)};
+ addEventListener('pointermove',mv);addEventListener('pointerup',up);
+};
+
+document.getElementById('icons').addEventListener('click',e=>{
+ const b=e.target.closest('.ic');if(!b)return;
+ document.querySelectorAll('.ic').forEach(i=>i.classList.toggle('sel',i===b));
+ if(e.detail>=2||matchMedia('(pointer:coarse)').matches)open(b.dataset.w);
+});
+document.getElementById('icons').addEventListener('keydown',e=>{const b=e.target.closest('.ic');if(b&&e.key==='Enter'){e.preventDefault();open(b.dataset.w)}});
+
+const sm=document.getElementById('smenu'),st=document.getElementById('start');
+document.getElementById('snav').innerHTML=icons.map(i=>`<button data-w="${i[0]}">${SVG[i[2]]}${i[1]}</button>`).join('')+files.slice(0,3).map(f=>`<a href="${f[1]}">${SVG[f[2]]}${f[0]}</a>`).join('')+'<hr><a href="https://leonardzirk.github.io" target="_blank" rel="noopener">'+SVG.web+'leonardzirk.github.io</a>';
+const toggleMenu=s=>{sm.hidden=!s;st.classList.toggle('down',s);st.setAttribute('aria-expanded',s)};
+st.addEventListener('click',e=>{e.stopPropagation();toggleMenu(sm.hidden)});
+sm.addEventListener('click',e=>{const b=e.target.closest('button[data-w]');if(b)open(b.dataset.w);toggleMenu(false)});
+document.addEventListener('click',e=>{if(!sm.hidden&&!sm.contains(e.target))toggleMenu(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleMenu(false)});
+
+const ck=document.getElementById('clock');
+const tick=()=>{ck.textContent=new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})};tick();setInterval(tick,15000);
+
+open('awards');open('readme');focus('awards');
+}
+</script>
+</body>
+</html>
