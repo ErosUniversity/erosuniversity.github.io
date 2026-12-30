@@ -25,7 +25,7 @@ const show = (id) => { for (const s of document.querySelectorAll(".screen")) s.h
 // ------------------------------------------------------------------ state
 let photos = [];   // { file, date, selfie (true/false/null), lat, lon, done }
 let people = [];   // { photos:Set, happies:[], crop, q, name, me, off }
-let year = null, scanned = [], stopFlag = false, demo = false;
+let year = null, scanned = [], stopFlag = false, demo = false, screens = 0, ctx = null, cityNames = [];
 
 // ------------------------------------------------------------------ picking
 const isImg = (f) => /^image\//.test(f.type) || /\.(heic|heif|jpe?g|png|webp)$/i.test(f.name);
@@ -255,6 +255,13 @@ function review() {
     return;
   }
   sel = []; show("s-review"); renderGrid();
+  if (window.HC_PUBLIC) {                        // someone else's year: a cast list and a play button, no editing
+    $("tools").hidden = true;
+    const h = document.querySelector("#s-review .head");
+    h.querySelector(".kicker").textContent = window.HC_PUBLIC.kicker || "Head Count " + year;
+    for (const x of h.querySelectorAll("h2")) x.textContent = window.HC_PUBLIC.title || "The cast";
+    for (const x of h.querySelectorAll("p")) x.textContent = `${num(friends().length)} people kept showing up in ${num(scanned.length)} photos.`;
+  }
 }
 function renderGrid() {
   const list = people.slice(0, 24);
@@ -270,6 +277,7 @@ function renderGrid() {
   $("t-me").disabled = !one; $("t-name").disabled = !one; $("t-hide").disabled = !sel.length; $("t-merge").disabled = sel.length < 2;
 }
 $("grid").onclick = (e) => {
+  if (window.HC_PUBLIC) return;
   const b = e.target.closest(".face"); if (!b) return;
   const p = people[+b.dataset.i];
   sel = sel.includes(p) ? sel.filter((x) => x !== p) : [...sel, p];
@@ -330,7 +338,7 @@ function stats() {
   if (bp) { const [a, b] = bp.split(",").map(Number); s.duo = { a: top[a], b: top[b], n: bn }; }
   // smiles
   let sm = null, sr = 0;
-  for (const p of F) { if (p.happies.length < 4) continue; const r = p.happies.filter((h) => h > 0.6).length / p.happies.length; if (r > sr) { sr = r; sm = p; } }
+  for (const p of F) { if (p.happies.length < 8) continue; const r = p.happies.filter((h) => h > 0.6).length / p.happies.length; if (r > sr) { sr = r; sm = p; } }
   if (sm && sr > 0) s.smile = { p: sm, pct: Math.round(sr * 100) };
   // hours + selfies
   s.hours = Array(24).fill(0); s.selfHours = Array(24).fill(0);
@@ -372,7 +380,8 @@ function buildCards() {
   C.push(`<div class="k">${ex}Head Count ${s.year}</div>
     <div class="n">${num(s.photos)}</div>
     <div class="l">${t({ en: "photos this year.", de: "Fotos dieses Jahr." })}</div>
-    <div class="s">${t({ en: `<b>${num(s.faced)}</b> of them have someone in them. <b>${num(s.people)}</b> people kept coming back.`, de: `Auf <b>${num(s.faced)}</b> davon ist jemand drauf. <b>${num(s.people)}</b> Menschen kamen immer wieder.` })}</div>`);
+    <div class="s">${t({ en: `<b>${num(s.faced)}</b> of them have someone in them. <b>${num(s.people)}</b> people kept coming back.`, de: `Auf <b>${num(s.faced)}</b> davon ist jemand drauf. <b>${num(s.people)}</b> Menschen kamen immer wieder.` })}${screens ? "<br>" + t({ en: `Plus <b>${num(screens)}</b> screenshots, not counted.`, de: `Dazu <b>${num(screens)}</b> Screenshots, nicht mitgezählt.` }) : ""}${ctx ? "<br>" + t({ en: `That's <b>${Math.round(ctx.perDay)}</b> a day, every day.`, de: `Das sind <b>${Math.round(ctx.perDay)}</b> am Tag, jeden Tag.` }) : ""}</div>`);
+  if (ctx && ctx.smiles && ctx.smiles.list.length >= 20) C.push(smileCard(ctx.smiles));
   if (s.top.length >= 2) {
     C.push(`<div class="k">${t({ en: "Your top faces", de: "Deine Top-Gesichter" })}</div>
       <ol class="top5">${s.top.map((p, i) => `<li><i>${i + 1}</i>${img(p)}<span>${esc(label(p))}</span><em>${num(p.photos.size)}</em></li>`).join("")}</ol>
@@ -392,6 +401,7 @@ function buildCards() {
       <div class="l">${t({ en: `<b>${esc(label(s.duo.a))}</b> and <b>${esc(label(s.duo.b))}</b>, together in <b>${num(s.duo.n)}</b> photos.`, de: `<b>${esc(label(s.duo.a))}</b> und <b>${esc(label(s.duo.b))}</b>, zusammen auf <b>${num(s.duo.n)}</b> Fotos.` })}</div>
       <div class="s">${t({ en: "Where one went, the other was in frame.", de: "Wo eine Person war, war die andere im Bild." })}</div>`);
   }
+  if (ctx) C.push(...contextCards(s));
   if (s.smile) {
     C.push(`<div class="k">${t({ en: "Biggest smile", de: "Größtes Lächeln" })}</div>
       ${img(s.smile.p, "hero")}
@@ -412,6 +422,7 @@ function buildCards() {
     C.push(`<div class="k">${t({ en: "Busiest day", de: "Vollster Tag" })}</div>
       <div class="n" style="font-size:clamp(54px,17vw,80px)">${fmtDate(s.busy.date)}</div>
       <div class="l">${t({ en: `<b>${num(s.busy.n)}</b> photos in one day.`, de: `<b>${num(s.busy.n)}</b> Fotos an einem Tag.` })}</div>
+      ${ctx && ctx.busyImgs && ctx.busyImgs.length >= 4 ? `<div class="sheet">${ctx.busyImgs.map((u) => `<img src="${u}" alt="">`).join("")}</div>` : ""}
       ${s.busy.faces.length ? `<div class="rowf">${s.busy.faces.map((p) => img(p)).join("")}</div><div class="s">${t({ en: "Who was there.", de: "Wer dabei war." })}</div>` : ""}`);
   }
   if (s.places) {
@@ -426,6 +437,12 @@ function buildCards() {
       <div class="rowf">${s.fresh.map((p) => img(p)).join("")}</div>
       <div class="l">${t({ en: `<b>${s.fresh.length}</b> ${s.fresh.length === 1 ? "person" : "people"} showed up only after summer began.`, de: `<b>${s.fresh.length}</b> ${s.fresh.length === 1 ? "Person tauchte" : "Menschen tauchten"} erst nach Sommeranfang auf.` })}</div>
       <div class="s">${t({ en: "Not bad for half a year.", de: "Nicht schlecht für ein halbes Jahr." })}</div>`);
+  }
+  if (ctx && ctx.best && ctx.best.img) {
+    C.push({ cls: "photo", html: `<img class="bg" src="${ctx.best.img}" alt="">
+      <div class="cap"><div class="k">${t({ en: "Best shot of the year", de: "Bestes Foto des Jahres" })}</div>
+      <div class="l">${t({ en: "says Apple's eye.", de: "sagt Apples Auge." })}</div>
+      <div class="s">${fmtDate(new Date(ctx.best.t))}${ctx.best.city ? " · " + esc(ctx.best.city) : ""}</div></div>` });
   }
   C.push({ share: s });
   return C;
@@ -448,7 +465,7 @@ function sky(pl) {
 }
 
 // ------------------------------------------------------------------ story player
-let cards = [], at = 0, t0 = 0, raf = 0, paused = false, pauseAt = 0;
+let cards = [], at = 0, t0 = 0, raf = 0, paused = false, pauseAt = 0, curDur = 7000, stopCur = null;
 const DUR = 7000;
 function playStory(list) {
   cards = list; at = 0;
@@ -463,20 +480,25 @@ function go(n) {
   [...$("segs").children].forEach((s, i) => { s.classList.toggle("done", i < at); s.firstChild.style.transform = i < at ? "scaleX(1)" : "scaleX(0)"; });
   const c = cards[at];
   const el = document.createElement("div"); el.className = "card in";
-  if (typeof c === "string") el.innerHTML = c; else shareCard(el, c.share);
+  if (stopCur) { stopCur(); stopCur = null; }
+  curDur = (c && c.dur) || DUR;
+  if (typeof c === "string") el.innerHTML = c;
+  else if (c.share) shareCard(el, c.share);
+  else { el.innerHTML = c.html; if (c.cls) el.classList.add(c.cls); }
   $("cards").replaceChildren(el);
+  if (c && c.init) stopCur = c.init(el) || null;
   t0 = performance.now(); paused = false;
   cancelAnimationFrame(raf); raf = requestAnimationFrame(tick);
 }
 function tick(now) {
   if (!paused) {
-    const f = Math.min(1, (now - t0) / DUR);
+    const f = Math.min(1, (now - t0) / curDur);
     const seg = $("segs").children[at]; if (seg) seg.firstChild.style.transform = `scaleX(${at === cards.length - 1 ? 1 : f})`;
     if (f >= 1 && at < cards.length - 1) return go(at + 1);
   }
   raf = requestAnimationFrame(tick);
 }
-function closeStory() { cancelAnimationFrame(raf); $("story").hidden = true; document.body.style.overflow = ""; }
+function closeStory() { if (stopCur) { stopCur(); stopCur = null; } cancelAnimationFrame(raf); $("story").hidden = true; document.body.style.overflow = ""; }
 let downAt = 0;
 for (const [id, dir] of [["tapl", -1], ["tapr", 1]]) {
   const el = $(id);
@@ -599,3 +621,279 @@ function runDemo() {
   sortPeople();
   playStory(buildCards());
 }
+
+// ------------------------------------------------------------------ preloaded year (Head Count for Mac writes window.HC_DATA)
+// Mac download: the data names photos and boxes, this cuts the faces and blends the smiles right here
+async function hydrate(D) {
+  const S = D.ctx && D.ctx.smiles, P = D.people;
+  const needP = P.some((p) => p.c && typeof p.c === "object"), needS = S && S.list.length && S.list[0].u;
+  if (!needP && !needS) return;
+  show("s-read"); $("stop").hidden = true;
+  $("phase").textContent = t({ en: "Cutting out faces", de: "Gesichter ausschneiden" });
+  const total = P.length + (needS ? S.list.length : 0); let done = 0;
+  const tick = () => { done++; $("count").textContent = num(done); $("bar").style.width = (100 * done / total).toFixed(1) + "%"; };
+  const cache = new Map();
+  const load = (u) => { if (!cache.has(u)) cache.set(u, new Promise((r) => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = "/ph/" + u; })); return cache.get(u); };
+  const pool = async (items, fn, n = 6) => { let k = 0; await Promise.all(Array.from({ length: n }, async () => { while (k < items.length) { const j = k++; await fn(items[j], j); } })); };
+  await pool(P, async (p) => {
+    if (p.c && typeof p.c === "object") {
+      let url = null;
+      for (const b of p.c) {
+        const im = await load(b.u); if (!im) continue;
+        const W = im.naturalWidth, H = im.naturalHeight, side = b.s * Math.max(W, H);
+        const cv = document.createElement("canvas"); cv.width = cv.height = 200;
+        cv.getContext("2d").drawImage(im, b.x * W - side / 2, b.y * H - side / 2, side, side, 0, 0, 200, 200);
+        url = cv.toDataURL("image/jpeg", 0.86); break;
+      }
+      p.c = url;
+    }
+    tick();
+  });
+  for (let i = P.length - 1; i >= 0; i--) if (!P[i].c) P.splice(i, 1);
+  if (needS) {
+    $("phase").textContent = t({ en: "Lining up every smile", de: "Jedes Lächeln ausrichten" });
+    const T = 220, SP = 200, tiles = new Array(S.list.length).fill(null);
+    await pool(S.list, async (it, j) => {
+      const im = await load(it.u);
+      if (im) {
+        const W = im.naturalWidth, H = im.naturalHeight, side = it.s * Math.max(W, H);
+        const cv = document.createElement("canvas"); cv.width = cv.height = T;
+        const x = cv.getContext("2d");
+        x.fillStyle = "rgb(12,10,11)"; x.fillRect(0, 0, T, T);
+        x.translate(T / 2, T / 2); x.rotate(it.r); x.scale(T / side, T / side);
+        x.drawImage(im, -it.x * W, -it.y * H);
+        tiles[j] = cv;
+      }
+      tick();
+    });
+    const list = [], keep = [];
+    S.list.forEach((it, j) => { if (tiles[j]) { list.push({ t: it.t, k: keep.length, ...(it.m ? { m: 1 } : {}) }); keep.push(tiles[j]); } });
+    const cols = Math.max(1, Math.ceil(Math.sqrt(keep.length)));
+    const sheet = document.createElement("canvas"); sheet.width = cols * SP; sheet.height = Math.max(1, Math.ceil(keep.length / cols)) * SP;
+    const sx = sheet.getContext("2d"), acc = new Float32Array(T * T * 3);
+    keep.forEach((cv, k) => {
+      sx.drawImage(cv, (k % cols) * SP, Math.floor(k / cols) * SP, SP, SP);
+      const d = cv.getContext("2d").getImageData(0, 0, T, T).data;
+      for (let q = 0, w = 0; q < d.length; q += 4, w += 3) { acc[w] += d[q]; acc[w + 1] += d[q + 1]; acc[w + 2] += d[q + 2]; }
+    });
+    let ghost = null;
+    if (keep.length) {
+      const g = document.createElement("canvas"); g.width = g.height = T; const gx = g.getContext("2d"), gd = gx.createImageData(T, T);
+      for (let q = 0, w = 0; q < gd.data.length; q += 4, w += 3) { gd.data[q] = acc[w] / keep.length; gd.data[q + 1] = acc[w + 1] / keep.length; gd.data[q + 2] = acc[w + 2] / keep.length; gd.data[q + 3] = 255; }
+      gx.putImageData(gd, 0, 0); ghost = g.toDataURL("image/jpeg", 0.9);
+    }
+    sheet.complete = true; sheet.naturalWidth = sheet.width;   // so code written for an <img> sheet draws it too
+    D.ctx.smiles = { list, ghost, sprite: keep.length ? { src: null, cols, size: SP } : null, sheet };
+  }
+}
+
+async function loadPreset() {
+  const D = window.HC_DATA;
+  await hydrate(D);
+  year = D.year; screens = D.screens || 0; ctx = D.ctx || null; cityNames = D.cities || [];
+  if (ctx && ctx.smiles && ctx.smiles.sprite && !ctx.smiles.sheet) { const sp = new Image(); sp.src = ctx.smiles.sprite.src; ctx.smiles.sheet = sp; ctx.smiles.list.forEach((s, k) => { s.k = k; }); }
+  scanned = D.photos.map((p) => ({ date: new Date(p.t), selfie: p.s, lat: p.la ?? null, lon: p.lo ?? null, city: p.c ?? null, done: true }));
+  people = D.people.map((p) => ({ photos: new Set(p.ph), happies: p.h, crop: p.c, q: p.q, name: p.name || "", me: !!p.me, off: false }));
+  sortPeople();
+  if (Q.has("slide")) renderSlide(+Q.get("slide"), Q.get("faces") !== "0", Q.has("t") ? +Q.get("t") : null); else review();
+}
+
+// ------------------------------------------------------------------ context cards (Mac version: Apple's places, scenes and scores)
+const pct = (a, b) => Math.round((100 * a) / Math.max(1, b));
+const KIND = {
+  people: { en: "people", de: "Menschen" }, food: { en: "food & drinks", de: "Essen & Trinken" }, art: { en: "art", de: "Kunst" },
+  nature: { en: "nature", de: "Natur" }, city: { en: "city", de: "Stadt" }, paper: { en: "paper & screens", de: "Papier & Bildschirme" },
+  indoor: { en: "rooms", de: "Räume" }, saved: { en: "saved from apps", de: "aus Apps gespeichert" }, other: { en: "everything else", de: "alles andere" },
+};
+function contextCards(s) {
+  const C = [], P = scanned, F = friends();
+  const homeIdx = cityNames.indexOf(ctx.home);
+  // travel buddy: who is in frame when you're away from home
+  if (homeIdx >= 0) {
+    let bb = null, bn = 0;
+    for (const p of F.slice(0, 30)) {
+      let n = 0; for (const x of p.photos) { const c = P[x].city; if (c !== null && c !== homeIdx) n++; }
+      if (n > bn) { bn = n; bb = p; }
+    }
+    if (bb && bn >= 5) {
+      const cc = new Map(); for (const x of bb.photos) { const c = P[x].city; if (c !== null && c !== homeIdx) cc.set(c, (cc.get(c) || 0) + 1); }
+      const where = [...cc].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([c]) => esc(cityNames[c]));
+      C.push(`<div class="k">${t({ en: "Travel buddy", de: "Reisebuddy" })}</div>
+        ${img(bb, "hero")}
+        <div class="l">${t({ en: `Away from ${esc(ctx.home)}, <b>${esc(label(bb))}</b> was in <b>${num(bn)}</b> of your photos.`, de: `Weg von ${esc(ctx.home)} war <b>${esc(label(bb))}</b> auf <b>${num(bn)}</b> deiner Fotos.` })}</div>
+        <div class="s">${where.join(" · ")}</div>`);
+    }
+  }
+  // cities
+  if (ctx.cities && ctx.cities.length) {
+    const total = P.length;
+    C.push(`<div class="k">${t({ en: "Your cities", de: "Deine Städte" })}</div>
+      <ul class="cities">${ctx.cities.map((c, i) => `<li>${c.img ? `<img src="${c.img}" alt="">` : "<span></span>"}<b>${esc(c.name)}</b><em>${pct(c.n, total)}%</em></li>`).join("")}</ul>
+      <div class="s">${t({ en: `<b>${num(ctx.daysAway)}</b> days away from ${esc(ctx.home)}.`, de: `<b>${num(ctx.daysAway)}</b> Tage weg von ${esc(ctx.home)}.` })}
+      ${ctx.countries.length > 1 ? "<br>" + ctx.countries.map(esc).join(" · ") : ""}</div>`);
+  }
+  // nature or city
+  const N = ctx.nature;
+  if (N && N.n + N.c >= 20) {
+    const pn = pct(N.n, N.n + N.c);
+    const col = (imgs) => imgs.slice(0, 2).map((u) => `<img src="${u}" alt="">`).join("");
+    C.push(`<div class="k">${t({ en: "Outside, you look at", de: "Draußen schaust du auf" })}</div>
+      <div class="ncol"><div><div class="big2">${pn}%</div><div class="lab">${t({ en: "nature", de: "Natur" })}</div>${col(N.imgsN)}</div>
+      <div><div class="big2">${100 - pn}%</div><div class="lab">${t({ en: "city", de: "Stadt" })}</div>${col(N.imgsC)}</div></div>
+      ${N.seas.length ? `<div class="s">${t({ en: "By the water", de: "Am Wasser" })}: <b>${N.seas.slice(0, 3).map(esc).join(", ")}</b></div>` : ""}`);
+  }
+  // recipe
+  if (ctx.recipe && ctx.recipe.length) {
+    const total = ctx.recipe.reduce((a, r) => a + r.n, 0);
+    const saved = ctx.recipe.find((r) => r.k === "saved");
+    C.push(`<div class="k">${t({ en: "Your camera roll, as a recipe", de: "Deine Fotos, als Rezept" })}</div>
+      <div class="recipe">${ctx.recipe.filter((r) => r.img && pct(r.n, total) >= 1).slice(0, 9).map((r) => `<figure><img src="${r.img}" alt=""><figcaption><b>${pct(r.n, total)}%</b> ${t(KIND[r.k])}</figcaption></figure>`).join("")}</div>
+      ${saved && ctx.apps.length ? `<div class="s">${t({ en: `<b>${num(saved.n)}</b> weren't yours: saved from ${ctx.apps.map(esc).join(", ")}.`, de: `<b>${num(saved.n)}</b> waren nicht von dir: gespeichert aus ${ctx.apps.map(esc).join(", ")}.` })}</div>` : ""}`);
+  }
+  // out and about
+  const O = ctx.out || {};
+  const bits = [
+    O.dining && t({ en: `<b>${O.dining}</b> days eating out`, de: `<b>${O.dining}</b> Tage auswärts gegessen` }),
+    O.show && t({ en: `<b>${O.show}</b> shows`, de: `<b>${O.show}</b> Konzerte & Auftritte` }),
+    O.museum && t({ en: `<b>${O.museum}</b> museum days`, de: `<b>${O.museum}</b> Museumstage` }),
+  ].filter(Boolean);
+  if (bits.length || O.venue) {
+    C.push({ cls: "photo", html: `${O.venue && O.venue.img ? `<img class="bg" src="${O.venue.img}" alt="">` : ""}
+      <div class="cap"><div class="k">${t({ en: "Out and about", de: "Unterwegs" })}</div>
+      <div class="l">${bits.join("<br>")}</div>
+      ${O.venue ? `<div class="s">${t({ en: `Most photographed place: <b>${esc(O.venue.name)}</b>, ${num(O.venue.n)} photos.`, de: `Meistfotografierter Ort: <b>${esc(O.venue.name)}</b>, ${num(O.venue.n)} Fotos.` })}</div>` : ""}</div>` });
+  }
+  return C;
+}
+
+// the smile circle: every big smile of the year, upright, in date order, speeding up, then all of them at once
+function smileCard(S) {
+  const list = S.list, n = list.length, FLICK = 8800, FADE = 1600;
+  return {
+    dur: FLICK + FADE + 2600,
+    html: `<div class="k">${t({ en: "Every smile", de: "Jedes Lächeln" })}</div>
+      <div class="smile"><canvas width="600" height="600"></canvas></div>
+      <div class="mon"></div>
+      <div class="l sm-end">${t({ en: `<b>${num(n)}</b> smiles. This is what your year looks like.`, de: `<b>${num(n)}</b> Mal Lächeln. So sieht dein Jahr aus.` })}</div>`,
+    init(el) {
+      const cv = el.querySelector("canvas"), x = cv.getContext("2d"), mon = el.querySelector(".mon"), end = el.querySelector(".sm-end");
+      const ghost = new Image(); if (S.ghost) ghost.src = S.ghost;
+      let raf2 = 0, start = performance.now(), last = -1, pausedFor = 0, pauseStart = 0;
+      const draw = (it, a = 1) => {
+        const sp = S.sprite, im = it && it.k !== undefined ? S.sheet : it;
+        if (!im || !im.complete || !im.naturalWidth) return;
+        x.save(); x.beginPath(); x.arc(300, 300, 296, 0, Math.PI * 2); x.clip(); x.globalAlpha = a;
+        if (it.k !== undefined) x.drawImage(im, (it.k % sp.cols) * sp.size, Math.floor(it.k / sp.cols) * sp.size, sp.size, sp.size, 0, 0, 600, 600);
+        else x.drawImage(im, 0, 0, 600, 600);
+        x.restore();
+      };
+      const loop = (now) => {
+        if (paused) { if (!pauseStart) pauseStart = now; raf2 = requestAnimationFrame(loop); return; }
+        if (pauseStart) { pausedFor += now - pauseStart; pauseStart = 0; }
+        const e = now - start - pausedFor;
+        if (e < FLICK) {
+          const k = Math.min(n - 1, Math.floor(n * Math.pow(e / FLICK, 2.2)));
+          if (k !== last) { last = k; draw(list[k]); mon.textContent = monthName(new Date(list[k].t).getMonth()); }
+        } else {
+          const a = Math.min(1, (e - FLICK) / FADE);
+          draw(list[n - 1]); draw(ghost, a);
+          mon.textContent = a < 1 ? "" : t({ en: "all at once", de: "alle zugleich" });
+          if (a >= 1) { end.classList.add("on"); return; }
+        }
+        raf2 = requestAnimationFrame(loop);
+      };
+      raf2 = requestAnimationFrame(loop);
+      return () => cancelAnimationFrame(raf2);
+    },
+  };
+}
+
+// ------------------------------------------------------------------ Instagram slides (4:5), first person. ?slide=N&faces=0|1&t=ms
+const SMILE_FLICK = 8800, SMILE_FADE = 1600;
+function slideList(faces) {
+  const s = stats(), F = friends(), S = ctx && ctx.smiles, L = [];
+  const ring = (n, big) => `<div class="ring${big ? " big" : ""}"><b>${num(n)}</b></div>`;
+  L.push({ id: "cover", html: `<div class="k">Head Count ${s.year}</div><div class="n">${num(s.photos)}</div>
+    <div class="l">photos this year.</div><div class="s">That's <b>${Math.round(ctx.perDay)}</b> a day, every day.<br>Plus <b>${num(screens)}</b> screenshots I'm not counting.</div>` });
+  if (S && S.list.length) {
+    const own = S.list.filter((x) => x.m);
+    const list = faces ? S.list : own;
+    L.push({ id: "smiles", video: true, list, html: `<div class="k">Every smile</div><div class="smile"><canvas width="600" height="600"></canvas></div><div class="mon"></div>
+      <div class="l sm-end"><b>${num(faces ? S.list.length : own.length)}</b> ${faces ? "smiles. This is what my year looks like." : "of my own smiles. All at once, this is my year."}</div>` });
+  }
+  L.push({ id: "people", html: `<div class="k">My people</div><div class="l"><b>${num(s.people)}</b> people kept showing up.</div>
+    ${faces ? `<ol class="top5 nonames">${s.top.map((p, i) => `<li><i>${i + 1}</i>${img(p)}<em>${num(p.photos.size)} photos</em></li>`).join("")}</ol>`
+            : `<div class="rings">${s.top.map((p, i) => ring(p.photos.size, i === 0)).join("")}</div><div class="s">Top five, counted in photos. Faces stay off unless people said yes.</div>`}` });
+  const homeIdx = cityNames.indexOf(ctx.home);
+  let bb = null, bn = 0;
+  for (const p of F.slice(0, 30)) { let n = 0; for (const x of p.photos) { const c = scanned[x].city; if (c !== null && c !== homeIdx) n++; } if (n > bn) { bn = n; bb = p; } }
+  if (bb && bn >= 5) {
+    const cc = new Map(); for (const x of bb.photos) { const c = scanned[x].city; if (c !== null && c !== homeIdx) cc.set(c, (cc.get(c) || 0) + 1); }
+    const where = [...cc].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([c]) => esc(cityNames[c]));
+    L.push({ id: "buddy", html: `<div class="k">Travel buddy</div>${faces ? img(bb, "hero") : ring(bn, true)}
+      <div class="l">Away from ${esc(ctx.home)}, one person was in <b>${num(bn)}</b> of my photos.</div><div class="s">${where.join(" · ")}</div>` });
+  }
+  L.push({ id: "cities", html: `<div class="k">Where I was</div>
+    <ul class="cities">${ctx.cities.map((c) => `<li>${c.img ? `<img src="${c.img}" alt="">` : "<span></span>"}<b>${esc(c.name)}</b><em>${pct(c.n, s.photos)}%</em></li>`).join("")}</ul>
+    <div class="s"><b>${num(ctx.daysAway)}</b> days away from ${esc(ctx.home)}. ${ctx.countries.map(esc).join(" · ")}</div>` });
+  const N = ctx.nature, pn = pct(N.n, N.n + N.c);
+  L.push({ id: "nature", html: `<div class="k">Outside, I look at</div>
+    <div class="ncol"><div><div class="big2">${pn}%</div><div class="lab">nature</div>${N.imgsN.slice(0, 2).map((u) => `<img src="${u}" alt="">`).join("")}</div>
+    <div><div class="big2">${100 - pn}%</div><div class="lab">city</div>${N.imgsC.slice(0, 2).map((u) => `<img src="${u}" alt="">`).join("")}</div></div>
+    ${N.seas.length ? `<div class="s">By the water: <b>${N.seas.slice(0, 3).map(esc).join(", ")}</b></div>` : ""}` });
+  const total = ctx.recipe.reduce((a, r) => a + r.n, 0), saved = ctx.recipe.find((r) => r.k === "saved");
+  L.push({ id: "recipe", html: `<div class="k">My camera roll, as a recipe</div>
+    <div class="recipe">${ctx.recipe.filter((r) => r.img && r.k !== "other" && pct(r.n, total) >= 1).slice(0, 6).map((r) => `<figure><img src="${r.k === "people" && !faces ? S.ghost : r.img}" alt=""><figcaption><b>${pct(r.n, total)}%</b> ${KIND[r.k].en}</figcaption></figure>`).join("")}</div>
+    ${saved ? `<div class="s"><b>${num(saved.n)}</b> weren't mine: saved from ${ctx.apps.map(esc).join(", ")}.</div>` : ""}` });
+  const O = ctx.out || {};
+  L.push({ id: "out", cls: "photo", html: `${O.venue && O.venue.img ? `<img class="bg" src="${O.venue.img}" alt="">` : ""}<div class="cap"><div class="k">Out and about</div>
+    <div class="l">${[O.dining && `<b>${O.dining}</b> days eating out`, O.show && `<b>${O.show}</b> shows`, O.museum && `<b>${O.museum}</b> museum days`].filter(Boolean).join("<br>")}</div>
+    ${O.venue ? `<div class="s">Most photographed place: <b>${esc(O.venue.name)}</b>, ${num(O.venue.n)} photos.</div>` : ""}</div>` });
+  const mx = Math.max(...s.hours, 1);
+  L.push({ id: "hours", html: `<div class="k">When I shoot</div><div class="l">Peak hour: <b>${hourName(s.peak)}</b>.</div>
+    <div class="hours">${s.hours.map((n, h) => `<i class="${h === s.peak ? "pk" : ""}" style="height:${Math.max(2, (n / mx) * 100)}%"></i>`).join("")}</div>
+    <div class="hlab"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div>
+    <div class="s"><b>${num(s.selfies)}</b> selfies. I'm in <b>${num(s.me ? s.me.n : 0)}</b> of my own photos.</div>` });
+  if (s.busy) {
+    const imgs = faces ? ctx.busyImgs : ctx.busyFree;
+    L.push({ id: "busy", html: `<div class="k">Busiest day</div><div class="n" style="font-size:64px">${fmtDate(s.busy.date)}</div>
+      <div class="l"><b>${num(s.busy.n)}</b> photos in one day.</div>
+      ${imgs && imgs.length >= 4 ? `<div class="sheet">${imgs.slice(0, 8).map((u) => `<img src="${u}" alt="">`).join("")}</div>` : ""}` });
+  }
+  if (ctx.best) L.push({ id: "best", cls: "photo", html: `<img class="bg" src="${ctx.best.img}" alt=""><div class="cap"><div class="k">Best shot of the year</div>
+    <div class="l">says Apple's eye.</div><div class="s">${fmtDate(new Date(ctx.best.t))}${ctx.best.city ? " · " + esc(ctx.best.city) : ""}</div></div>` });
+  L.push({ id: "end", html: `<div class="k">Head Count</div><div class="l">Wrap your own year.</div><div class="s">erosuniversity.eu/wrapped<br>Runs in your browser. Your photos stay on your phone.</div>` });
+  return L;
+}
+function smileDraw(cv, list, e) {
+  const S = ctx.smiles, x = cv.getContext("2d"), n = list.length, sp = S.sprite;
+  const one = (it, a = 1) => {
+    x.save(); x.beginPath(); x.arc(300, 300, 296, 0, Math.PI * 2); x.clip(); x.globalAlpha = a;
+    if (it.k !== undefined) x.drawImage(S.sheet, (it.k % sp.cols) * sp.size, Math.floor(it.k / sp.cols) * sp.size, sp.size, sp.size, 0, 0, 600, 600);
+    else x.drawImage(it, 0, 0, 600, 600);
+    x.restore();
+  };
+  if (e < SMILE_FLICK) { const k = Math.min(n - 1, Math.floor(n * Math.pow(e / SMILE_FLICK, 2.2))); one(list[k]); return monthName(new Date(list[k].t).getMonth()); }
+  const a = Math.min(1, (e - SMILE_FLICK) / SMILE_FADE); one(list[n - 1]); one(S.ghostIm, a); return a < 1 ? "" : "all at once";
+}
+async function renderSlide(n, faces, t) {
+  document.body.classList.add("slidemode");
+  const L = slideList(faces), d = L[n - 1];
+  window.HC_SLIDES = L.map((x) => ({ id: x.id, video: !!x.video }));
+  if (!d) { document.title = "none"; return; }
+  const el = document.createElement("div"); el.id = "slide"; el.className = "card" + (d.cls ? " " + d.cls : "") + " slide-" + d.id;
+  el.innerHTML = d.html; document.body.append(el);
+  const imgs = [...el.querySelectorAll("img")];
+  if (ctx.smiles) { ctx.smiles.ghostIm = new Image(); ctx.smiles.ghostIm.src = ctx.smiles.ghost; imgs.push(ctx.smiles.ghostIm, ctx.smiles.sheet); }
+  await Promise.all(imgs.map((i) => (i.complete ? 0 : new Promise((r) => { i.onload = i.onerror = r; }))));
+  await document.fonts.ready;
+  if (d.id === "smiles") {
+    const e = t === null ? SMILE_FLICK * 0.45 : t;
+    el.querySelector(".mon").textContent = smileDraw(el.querySelector("canvas"), d.list, e);
+    if (e >= SMILE_FLICK + SMILE_FADE) el.querySelector(".sm-end").classList.add("on");
+    window.HC_DRAW = (ms) => { el.querySelector(".mon").textContent = smileDraw(el.querySelector("canvas"), d.list, ms); el.querySelector(".sm-end").classList.toggle("on", ms >= SMILE_FLICK + SMILE_FADE); };
+  }
+  document.title = "ready";
+}
+
+if (window.HC_DATA) loadPreset();   // last, so every const above exists

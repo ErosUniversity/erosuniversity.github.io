@@ -45,6 +45,8 @@
   .btn.ghost { border-color: var(--line); color: var(--ash); }
   .btns { display: grid; gap: 10px; }
   .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .mac { margin-top: 22px; text-align: center; font-size: 15px; color: var(--ash); line-height: 1.5; }
+  .mac a { color: var(--gold); text-decoration: none; border-bottom: 1px solid var(--gold-dim); }
   details.tips { margin-top: 18px; font-size: 15px; color: var(--ash); }
   details.tips summary { cursor: pointer; text-align: center; font: italic 400 16px var(--display); list-style: none; }
   details.tips summary::-webkit-details-marker { display: none; }
@@ -131,6 +133,51 @@
   .card .btns { position: relative; z-index: 5; margin-top: 4px; }
   .foot { margin-top: 30px; text-align: center; font: italic 400 14px var(--display); color: var(--ash); }
   .err { color: var(--red); }
+  /* context cards (Mac version) */
+  .card.photo { justify-content: flex-end; text-align: left; padding-bottom: max(56px, env(safe-area-inset-bottom)); }
+  .card.photo .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: kb 14s ease-out both !important; }
+  .card.photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(12,10,11,.92) 8%, rgba(12,10,11,.25) 55%, rgba(12,10,11,.45)); }
+  .card.photo .cap { position: relative; z-index: 1; }
+  .card.photo .l { margin-top: 12px; }
+  @keyframes kb { from { transform: scale(1.08); } to { transform: scale(1); } }
+  .smile { width: 78%; max-width: 300px; margin: 22px auto 10px; aspect-ratio: 1; border-radius: 50%; box-shadow: 0 0 0 1px var(--gold-dim), 0 0 70px rgba(201,180,126,.22); }
+  .smile canvas { width: 100%; height: 100%; display: block; border-radius: 50%; }
+  .mon { min-height: 1.4em; font: 500 11px/1.4 var(--caps); letter-spacing: .3em; text-transform: uppercase; color: var(--gold); }
+  .sm-end { margin-top: 14px; opacity: 0; transition: opacity 1.2s; animation: none !important; }
+  .sm-end.on { opacity: 1; }
+  .cities { list-style: none; padding: 0; margin: 22px 0 6px; display: grid; gap: 10px; text-align: left; }
+  .cities li { display: grid; grid-template-columns: 64px 1fr auto; gap: 14px; align-items: center; }
+  .cities img, .cities span { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; background: var(--line); }
+  .cities b { font: italic 500 24px var(--display); font-weight: 500; }
+  .cities li:first-child b { color: var(--gold); }
+  .cities em { font-style: normal; color: var(--ash); font-variant-numeric: lining-nums; }
+  .ncol { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 20px 0 10px; }
+  .ncol img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; display: block; margin-top: 8px; }
+  .big2 { font: 500 52px/1 var(--display); color: var(--gold); font-variant-numeric: lining-nums; }
+  .lab { font: 500 10px/1 var(--caps); letter-spacing: .3em; text-transform: uppercase; color: var(--ash); margin-top: 6px; }
+  .recipe { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 18px 0 8px; }
+  .recipe figure { margin: 0; }
+  .recipe img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; display: block; }
+  .recipe figcaption { font-size: 12px; line-height: 1.25; color: var(--ash); margin-top: 4px; }
+  .recipe figcaption b { color: var(--bone); font-weight: 500; font-size: 15px; }
+  .sheet { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 18px 0 4px; }
+  .sheet img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 4px; display: block; }
+  /* slide mode: one 4:5 Instagram slide, drawn at 432x540 and zoomed to 1080x1350 */
+  body.slidemode { background: radial-gradient(ellipse 90% 50% at 50% 18%, #1f1915, var(--night) 75%) var(--night); overflow: hidden; }
+  body.slidemode .app, body.slidemode .lang-sw, body.slidemode .story { display: none !important; }
+  #slide { position: relative; width: 432px; height: 540px; zoom: 2.5; overflow: hidden; padding: 34px 30px; inset: auto; }
+  #slide, #slide * { animation: none !important; transition: none !important; }
+  #slide.photo { padding-bottom: 34px; }
+  #slide .hero { width: 50%; }
+  #slide .cities { gap: 8px; } #slide .cities img, #slide .cities span { width: 54px; height: 54px; }
+  #slide .ncol img { aspect-ratio: 1.25; }
+  #slide .smile { width: 68%; }
+  .top5.nonames li { grid-template-columns: 22px 52px 1fr; }
+  .rings { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; margin: 26px 0 8px; }
+  .ring { width: 62px; height: 62px; border-radius: 50%; border: 1px solid var(--gold-dim); display: grid; place-items: center; font: 500 20px var(--display); color: var(--bone); }
+  .ring.big { width: 120px; height: 120px; border-color: var(--gold); font-size: 34px; color: var(--gold); }
+  .rings .ring.big { flex-basis: 100%; max-width: 120px; margin: 0 calc(50% - 60px) 6px; }
+  #slide > .ring.big { margin: 22px auto 16px; }
 </style>
 </head>
 <body>
@@ -155,6 +202,10 @@
         <button class="btn ghost" id="demo"><span data-l="en">Example</span><span data-l="de">Beispiel</span></button>
       </div>
     </div>
+    <p class="mac">
+      <span data-l="en"><a href="head-count-mac.zip" download>Got a Mac? Download Head Count for Mac</a><br>It reads the face groups Apple Photos already made, so a whole year takes seconds. Still nothing uploaded.</span>
+      <span data-l="de"><a href="head-count-mac.zip" download>Mac? Lad Head Count für Mac</a><br>Nutzt die Gesichtergruppen, die Apple Fotos schon gemacht hat, ein ganzes Jahr in Sekunden. Auch hier wird nichts hochgeladen.</span>
+    </p>
     <details class="tips">
       <summary><span data-l="en">How to pick a whole year</span><span data-l="de">So wählst du ein ganzes Jahr</span></summary>
       <div data-l="en">
